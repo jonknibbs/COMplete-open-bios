@@ -120,7 +120,7 @@ new tag there). It:
 3. Runs the same probe under the open BIOS and diffs.
 
 Built: the `obios` tool (`crates/obios`) has `build`, `record`, `conform`, `show` and `check`,
-and `docs/conformance.md` says how to use them. `conform` passes all 108 recorded probes under
+and `docs/conformance.md` says how to use them. `conform` passes all 112 recorded probes under
 our BIOS. `check` runs the extension probes `ext-85` to `ext-89` (`docs/extensions.md`), which
 have no console results to record. `tools/carts.sh` runs the carts under our images.
 
@@ -223,10 +223,9 @@ Open items:
 - Timing from the 2026-12-10 spec round, to compare against (phase 5): `84`'s second DAC hold
   (`SGDA` = `a`) is about 630 cycles on the console, and the open BIOS's delay loop there is far
   shorter. `20` and `5C` have measured costs of about 455 and 253 cycles, to compare with ours.
-- Probe coverage the code review asked for, not written yet: `78` and `78p` cases with events
-  already queued before a pop-up opens (a second Pause, `00` and `90`-and-above events that must
-  survive, several key events, and Power behind the closing code). A probe that lets ticks run
-  after `49` to check the phase of `0176`'s countdown.
+  One pass of a pop-up's polling is slower on the console than in the open BIOS: before the
+  first key scan the console made one dropping pass where ours makes two. The pass's length in
+  cycles is still unmeasured.
 - Code-review follow-up not done: the extension checks compare registers but not `SP`, `PS0`
   or `MMU`.
 - The timing list in phase 5 and the smoke comparison with the dumps.
