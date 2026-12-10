@@ -174,8 +174,9 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
   console and a modem, not two consoles.
 - **5 Timing parity: partly.** Most services are within a few percent of the console. Still
   off: too fast are `20`, `11`, `19`, `14`, `16`, `69`/`6A`, `5A`, `67`/`68`; too slow are
-  `01`, `06`, `22`, `56`, `30`/`33`/`48`/`4F`. The smoke comparison with the dumps and the
-  Batman and Sonic Jam profiles are not yet done.
+  `01`, `06`, `22`, `56`, `30`/`33`/`48`/`4F`. `84`'s step timing and the `34`/`84` stop ramp
+  now keep the spec's figures (checked on our core, not yet by a probe). The smoke comparison
+  with the dumps and the Batman and Sonic Jam profiles are not yet done.
 - **6 The rest: written; done-when not yet confirmed.** Far memory and banks, dialogs `79`/`81`,
   the cross-slot services `70`-`75`, slot 2 and the battery stores are in. Scenarios under both
   BIOSes have not been reported as passing.
@@ -218,16 +219,20 @@ Open items:
   layout (no coverage run has reached it), power-off during a sample, the DMA time of `76`/`77`
   and whether hardware applies `DMPL` to them, extended RAM as a DMA surface, overlapping
   copies in `20`/`5C`, the battery RAM clearing with the power-on reformat, February on
-  hardware, mode-1 glyph meanings, direct reads of the text state, sound rates on hardware, and
-  kernel samples reached other than through `33`.
-- Timing from the 2026-12-10 spec round, to compare against (phase 5): `84`'s second DAC hold
-  (`SGDA` = `a`) is about 630 cycles on the console, and the open BIOS's delay loop there is far
-  shorter. `20` and `5C` have measured costs of about 455 and 253 cycles, to compare with ours.
+  hardware, mode-1 glyph meanings, direct reads of the text state, sound rates on hardware,
+  kernel samples reached other than through `33`, and `84` with an odd frame address.
+- No `84` conformance probe yet. It should be recorded black-box under the console's BIOS, and
+  cover: wave RAM `0060-007F`, `00A8`, the event queue, a frame that crosses `7FFF`/`8000`, and
+  an odd frame address (the spec question above). Our `84` timing is not checked by a probe.
+- Timing from the 2026-12-10 spec round, to compare against (phase 5): `20` and `5C` have
+  measured costs of about 455 and 253 cycles, to compare with ours.
   One pass of a pop-up's polling is slower on the console than in the open BIOS: before the
   first key scan the console made one dropping pass where ours makes two. The pass's length in
   cycles is still unmeasured.
 - Code-review follow-up not done: the extension checks compare registers but not `SP`, `PS0`
   or `MMU`.
+- Code-review note, not changed: `00A8` bit 1 is cleared after `SGDA` = `88` rather than before
+  `SGC` = `8B`. Carts cannot see the difference.
 - The timing list in phase 5 and the smoke comparison with the dumps.
 - Known, pre-existing: a held B on the saves screen can carry back into the menu and open saves
   again. Shell screens auto-repeat their keys. Apps avoid this with `next_event_with`
