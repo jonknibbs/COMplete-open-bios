@@ -121,7 +121,7 @@ term:   call stop_refresh
         cmp r1, #0
         br z, .keys
         sub r0, #1 + 6 * 13     ; touch rows 6-9: keys 0-51
-        jmp c, .loop
+        jmp c, .keys            ; a touch on the text above them hides the keyboard
         call tm_key
         jmp .loop
 .keys:  mov r0, TM_KEYS
@@ -870,7 +870,11 @@ tm_frame:
         mov r4, #2
         clr r5
         movw rr12, #str_tm_title
-        call tm_string
+        mov r0, TM_BASE         ; page 0 is shown only with the keyboard: how to hide it
+        cmp r0, #$A0
+        br nz, .t
+        movw rr12, #str_tm_hide
+.t:     call tm_string
         mov r4, #116
         movw rr12, #str_tm_off
         mov r0, TM_LINE
@@ -1081,10 +1085,12 @@ str_tm_title:   .db "TERMINAL", 0
 str_tm_off:     .db "OFFLINE  ", 0
 str_tm_modem:   .db "MODEM    ", 0
 str_tm_online:  .db "ONLINE   ", 0
-str_tm_help_off: .db "A DIAL  C KEYS  MENU QUIT        ", 0
-str_tm_help_on: .db "A RET B DEL C KEYS D HANG UP     ", 0
-str_tm_help_modem: .db "A RET B DEL C KEYS D LINE OFF    ", 0
-str_tm_hello:   .db "Plug a modem into the link port", $0D, $0A, "and press A to dial.", $0D, $0A, 0
+str_tm_hide:    .db "C/TAP: HIDE KEYS", 0
+str_tm_help_off: .db "A DIAL  C/TAP KEYBOARD  MENU QUIT", 0
+str_tm_help_on: .db "A RET B DEL C KEYBOARD D HANG UP ", 0
+str_tm_help_modem: .db "A RET B DEL C KEYBOARD D LINE OFF", 0
+str_tm_hello:   .db "Plug a modem into the link port", $0D, $0A, "and press A to dial.", $0D, $0A
+                .db "Touch the screen or press C for", $0D, $0A, "the keyboard.", $0D, $0A, 0
 str_tm_atz:     .db "ATZ", $0D, 0
 str_tm_dial:    .db "ATDT0", $0D, 0
 str_tm_escape:  .db "+++", 0

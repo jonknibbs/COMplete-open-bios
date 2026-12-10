@@ -187,7 +187,7 @@ ONLINE: the terminal watches the incoming text for `CONNECT` and `NO CARRIER`.
 |---|---|
 | A | Offline: dial. Otherwise: Return |
 | B | Delete (sends `08`) |
-| C | Show or hide the keyboard. A touch also shows it; while it is shown, touches above it do nothing |
+| C | Show or hide the keyboard. A touch also shows it, and a touch on the text above the keys hides it. The help line says so while it is hidden, and the status bar (C/TAP: HIDE KEYS) while it is shown |
 | D | Online: hang up (a second's quiet, `+++`, quiet, `ATH`). In command mode: switch the link off (the help line says LINE OFF) |
 | D-pad | Sends `ESC [ A`, `B`, `D`, `C` (Up, Down, Left, Right) |
 | Menu | Hang up, switch the link off, back to the apps |
