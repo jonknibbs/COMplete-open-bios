@@ -385,14 +385,16 @@ tone_entry:
         ret
 
 ; The default tick hook: every 5th tick a step (count each running channel's entry down and
-; play the next at 0), the other ticks an envelope step. On the system tick's bank.
+; play the next at 0), the other ticks an envelope step. 0176 counts down: a tick that finds
+; it 0 or 1 is the step and sets it to 5 (spec 6, default tick hook, Phase). On the system
+; tick's bank.
 tone_hook:
         mov r0, SEQ_TICK
-        inc r0
-        cmp r0, #5
-        br nz, .env
-        clr r0
+        cmp r0, #2
+        br nc, .env
+        mov r0, #5
         mov SEQ_TICK, r0
+        clr r0
         call .step
         mov r0, #1
 .step:  call tone_channel
@@ -410,7 +412,8 @@ tone_hook:
         srl r13
         jmp tone_play
 .ret:   ret
-.env:   mov SEQ_TICK, r0
+.env:   dec r0
+        mov SEQ_TICK, r0
         clr r0
         call .ch
         mov r0, #1

@@ -122,3 +122,45 @@ vram_crc = "00000000 00000000"
 
 [case.ram]
 00B1 = "1C"
+
+[[case]]
+name = "enable both, frame bits kept (URTC 04)"
+returned = true
+cycles = 505
+regs = "1C A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+10 = "08"
+2E = "1C"
+
+[case.ram]
+00B1 = "03"
+
+[[case]]
+name = "enable both, high bits kept (URTC E7)"
+returned = true
+cycles = 505
+regs = "FF A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+10 = "08"
+2E = "FF"
+
+[case.ram]
+00B1 = "03"

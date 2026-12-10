@@ -8,3 +8,7 @@ regs = { r0 = 0xC0, rr2 = 0xE100 }
 [[case]]
 name = "vector after the default receive ring"
 regs = { r0 = 0xD0, rr2 = 0xE100, rr4 = 0xE300 }
+[[case]]
+name = "bit 6 without bit 7: vector left alone"
+regs = { r0 = 0x40, rr2 = 0xE100 }
+ram = { "0100" = [0x12, 0x34], "00B1" = [0x04] }

@@ -20,3 +20,11 @@ ram = { "00B1" = [0xF0] }
 name = "off"
 regs = { r0 = 0x00 }
 ram = { "00B1" = [0x1F] }
+[[case]]
+name = "enable both, frame bits kept (URTC 04)"
+regs = { r0 = 0x03 }
+ram = { "002E" = [0x04] }
+[[case]]
+name = "enable both, high bits kept (URTC E7)"
+regs = { r0 = 0x03 }
+ram = { "002E" = [0xE7] }

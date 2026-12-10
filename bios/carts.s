@@ -7,7 +7,7 @@ detect_carts:
         mov CART_PRESENT, r0
         mov SLOT1_BANK, r0
         mov SLOT2_BANK, r0
-        mov P3, #$7F            ; slot 1
+        call p3_slot1            ; slot 1
         call find_header
         br nc, .s2
         mov SLOT1_BANK, r0
@@ -20,7 +20,7 @@ detect_carts:
 .s2pre: mov r5, CART_PRESENT
         or r5, r4
         mov CART_PRESENT, r5
-.s2:    mov P3, #$BF            ; slot 2
+.s2:    call p3_slot2            ; slot 2
         call find_header
         br nc, .done
         mov SLOT2_BANK, r0
@@ -38,7 +38,7 @@ detect_carts:
         bbc r5, #1, .done
         bset r5, #2
         mov CART_PRESENT, r5
-.done:  mov P3, #$7F
+.done:  call p3_slot1
         ret
 
 ; r1 = the header flags of the bank in r0 (mapped at MMU2), r4 = 0.

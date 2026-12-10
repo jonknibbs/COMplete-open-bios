@@ -25,3 +25,31 @@ vram_crc = "5BFB3122 00000000"
 3A = "32"
 
 [case.ram]
+009D = "40"
+
+[[case]]
+name = "page 1 shown, DMVP ignored"
+returned = true
+cycles = 455
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 01 04 03 04 64 50 AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 2
+vram_area = ["page 1: 100,80-101,83"]
+vram_crc = "00000000 851A2EEB"
+
+[case.io]
+34 = "01"
+35 = "04"
+36 = "01"
+37 = "03"
+38 = "02"
+39 = "50"
+3A = "64"
+3D = "03"
+
+[case.ram]
+009D = "40"

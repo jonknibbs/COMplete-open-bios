@@ -381,11 +381,11 @@ draw_slot:
         mov r5, #108
         clr r1                  ; r1 = the slot's header bank
         mov r0, SLOT1_BANK
-        mov P3, #$7F
+        call p3_slot1
         cmp r2, #0
         br z, .bank
         mov r0, SLOT2_BANK
-        mov P3, #$BF
+        call p3_slot2
 .bank:  mov r1, r0
         cmp r1, #0
         br nz, .cart
@@ -429,7 +429,7 @@ draw_slot:
         mov r5, #60
         movw rr12, #str_cart
         call draw_string
-.done:  mov P3, #$7F
+.done:  call p3_slot1
         ret
 
 ; ---------------------------------------------------------------- the save manager
@@ -529,12 +529,12 @@ title_for:
         pushw rr0
         pushw rr2
         mov r0, SLOT1_BANK
-        mov P3, #$7F
+        call p3_slot1
         call .try
         mov r0, SLOT2_BANK
-        mov P3, #$BF
+        call p3_slot2
         call .try
-        mov P3, #$7F
+        call p3_slot1
         popw rr2
         popw rr0
         ret

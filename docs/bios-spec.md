@@ -383,8 +383,9 @@ and 2 come only from `6E` and from carts that return on purpose. Carts restore w
 changed (vectors, bank bytes) when they get message 2.
 
 On every call: `MMU2` = entry bank, the cart's slot is selected in `P3` (bit 6 set and bit 7
-clear for slot 1; bit 7 set and bit 6 clear for slot 2), `PS0 = 00`, and only `r2` is
-meaningful among the registers.
+clear for slot 1; bit 7 set and bit 6 clear for slot 2; the slot selection changes only bits
+6-7, the rest of `P3` is kept as read), `PS0 = 00`, and only `r2` is meaningful among the
+registers.
 
 ### 2.3 State at the power-on init message (frame 1)
 
@@ -395,6 +396,9 @@ Measured with Lights Out in slot 1 (about 183,500 cycles after reset):
 - `SP = 03F4` at the entry (the return address is on the stack), `PS0 = 00`.
 - `MMU1 = 02`, `MMU2` = entry bank, `MMU3` = header bank, `MMU4 = 03` (kernel).
 - `P0C = 00`, `P1C = FC`, `P2C = FF`, `P3C = A2`, `SYS = 46`, `CKC = A3`.
+- `P3` reads `7F`: slot 1 selected, bits 0-1 (DTR, RTS) high from the reset value `33`, bits
+  2-3 the far end's lines (inputs; 1 with no cable). `P3C` is never changed after reset.
+  Section 6, "The link lines".
 - The LCD has not been set up (`LCDC = 00`); carts call service `00` here themselves.
 - Kernel RAM: vectors and bank bytes at their defaults; the event queue empty; `00BC`,
   `00BD`, `00A8` all `00`; the clock at its power-on default (3.3).
@@ -419,7 +423,8 @@ At the start message:
   (`TM1C = 81`, `TM1D = 18`) and the clock timer runs.
 - `SP = 03FD` (one return address, back to the BIOS, at `03FE-03FF`). `PS0 = 00`.
 - `MMU1 = 02`, `MMU2` = entry bank, `MMU3` not meaningful (observed `00`), `MMU4 = 03`.
-- `P3` selects the cart's slot (Lights Out in slot 1: `P3 = 7F`). `P0C/P1C/P2C/P3C` as at init.
+- `P3` selects the cart's slot (Lights Out in slot 1: `P3 = 7F`; bits 2-3 are the far end's
+  lines, 1 with no cable; section 6, "The link lines"). `P0C/P1C/P2C/P3C` as at init.
 - LCD: `LCDC = B0` (page 0 shown), `LCH = 07`, `LCV = 27`, `DMPL = E4`. VRAM holds the last
   frame of the cartridge-start screen; page 0 is shown.
 - Sound generators silent (`SGC = 00`). The sound wave RAM (`0060-007F`) holds the waveform the
@@ -870,8 +875,8 @@ appear in some cart's stubs; only `39-3B` and `60-64` appear in none).
 | `3E` | Reset rings | ✓ Full entry, section 6. Empties **both** rings | none | 6 |
 | `3F` | Send byte | ✓ Full entry, section 6. Sends `r0` at once if the UART is idle, else queues it; carry set if the ring is full | in `r0`, out carry | 1 |
 | `40` | Receive byte | ✓ Full entry, section 6. `r0` = oldest received byte, carry clear; carry set if none. Never waits | out `r0`, carry | 2 |
-| `41` | Write control lines | ✓ `P3` bit 0 = `r0` bit 0 (DTR), `P3` bit 1 = `r0` bit 1 (RTS); other `P3` bits and all registers unchanged | in `r0` | - |
-| `42` | Read status lines | ✓ `r0` bit 0 = `P3` bit 2 (far end's DTR), `r0` bit 1 = `P3` bit 3 (far end's RTS); `r0` bits 2-7 keep their input value; other registers unchanged | in/out `r0` | - |
+| `41` | Write control lines | ✓ `P3` bit 0 = `r0` bit 0 (DTR), `P3` bit 1 = `r0` bit 1 (RTS); other `P3` bits and all registers unchanged. See "The link lines" in section 6 | in `r0` | - |
+| `42` | Read status lines | ✓ `r0` bit 0 = `P3` bit 2 (far end's DTR), `r0` bit 1 = `P3` bit 3 (far end's RTS); `r0` bits 2-7 keep their input value; other registers unchanged. With no cable both read 1 (section 6, "The link lines") | in/out `r0` | - |
 
 ### System, banks, storage
 
@@ -1171,17 +1176,22 @@ with a width of 1 for vertical ones (Batman, Duke Nukem 3D, Mortal Kombat, the I
 - **In**: `20` (pattern A): `r8` source column, `r9` source row, `r10` width, `r11` height,
   `r12` destination column, `r13` destination row. `5C`: the same in `r0`-`r5`.
 - **Behaviour**: one opaque VRAM-to-VRAM DMA. `20` makes source and destination the shown page
-  (`DMVP = 00` or `03` from `0094`); `5C` uses `DMVP` as the cart left it. Pixels go through
+  (`DMVP = 00` or `03` from `0094`, whatever the cart left in `DMVP`); `5C` uses `DMVP` as
+  the cart left it and does not consult the shown page (`DMVP = 01` with page 1 shown copies
+  page 1 to page 0; `02` copies page 0 to page 1). Pixels go through
   the current `DMPL` (with the default `E4` they are unchanged). Overlap is not handled as a
   move: the DMA copies source columns in order from the first, each top to bottom.
 - **Out**: `20`: every register preserved. `5C`: **`r2` and `r3` come back decremented by
-  one**; the rest preserved. Carry undefined.
-- **Hardware registers**: `DMC = 81`, `DMX1` = source row, `DMY1` = source column, `DMDX` =
-  height − 1, `DMDY` = width − 1, `DMX2`/`DMY2` = destination row/column.
-- **RAM**: `20` sets `009D` bit 6; `5C` touches no RAM.
+  one** (modulo 256: a width of 0 comes back `FF`); the rest preserved. Carry undefined
+  (the probes returned it clear).
+- **Hardware registers**: `DMC = 81` written (reads back `01` once the hardware has cleared
+  bit 7), `DMX1` = source row, `DMY1` = source column, `DMDX` = height − 1, `DMDY` =
+  width − 1, `DMX2`/`DMY2` = destination row/column; `20` also leaves `DMVP` = `00` or `03`.
+- **RAM**: `20` sets `009D` bit 6; `5C` touches no RAM (`0091`-`0096` and `009D` unchanged).
 - **Interrupts**: one DMA wait.
 - **Events**: none.
-- **Timing**: not measured (no cart called them); comparable to `58` (about 320 cycles).
+- **Timing** (console, conform probes `20`, `5C`, DMA instant): `20` about 455 cycles, `5C`
+  about 253, independent of the rectangle's size.
 - **Errors**: none; a width or height of 0 copies 256.
 
 #### `22` Invert rectangle
@@ -1301,14 +1311,17 @@ copies each column to VRAM by DMA. Carts use it for full-screen pictures (`r8 = 
 - **Behaviour**: clears the whole hidden page to colour 0 (as `28`/`29`), copies the rectangle
   opaquely from the shown page to the hidden page through the current `DMPL`, then shows the
   hidden page (`LCDC` bit 6 and `0094` toggled).
-- **Out**: **`r2` and `r3` come back decremented by one**; the rest preserved. Carry undefined.
+- **Out**: **`r2` and `r3` come back decremented by one**; the rest preserved (`r6`-`r15`
+  included). Carry undefined (the probes returned it clear).
 - **Hardware registers**: `LCDC` bit 6 toggled, without waiting for the LCD frame; `DMVP` =
-  `01` (page 1 was shown) or `02`; `DMC = 81`.
+  `01` (page 1 was shown) or `02`; `DMC = 81` (reads back `01`); `DMBR = 04` (from the
+  clear); the other DMA registers as for `5C`.
 - **RAM**: `0094` toggled; **`0206` is not updated** (unlike `57`). `009A` = `DMPL` and
   `009D` bit 6 set (from the clear); blit-core scratch and slot quirk (from the clear).
 - **Interrupts**: two DMA waits.
 - **Events**: none.
-- **Timing**: not measured (no cart called it).
+- **Timing**: about 1,100 cycles (console, conform probe `5B`: 1,093 with page 0 shown,
+  1,103 with page 1 shown), DMA instant.
 - **Errors**: none.
 
 #### `60`, `61` Raw blit
@@ -1317,10 +1330,16 @@ Start a DMA with the DMA registers as the cart left them, and wait.
 
 - **In**: `r0` → `DMX2` (destination row), `r1` → `DMY2` (destination column). `DMBR` ←
   `0089` and `DMC` ← `0093`; every other DMA register as the cart set it. `61` first sets
-  `DMVP` = `00` or `03` from the shown page (`0094`); `60` keeps `DMVP`.
-- **Out**: every register preserved. Carry undefined.
+  `DMVP` = `00` or `03` from the shown page (`0094`), overriding what the cart left there;
+  `60` keeps `DMVP` and does not consult the shown page.
+- **Out**: every register preserved. Carry undefined (the probes returned it clear).
+- **Hardware registers**: `DMC` reads back `0093` with bit 7 cleared; `DMBR` = `0089`;
+  `DMX2`/`DMY2` = `r0`/`r1`; `61` also `DMVP`. The rest as the cart set them.
+- **RAM**: none.
 - **Interrupts**: one DMA wait.
-- **Timing**: not measured (no cart called them); a few dozen cycles plus the DMA.
+- **Events**: none.
+- **Timing** (console, conform probes `60`, `61`, DMA instant): `60` 235 cycles, `61` about
+  255, independent of the transfer's size.
 - **Errors**: `0093` bit 7 must be set (the default `83` is). If it is clear no transfer
   starts, and the CPU halts with only the DMA interrupt enabled: the console hangs.
 
@@ -1358,12 +1377,15 @@ A pair that saves most of page 1 into extended RAM and puts it back. No cart cal
   position, `r4` width, `r5` height, `r6` source bank (`DMBR`), `r7` flags (as `1D`'s `r15`).
 - **Out**: `r7` = flags AND `C0`; `r2` = `r2 + r4 − 1` if flag bit 6 was set; `r3` =
   `r3 + r5 − 1` if bit 7 was set; other registers preserved. `PS0` not changed. Carry
-  undefined.
+  undefined (the probes returned it clear).
 - **Hardware registers**: as `1D`.
-- **RAM**: blit-core scratch (`0096 = 00`); `0089`, `0093` restored. `009D` not changed.
-  Blit-core slot quirk (swap after the blit only).
+- **RAM**: blit-core scratch (`0091` = `0089`'s value, `0092` = the starting `DMPL`,
+  `0096 = 00`); `0089`, `0093` restored. `009D` not changed. Blit-core slot quirk (swap after
+  the blit only).
 - **Interrupts**: one DMA wait.
-- **Timing**: not measured (no cart called it); a little less than `1D`.
+- **Events**: none.
+- **Timing**: about 665-720 cycles (console, conform probe `64`, DMA instant), about 160
+  less than `1D`; the flip, mirror and palette-rotation flags add a few dozen.
 - **Errors**: none.
 
 #### `69` Clear window to cursor, `6A` Clear line to cursor
@@ -1697,8 +1719,10 @@ the colour `00` clears the screen to.
 
 #### `12` Scroll window
 
-Not called by any cart in the coverage runs; from the spec room's reading, not black-box
-tested.
+Not called by any cart in the coverage runs. Confirmed as a black box under the console's BIOS
+(`probes/12.toml`, `probes/12-origin.toml`): the changed VRAM of every case, page by page,
+matches the steps below byte for byte, including a window at `Y = 16` and at `X = 8, Y = 24`,
+the shown page 1, and `0206 = 1` with page 0 shown (`0206` plays no part).
 
 - **In**: `r8` = direction: `0` = up (text moves up one row), other = down. `r9` = number of
   text rows to scroll (`0` = 256).
@@ -1709,11 +1733,17 @@ tested.
      row 0**, not from `Y`, over screen rows `0 .. H-1` (so it is right only when `Y = 0`).
      Up: rows `h .. H-1` move to `0 .. H-h-1`. Down: rows `0 .. H-h-1` move to `h .. H-1`.
   3. Clears the vacated text row (the last row `(H div h) - 1` going up, row 0 going down) as
-     `13` does (on the **shown** page, colour 0, using `Y`).
+     `13` does (on the **shown** page, colour 0, using `Y`), after the copy: where the cleared
+     row overlaps rows the copy wrote (a window with `Y ≠ 0`), the clear wins.
   4. Between steps (not after the last) waits about 0.49 s (10 timer counts), as `5E` with a
      count of 10: system timer 7 is restarted and `0201` is used.
-- **Out**: `r8`-`r11` changed. **RAM**: `0204 = 1` while it runs, 0 after. The cursor is left
-  off (`009D` bit 5 clear) and is not moved.
+- **Out**: `r8`-`r11` = the last row cleared, as `13` leaves them: `r8 = X`, `r9 = Y + n×h`
+  (`n` = the cleared row), `r10 = W`, `r11 = h`. Other registers preserved; carry clear.
+  **RAM**: `0204 = 1` while it runs, 0 after. `009A` = the saved `DMPL` (as the other clears);
+  `009D` bit 6 set. The cursor is left off (`009D` bit 5 clear) and is not moved.
+- **Timing** (measured, 48 × 32 window, 8-pixel rows): about **2,050-2,130 cycles per step**;
+  each wait between steps about **2,708,000 cycles** (0.490 s, about 29.3 frames). So `r9 = 2`
+  takes about 2.71 million cycles and `r9 = 3` about 5.43 million.
 - **Interrupts**: masked except DMA during each copy; enabled during the waits.
 - **Errors**: scrolling down with `H` not a multiple of `h` copies through wrapped row numbers
   and may not end. Undefined; carts must not do it.
@@ -2014,7 +2044,10 @@ Plays the click sample and waits for it to finish.
 #### `84` Wave stream
 
 Plays a stream of 34-byte frames through the two tone generators' wave RAM. No cart was seen
-calling it.
+calling it. The entry was checked by running the console's BIOS as a black box under the
+emulator (the probe cart calling `84`, then `34`, with the sound registers, `00A8` and the event
+queue watched cycle by cycle). The cycle counts below come from the emulator's CPU clock
+(5,529,600 Hz).
 
 - **In**: `rr2` = CPU address (`6000-7FFF`) of the first frame, `r4` = its MMU bank, `rr6` =
   number of frames (`0000` = 65,536).
@@ -2022,7 +2055,9 @@ calling it.
   `38`; saves the Timer1 vector and bank byte into bank-`38` `r10:r11` and `r9` (as `34`
   start); installs the stream handler on Timer1; sets `00A8` bits 0 and 1; `TM1D = 15`,
   `TM1C = 81` (about 232.5 interrupts a second); `SG0L = 1F`, `SG1L = 02`,
-  `SG0T = SG1T = 278`.
+  `SG0T = SG1T = 0278` hex (632: `SG0TH = SG1TH = 02`, `SG0TL = SG1TL = 78`). `SGC` and `SGDA`
+  are not touched by the call itself. The call takes about 540 cycles (gate included).
+  Interrupts between frames: 23,787 cycles (232.46 Hz).
 - **Each Timer1 interrupt**, while `00A8` bit 1 is set: `SGC = 88`; `SGDA` = the second
   extra byte of the previous frame (bank-`38` `r8` for the first frame); map the frame's bank
   and the next into `MMU3`/`MMU4`; copy the frame's first 16 bytes to SG0's wave RAM
@@ -2031,11 +2066,25 @@ calling it.
   `SGDA` = *a*; after a further delay `SGDA = 88`. Advance to the next frame (crossing banks
   as the sample player does); count down the frames and clear `00A8` bit 1 when the count
   reaches 0. Then run the system tick (3.1).
+- **Step timing** (measured): `SGC = 88` and the first `SGDA` write come 6 cycles apart at
+  the start of the step. `SGDA` holds *b* (previous frame) for 636 cycles (about 115 µs),
+  during which the tone generators are off (`SGC` bits 0-1 clear) and the wave RAM is
+  rewritten. Then `SGC = 8B`, and 4 cycles later `SGDA` = *a*, held for 630 cycles (about
+  114 µs). Then `SGDA = 88` until the next step, about 22,500 cycles later. So each frame is
+  heard as two short DAC pulses followed by the two tone generators playing the new wave RAM.
+  The first step comes about one period (about 23,800 cycles) after the call. `00A8` bit 1 is
+  cleared during the step that plays the last frame, before its `SGC = 8B`.
 - **End**: at the first interrupt that finds `00A8` bit 1 clear (count reached 0, or the
   cart called `34` with `r0` bit 2 clear, e.g. `r0 = 3`): clear `SGC` bits 0-1, stop as `34`
   mode 0 (restores Timer1 from bank `38`), clear `00A8` bit 0, post `A0`, run the system
-  tick.
-- **Out**: all of the caller's registers preserved. Carry undefined.
+  tick. After a normal end, or a stop after at least one step, `SGC` is `88` once bits 0-1
+  are cleared, so the `34` stop ramps `SGDA` down from `88` to `00` (about 4,500 cycles,
+  32 cycles a step) and then sets `SGC = 00`.
+- **`A0` parameter**: `00` when the stream ends after at least one step (count reached 0, or
+  stopped by `34` mid-stream). If `34` clears `00A8` bit 1 before the first step has run, the
+  `A0` is posted with an undefined, non-zero parameter (under the console a leftover byte). The open BIOS
+  posts `00` in every case; carts can rely only on the code `A0` (`4F` ignores the parameter).
+- **Out**: all of the caller's registers preserved (checked: `r0`-`r15`). Carry undefined.
 
 #### Tone sequencer: data format and RAM
 
@@ -2057,7 +2106,9 @@ as currently mapped, which Centipede relies on).
 - **Volume**: the generator level is `SGnL` = ⌊⌊volume / *k*⌋ × *e* / 255⌋, where *k* is the
   number of `SGC` bits 0-3 set once the note is on (DAC counted) and *e* is the channel's
   envelope level (`0171`/`0172`). *e* is 0 when a note starts, so a note is silent until the
-  first envelope step sets it.
+  first envelope step sets it. *k* is read from `0175` at each envelope step; if a cart has
+  written 0 there, it acts as *k* = 1 (⌊volume × *e* / 255⌋), with no other effect (not
+  checked on hardware).
 - **Duration**: in sequencer steps of 5 system ticks (about 24.6 ms); 0 means 256.
 
 **RAM** (cart-facing; Centipede and other carts write it directly):
@@ -2071,16 +2122,26 @@ as currently mapped, which Centipede relies on).
 | `0171`, `0172` | Channel 0 / channel 1 envelope level *e* |
 | `0173`, `0174` | Channel 0 / channel 1 steps left in the current entry |
 | `0175` | *k*, the number of `SGC` bits 0-3 set (the divisor of the volume) |
-| `0176` | Tick counter of the sequencer step (5 ticks) |
+| `0176` | Ticks to the next sequencer step, counting down (see the default tick hook); 0 at power-on; written only by the default hook |
 | `01A8`, `01A9` | Channel 0 / channel 1 position in the instrument's envelope |
 | `01AA`, `01AB` | Channel 0 / channel 1 envelope finished (1) |
 | `01AC-01AD` | Tick hook (1.6); default: the BIOS sequencer tick below |
 
 **Default tick hook** (called on every system tick while `0169` bit 0 or 4 is set; Williams
 Arcade Classics plays its tunes on it, through `48` and `49`, with instrument 3 on channel 0;
-Centipede installs its own hook instead): `0176` counts the ticks; every 5th tick
-is a **step**: for each running channel, count its steps left down and, at 0, advance its
-entry address by 3 and play that entry (as `49` `r1 = 1`). On the other 4 ticks, **envelope**:
+Centipede installs its own hook instead): each tick is either a step or an envelope tick,
+never both. **Phase**: on each tick, if `0176` is 0, or is 1 (it would count down to 0), the
+tick is a **step** and `0176` is set to 5 before the channels are processed; otherwise
+`0176` is decremented and the tick is an envelope tick. So once running, `0176` reads 4, 3,
+2, 1 after the four envelope ticks and 5 after the step: one step every 5 ticks. A cart
+writing *n* ≥ 2 to `0176` gets *n* - 1 envelope ticks and then a step. `48` and `49` never
+touch `0176`, and the hook does not run while neither channel is running, so the phase
+carries over from one tune to the next: after power-on (0) the first tick after `49`
+`r1 = 1` is already a step (the first entry then lasts (duration - 1) × 5 + 1 ticks); after a
+tune ends by its own `00` note (at a step, so `0176` = 5) the next tune's first step comes on
+its 5th tick (duration × 5 ticks); after a cart stops a channel mid-tune it depends on where
+the count stood. **Step**: for each running channel, count its steps left down and, at 0,
+advance its entry address by 3 and play that entry (as `49` `r1 = 1`). On the other 4 ticks, **envelope**:
 for each running channel whose envelope has not finished, take the next byte of its
 instrument's envelope: `00` finishes it (*e* = 0); otherwise *e* = 2 × (byte - `80`) modulo
 256 (a result of 0 also finishes it); then recompute `SGnL` as above. Channel 0's envelope
@@ -2109,7 +2170,8 @@ must load a waveform of that kind at power-on (its own).
 - **Behaviour**: stops the channel (as `49` `r1 = 0`); puts the instrument in `0169` bits
   1-2 (channel 0) or 5-6 (channel 1); stores the bank in `016E`/`016F` and the window address
   in `016A`/`016C`. Does **not** start it: callers follow with `49` `r1 = 1` for the same
-  channel.
+  channel. Does not touch the step counter `0176` (the phase carries over; see the default
+  tick hook).
 - **Out**: `r0`, `r3` preserved; `r1` = the instrument already shifted into its `0169`
   position: channel 0 `r1` = (input `r1` AND 3) × 2, channel 1 `r1` = (input `r1` AND 3) ×
   `20` (probe `48`: `r1 = 03` on channel 0 gives `06`, `r1 = 81` on channel 1 gives `20`);
@@ -2132,7 +2194,9 @@ must load a waveform of that kind at power-on (its own).
     keeps the value computed with the old *k* until that channel's next envelope step
     recomputes it with the new *k* (probe `49`, "play note 30 on channel 1, channel 0 on":
     `SG0L` stays `10` while *k* goes 2 → 3). Nothing else observable depends on the old
-    *k*.
+    *k*. The step counter `0176` is not reset (no `49` function touches it), so the first
+    step of the new entry comes on whatever tick the running count gives (default tick
+    hook). A *k* of 0 written by a cart is handled as 1 at envelope steps (Volume, above).
   - **`r1 = 3`, mute**: set `00BC` bit 5, then refresh. **`r1 = 4`, unmute**: clear it, then
     refresh.
   - **Any other `r1`**: refresh only.
@@ -2187,7 +2251,7 @@ must load a waveform of that kind at power-on (its own).
   | 4 | Set up the receive ring |
   | 5 | With bit 4: size `rr10`; clear: size 8 (`rr10 = 0008` and `rr2 = 0188` on return). **The buffer address is `rr4` in both cases** (the default `0188` is not used) |
   | 6 | Set the UART vector |
-  | 7 | With bit 6: vector `0100` = `rr2` as it is at that point (so `0188` if bit 4 is set and bit 5 clear). The bank byte `00A5` is not changed |
+  | 7 | With bit 6: vector `0100` = `rr2` as it is at that point (so `0188` if bit 4 is set and bit 5 clear). The bank byte `00A5` is not changed. **With bit 6 and bit 7 clear, `0100` and `00A5` are not written at all**: the vector keeps whatever it held (a cart handler installed earlier stays; the BIOS's default is not put back), and only `00B1` bit 2 is cleared |
 
 - **Behaviour**: ring set-up empties the ring (both pointers = base) and records base and
   size (3.5). `00B1` = (`00B1` AND `FC`) OR `r0`, after bit 3 of `00B1` has been set to
@@ -2200,7 +2264,11 @@ must load a waveform of that kind at power-on (its own).
   `IE0`/`IR0` not touched.
 - **Out**: `r0` = the value written to `URTC` (the whole register: bits 3-4 the new enables,
   bits 0-2 the frame format kept from `3C`, so `18`, `08` or `00` after `3C` with format 0);
-  it is written in every case, including `r0 = 00`. `rr2`, `rr8`, `rr10` as in the table;
+  it is written in every case, including `r0 = 00`. The frame bits are **not** masked off:
+  after `3C` `r0 = 25` (`URTC = 04`), `3D` `r0 = 03` returns `r0 = 1C`; with `URTC = 05` and
+  `r0 = 01`, `15`; with `07` and `r0 = 02`, `0F`; with `1F` and `r0 = 00`, `07` (conform,
+  console BIOS, `URTC` set before the call). Bits 5-7 are kept and returned the same way
+  (`E7` with `r0 = 03` gives `FF`). `rr2`, `rr8`, `rr10` as in the table;
   others preserved. Carry undefined.
 - **Carts**: Fighters MegaMix (`r0 = 3F`: both rings in its own RAM, 255 bytes each);
   Monopoly and others use `r0 = 03` (enable only, keeping the default rings, then `3E`);
@@ -2230,6 +2298,52 @@ pointers = (`00B1` bit 4 ? `[0192]` : `0188`). All registers preserved.
 - **Out**: if the receive ring is empty, carry set and `r0` unchanged. Otherwise `r0` = the
   oldest byte, the read pointer advances (wrapping), carry clear. Other registers preserved.
   Never waits.
+
+#### The link lines (`P3` bits 0-3, `P3C`), `41`, `42`
+
+The link port's handshake lines are `P3` bit 0 (the console's DTR, out), bit 1 (its RTS,
+out), bit 2 (the far end's DTR, in) and bit 3 (the far end's RTS, in); the cable crosses DTR
+to bit 2 and RTS to bit 3 of the other console.
+
+- **Direction (`P3C`)**: the BIOS writes `P3C = A2` once, at reset, before its first `P3`
+  write, and never writes `P3C` again: not at the init, start or exit messages, not at power
+  off (`6E`) or the wake, not in the cartridge chooser, and not in any service (`3C`-`42`,
+  `72`, `7A`, the key scan included). With `A2`, bit 1 makes `P3` bits 0-1 outputs and bit 3
+  clear leaves bits 2-3 **inputs**: reading `P3` gives the far end's lines in bits 2-3, not
+  the latch. (In the emulator's port model, `P3C` bit 3 set would make bits 2-3 read back
+  the latch instead; no BIOS path does that, and no cart was seen to.)
+- **What a cart reads in `P3` bits 2-3**: the far end's DTR and RTS, at every message and
+  between calls. With **no cable** both lines idle high, so bits 2-3 read **1** and `42`
+  returns `r0` bits 0-1 = `11`. A modem or another console drives them (a Hayes modem holds
+  both low; Game.com Internet reads bit 2 to tell whether a modem answers).
+- **What the BIOS writes to the `P3` latch**:
+  - At reset: `P3 = 33` (DTR and RTS high, key line bit 4 high, bit 5 set, no slot selected,
+    bits 2-3 of the latch 0).
+  - After that, every `P3` write the BIOS makes changes only the bits it is driving: bits 6-7
+    when it selects a slot (before each init, start and exit call, in the chooser, for `72`
+    and around cross-slot blits), bit 4 for the key-matrix lines (the key scan, `7A`, and
+    the power-off wait, where `P3` stays at `2F`: no slot, bit 4 clear), and bits 0-1 for
+    `41`. The other bits are written back **as `P3` reads at that moment**, so the latch's
+    bits 2-3 take whatever the far end's lines read (1 with no cable from the first slot
+    selection in frame 1 on), and a cart's own DTR/RTS levels in bits 0-1 survive every BIOS
+    write (Game.com Internet writes `P3` bits 0-1 itself; the key scans after it keep them).
+    `3C`-`40` do not write `P3`.
+  - Values a cart observes as `P3` (read, no cable): `7F` at the power-on init, the launch
+    init and the start message with the cart in slot 1 (`BF` in slot 2), `6F` for a moment
+    during each key scan, `2F` while powered off. Nothing resets bits 0-1 at a launch or an
+    exit: they stay as the last `41` or cart write left them (`11` from reset if nothing
+    wrote them).
+- **For the open BIOS**: `P3C = A2` once at reset, `P3 = 33` at reset, and from then on
+  change only bits 4, 6, 7 (and 0-1 in `41`) on top of the value read. Its current
+  `P3 = 7F` at init is equivalent on the console and in a port model that reads bits 2-3 as
+  inputs.
+- **Conformance note**: an emulator that reads `P3` bits 2-3 back from the latch (the port
+  model before the emulator modelled the handshake lines, such as the `gc-core` version the
+  `obios` tool pins) shows the console's BIOS leaving **0** in bits 2-3 at cart time,
+  because the latch keeps the `0` from the reset write when every later write carries bits
+  2-3 over as read. That `0` is the old model's, not the console's: on the console, and in
+  the current model, they read 1 with no cable. An open BIOS that follows the writes above
+  matches under either model.
 
 ### System
 
@@ -2414,9 +2528,26 @@ game (Lights Out does this for every event).
   → 3), into the hidden page, and that page is shown (as `57`). The pop-up is drawn on it: a
   framed box over about x 8-184, y 40-120. The sound generators' master enable (`SGC` bit 7)
   is off while it is up.
-- Events are taken with `2F` (no-wait mode); Power powers off; `A8` plays the warning tone;
-  events it does not use are discarded (and one queued event of each key and touch code is
-  removed each time), so a cart's queued key presses are lost.
+- **Events**: the pop-up does not take the queue in order. It polls without waiting, over and
+  over; each pass scans keys and touch as `2F` does (posting any new events), then:
+  1. It looks through the queue for each code the pop-up handles, in a fixed priority order
+     (Pause pop-up: Pause, Power, `A8`, Sound; Sound pop-up: the closing codes, then the
+     "on" codes, the "mute" codes, Power, `A8`, then Sound and Pause). The first such code
+     found anywhere in the queue has its **oldest** entry removed (the rest stay in order,
+     as in 4.1) and is acted on: Power powers off, `A8` plays the warning tone, Sound/Pause
+     where ignored are just removed. Then the next pass.
+  2. If no handled code is queued, it removes the **oldest queued entry of each code
+     `01`-`8F`** (at most one per code per pass), then the next pass.
+
+  So every key and touch event (`01`-`8F`, including ones a cart posted with those codes)
+  that is queued when the pop-up opens or arrives while it is up is gone within a few passes,
+  and a cart's queued presses are lost. Events with code `00` or `90` and above (timer
+  `90`-`96` events queued before opening, `A0`, link `A5`, and anything a cart posted there)
+  are **never** removed: they stay queued, in order, and the cart gets them after the pop-up
+  closes. A handled code already queued when the pop-up opens (a second Pause, say) acts at
+  once. The pass that takes the closing code removes nothing else: whatever else is queued
+  at that moment (a Power, or key events from that pass's scan not yet purged) is left in the
+  queue for the cart.
 - **On closing**: the click again, then the original page is shown again (as `57`), and
   `0179`, `009C`, `0093`, `009E`, `00BD`, `SGC`, `009D` (with bit 6 cleared) and `00A8` are put
   back. `0087-008A` are **not** put back: they keep the 8 × 16 metrics of font mode 1 that the
@@ -2465,6 +2596,11 @@ mode) and handles them:
 
 - Every event is first passed to `78`: Power powers off, `A8` plays the warning tone; Sound
   and Pause do nothing (the dialog is active).
+- **The system codes are not consumed**: after `78`, `89`, `8A` and `A8` are passed back like
+  any other event (below), carry set and `r0` = the code. `r1` = the parameter for `89` and
+  `8A`; for `A8`, `r1 = 01` if the tone was started (`012F` ≥ 3, the usual case), else the
+  parameter. **`88` never comes back**: `78` powers off (as `6E`) whatever the auto-off
+  setting; `7D` only stops the countdown from posting `88`, and a Power press still posts it.
 - Left, or a touch on cells (4,4) or (5,4): select "yes". Right, or cells (8,4) or (9,4):
   select "no". Each plays the click (about 4.8 frames). The highlight moves at the next blink.
 - The blink timer's event: toggles the blink phase, redraws the two choices (the selected one
@@ -2478,13 +2614,32 @@ mode) and handles them:
 - Any other event: returned at once with **carry set, `r0` = code, `r1` = parameter**. The
   dialog stays as it is (drawn, blink timer running, `00BC` bit 7 set); the caller handles
   the event and calls `79` with `r2 = 1` again. Lights Out does this.
-- **Out**: `r0` and carry as above; `r1`-`r5`, `r8`-`r15` may change; `r6`, `r7` preserved.
+- **Out**: `r0` and carry as above. The other registers depend on what happened during the
+  call (measured, console BIOS, probes `79`/`81` with all registers recorded):
+  - **`r1`**: the parameter when an event is passed back. After an answer it is not
+    meaningful (`0A` in the probes).
+  - **`r2`, `r3`**: preserved, unless the selection blinked (the choices were redrawn) during
+    this call: then `r2` = the choices' text row (`04` for `79`, `06` for `81`); `r3` still
+    preserved.
+  - **`r4`-`r7`**: if the event was already queued and no key or touch was held, all four
+    are preserved. If the event came from a held key or touch, `r6 = 00`, `r7` = the key's
+    line within its scan column (A gives `07`, B gives `08`), and `r4`, `r5` = that line's
+    reading (B: `r4 = FF`, `r5 = 7F`). After an answer `r4 = 1F`.
+  - If an `A8` event (the Sound pop-up's tone) was taken during the call, `r1`-`r7` are
+    changed, and `r6`, `r7` do not follow the rule above.
+  - **`r8`-`r15`**: preserved, unless the selection blinked during this call: then
+    `r8 = 10`, `r9` = the choices' row, `r12`-`r15` changed; `r10`, `r11` still preserved.
+  - So with a key held from the start (no blink before it): A on either choice returns
+    `r2`, `r3`, `r8`-`r15` preserved, `r4 = 1F`, `r6 = 00`, `r7 = 07`; B passed back returns
+    `r1 = 00`, `r2`, `r3`, `r8`-`r15` preserved, `r4 = FF`, `r5 = 7F`, `r6 = 00`, `r7 = 08`.
+    An event already queued with no key held comes back with `r2`-`r15` all preserved.
 - **Timing**: the answer returns about 5 frames after the confirming key or touch is scanned
   (the click).
 
 **`r2` = anything else, close**: stops the blink timer (removing its queued event) and returns
 `r0 = 0`. It does **not** clear `00BC` bit 7 (pop-ups stay suppressed until a later `79`
-answer clears it) and does not erase the dialog.
+answer clears it) and does not erase the dialog. `r1` changed (the stopped timer's remaining
+count, low byte); `r2`-`r15` preserved.
 
 **Afterwards** the dialog stays drawn on page 0 until the cart redraws (Lights Out redraws its
 title screen after "no" and returns to the BIOS after "yes"). Left changed: font mode 1
@@ -2506,8 +2661,25 @@ The choice part of `79`, for a cart that draws its own question. `r2` selects th
   and (5,6), "no" cells (8,6) and (9,6), confirm cells (5,8), (6,8), (7,8) (they match the
   text only in 8 × 16 cells). Left / Right / A as in `79`. Because `00BC` bit 7 is not set,
   `78` can open the Sound and Pause pop-ups over it. Results as `79`: `r0 = 0` "yes", `1` "no",
-  carry clear; other events back with carry set.
-- **`r2 = 2`**: returns `r0 = 0` and nothing else; the blink timer is **not** stopped, so its
+  carry clear; other events back with carry set. Registers after the call as `79`'s run
+  (the same values in the probes); a Sound or Pause pop-up opened during the call may also
+  change `r0`-`r7` (see `78`).
+  **System codes**: unlike `79`'s run, `81`'s does not always pass these back as themselves:
+  - `88`: never comes back (as `79`).
+  - `89`: passed back, carry set, `r0 = 89`, whether or not the Sound pop-up opened (the
+    pop-up preserves every register).
+  - `8A`: if the Pause pop-up did not open (`82` off, or `00BC` bit 7 still set by an
+    unfinished `79`), passed back as `8A`. If it opened, the call comes back after the pop-up
+    closes with **carry set, `r0 = 00`, `r1 = 00`** when no sound was on (measured under
+    Lights Out). With sound on when the pop-up opened, `r0` may be another value; if that
+    value is `85`, `86`, `8B` or `90`-`9F`, the run acts on it as that code instead of
+    returning.
+  - `A8`: if the tone was started (`012F` ≥ 3, the usual case), the call comes back with
+    **carry set, `r0 = 00`, `r1 = 01`**; with `012F` < 3, passed back as `A8`.
+  - No cart is known to reach these cases (no coverage run reached `81`); a carry-set `r0 = 00`
+    is not an event code, so returning the real code instead, as the open BIOS does, is
+    compatible with the carts seen.
+- **`r2 = 2`**: returns `r0 = 0` and nothing else (`r1`-`r15` preserved); the blink timer is **not** stopped, so its
   event (`90`+*n*) reaches the cart's queue when it expires.
 - Not observed black-box (no coverage run reached it); this entry is from reading only.
 - **Carts**: one in coverage; Batman and Robin and Quiz Wiz have calls to its stub.
@@ -2574,8 +2746,6 @@ above and removes them.)
 - **Text, direct reads of the text state**: whether any cart reads `0087-008A`, `009C`,
   `009E`, `0200` or `01E8-01FF` directly (not through services). Not checked; the static scan
   of 1.6 counts `0200` in 6 carts, which may be false matches.
-- **Text, `12` scroll**: no cart called it in the coverage runs; its entry comes from reading
-  only. A black-box test (conform) would confirm the page-0 copy, the row origin and the wait.
 - **Text, mode-1 glyph meanings**: a few mode-1 cells (`0E`, `0F`, `DB`-`DF`, `B6`-`B9`) are
   named by eye; confirm if a cart is found printing them.
 - **Sound, real-hardware rates**: the sample rate (8,013 Hz), the `84` stream rate (232.5 Hz)
@@ -2588,8 +2758,6 @@ above and removes them.)
   play, or maps a kernel sample bank itself, would not have been found. Deeper play of the
   sample-heavy carts (Fighters MegaMix, Resident Evil 2, Tiger Casino, Mortal Kombat Trilogy)
   with a watch on `33` would close this.
-- **Sound, `84`**: no cart was seen using it; its entry comes from reading only. (`34` mode 2
-  is now checked as a black box by probe `34`.)
 - **System, February on real hardware**: under the emulator February always rolls over after
   day 27 (3.3). In non-leap years the Tiger BIOS's month length depends on processor state it
   never initialises, so real consoles may differ. Only a hardware test can tell; no cart is
@@ -2611,43 +2779,16 @@ above and removes them.)
 - **Graphics, overlapping copies**: the copy order stated for `20`/`5C` (source columns in
   order, each top to bottom) is the emulator's; whether hardware does the same for an
   overlapping rectangle is not confirmed. No cart was seen copying overlapping rectangles.
-- **Graphics, services no cart called**: `20`, `5B`, `5C`, `60`, `61`, `64` come from
-  reading only (no cart called them in the coverage runs); `1C`, `22`, `26`, `27`, `56`, `58`
-  were also watched in carts, and `62`, `63`, `69`, `6A` were checked against conform probes.
-  A conform run of each of the rest would confirm registers and timing.
-- **Link, `3D` with `r0` bit 6 set and bit 7 clear**: which vector does `0100` get? The open
-  BIOS sets its default UART handler (and clears `00B1` bit 2).
-- **Sound, `84` details**: is `SG0T = SG1T = 278` hex (632) or decimal? The open BIOS writes
-  `0278`. How long are the two "short delays" in each stream step, and what is the `A0`
-  parameter at the stream's end (the open BIOS posts 0)?
-- **Sound, sequencer step phase**: which of the five ticks counted in `0176` is the step
-  (the open BIOS counts `0176` up and steps when it reaches 5, then sets it to 0), and does
-  `49` or `48` reset `0176`? Also what `49` does when `0175` (*k*) is 0 at an envelope step
-  (a cart writing the RAM directly); the open BIOS divides by 1 instead.
-- **System, `79`/`81` registers after a run**: the `79` entry says `r6`, `r7` are preserved,
-  but black-box runs under the console (`conformance/79.toml`, `81.toml`: `r2 = 1`, answered
-  with A or returning B) came back with `r6 = 00` and `r7 = 07` or `08`. Which registers
-  does the run step really keep (the probes now ignore `r1`-`r15`)?
-- **System, `79`/`81` run and the system codes**: after an event has been passed to `78`,
-  are `88` (when it returns, e.g. under `7D`?), `89`, `8A` and `A8` then returned to the cart
-  with carry set like any other event, or consumed? The open BIOS returns them.
-- **System, pop-up events**: in "events it does not use are discarded (and one queued event
-  of each key and touch code is removed each time)", what is removed, and when ("each
-  time" a pop-up opens, closes, or takes an event)? The open BIOS takes every queued event
-  while a pop-up is up and drops those it does not use, timer events included.
 - **System, `6E` wake on hardware**: the entry has the CPU stopped with only the PIO
   interrupt enabled. Does Power raise the PIO request on hardware, and how is it read with
   `P0C`-`P2C = 55`? The emulator never raises PIO, so the open BIOS polls `P0` bit 0 (with
   `P1 = P2 = FF`) instead of stopping. Also: after the wake, does the BIOS wait for Power to
   be released before its menu takes keys? The open BIOS waits (its menu auto-repeats keys,
   and a held Power would power off again).
-- **Link, `P3` bits 2-3 at cart time**: under the console's BIOS, a cart's calls see `P3`
-  bits 2-3 (the far end's DTR/RTS, read by `42`) as 0 with no cable; under the open BIOS they
-  read 1 (`P3 = 7F` at init, section 2). What does the BIOS leave in `P3` bits 2-3 before a
-  cart runs, and when does it write them? The probes `41`/`42` set `P3` themselves for now.
-- **Link, `3D` `r0` after a frame format**: `3D` returns `r0` = the value written to `URTC`.
-  After `3C` with a non-zero frame format (for example `r0 = 25`), does that value include
-  `URTC` bits 0-2 kept from `3C`, or only bits 3-4? The open BIOS returns `URTC AND 18`.
+- **Link, idle level of `P3` bits 2-3 on hardware**: section 6, "The link lines", has them
+  read 1 with no cable, following the emulator's port model (taken from a hardware core with
+  link play confirmed), not a measurement on a real console. A real console with nothing in
+  the link port, running `42`, would confirm it.
 - **Battery RAM, clearing the high scores** (spec room): the power-on reformat of `E000-F3FF`
   is observed, but the clearing of `FC60-FEE1` that goes with it is from reading only (the
   emulator always starts with blank extended RAM, so records were never present to be

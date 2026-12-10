@@ -1,12 +1,34 @@
 ; The shell: the menu (menu.s, kernel bank 3), or with the "start with slot 1" setting the cart
 ; in slot 1 straight away; and the launch itself.
 
+; Select slot 1 or 2: P3 bits 6-7 only, the rest as P3 reads, in one write with interrupts
+; masked (spec 2.2 and "The link lines"). Keeps every register and the flags.
+p3_slot1:
+        push r0
+        mov r0, #$40
+        br p3_slot
+p3_slot2:
+        push r0
+        mov r0, #$80
+p3_slot:
+        push PS1
+        di
+        push r1
+        mov r1, P3
+        and r1, #$3F
+        or r1, r0
+        mov P3, r1
+        pop r1
+        pop PS1
+        pop r0
+        ret
+
 ; Send message r2 to every present cart, slot 1 first (spec 2.2).
 init_carts:
         mov r0, SLOT1_BANK
         cmp r0, #0
         br z, .s2
-        mov P3, #$7F
+        call p3_slot1
         push r2
         push MMU4               ; a handler may map its own bank there
         call message_bank
@@ -15,13 +37,13 @@ init_carts:
 .s2:    mov r0, SLOT2_BANK
         cmp r0, #0
         br z, .done
-        mov P3, #$BF
+        call p3_slot2
         push r2
         push MMU4
         call message_bank
         pop MMU4
         pop r2
-.done:  mov P3, #$7F
+.done:  call p3_slot1
         ret
 
 ; Call the cart whose header is in bank r0 (slot already selected) with message r2.
@@ -58,11 +80,11 @@ to_menu:
         mov MMU4, #3
         jmp menu
 shell_slot1:
-        mov P3, #$7F
+        call p3_slot1
         mov r0, SLOT1_BANK
         br launch
 shell_slot2:
-        mov P3, #$BF
+        call p3_slot2
         mov r0, SLOT2_BANK
 
 ; Launch the cart whose header is in bank r0 (its slot selected): init to every present cart,
@@ -72,7 +94,12 @@ launch: push r0
         call detect_carts
         mov r2, #MSG_INIT
         call init_carts
-        pop P3
+        pop r1                  ; the launched slot back: bits 6-7 only, the rest of P3 as
+        and r1, #$C0            ;   it reads (a cart's init may have changed its lines)
+        mov r2, P3
+        and r2, #$3F
+        or r2, r1
+        mov P3, r2
         pop r0
         mov MMU2, r0
         call start_screen       ; bank 3, at MMU4 still

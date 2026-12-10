@@ -1,0 +1,97 @@
+# Service 5C under the console's BIOS, run as a black box by `obios record 5c`.
+# Do not edit; record again.
+probe = "5c"
+service = "5C"
+
+[[case]]
+name = "page 0 to page 0"
+returned = true
+cycles = 253
+regs = "00 00 03 07 32 28 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 7
+vram_area = ["page 0: 50,40-53,47"]
+vram_crc = "5BFB3122 00000000"
+
+[case.io]
+34 = "01"
+37 = "07"
+38 = "03"
+39 = "28"
+3A = "32"
+
+[case.ram]
+
+[[case]]
+name = "page 0 to page 1 by DMVP"
+returned = true
+cycles = 253
+regs = "00 00 03 07 32 28 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 7
+vram_area = ["page 1: 50,40-53,47"]
+vram_crc = "00000000 5BFB3122"
+
+[case.io]
+34 = "01"
+37 = "07"
+38 = "03"
+39 = "28"
+3A = "32"
+
+[case.ram]
+
+[[case]]
+name = "page 1 to page 0, page 1 shown"
+returned = true
+cycles = 253
+regs = "01 04 02 03 64 50 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 2
+vram_area = ["page 0: 100,80-101,83"]
+vram_crc = "851A2EEB 00000000"
+
+[case.io]
+34 = "01"
+35 = "04"
+36 = "01"
+37 = "03"
+38 = "02"
+39 = "50"
+3A = "64"
+
+[case.ram]
+
+[[case]]
+name = "overlapping, width 0"
+returned = true
+cycles = 253
+regs = "00 00 FF 01 01 00 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 256
+vram_area = ["page 0: 0,0-204,35"]
+vram_crc = "AF6A35C1 00000000"
+
+[case.io]
+34 = "01"
+37 = "01"
+38 = "FF"
+3A = "01"
+
+[case.ram]

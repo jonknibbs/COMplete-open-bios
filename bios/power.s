@@ -14,7 +14,8 @@ boot:   di
         mov P0, #$FF
         mov P1, #$FF
         mov P2, #$FF
-        mov P3, #$7F
+        mov P3, #$33            ; DTR, RTS, bit 4 and 5 high, no slot; the only whole write (spec,
+                                ;   the link lines: later writes change only their own bits)
         mov SGC, #0
         mov TM1C, #0
         mov MMU4, #3

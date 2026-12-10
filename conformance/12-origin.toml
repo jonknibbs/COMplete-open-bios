@@ -1,0 +1,163 @@
+# Service 12 under the console's BIOS, run as a black box by `obios record 12-origin`.
+# Do not edit; record again.
+probe = "12-origin"
+service = "12"
+
+[[case]]
+name = "Y 16, up 1"
+returned = true
+cycles = 2115
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 00 28 30 08 AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 384
+vram_area = ["page 0: 0,0-47,47"]
+vram_crc = "9C43A85F 00000000"
+
+[case.io]
+34 = "03"
+35 = "28"
+37 = "07"
+38 = "2F"
+39 = "28"
+3C = "04"
+
+[case.ram]
+009A = "E4"
+009D = "40"
+
+[[case]]
+name = "Y 16, down 1"
+returned = true
+cycles = 2052
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 00 10 30 08 AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 288
+vram_area = ["page 0: 0,8-47,31"]
+vram_crc = "0673B6E6 00000000"
+
+[case.io]
+34 = "03"
+35 = "10"
+37 = "07"
+38 = "2F"
+39 = "10"
+3C = "04"
+
+[case.ram]
+009A = "E4"
+009D = "40"
+
+[[case]]
+name = "X 8 Y 24, up 1"
+returned = true
+cycles = 1924
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 08 28 28 08 AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 240
+vram_area = ["page 0: 8,0-47,47"]
+vram_crc = "AFFB684A 00000000"
+
+[case.io]
+34 = "03"
+35 = "28"
+36 = "08"
+37 = "07"
+38 = "27"
+39 = "28"
+3A = "08"
+3C = "04"
+
+[case.ram]
+009A = "E4"
+009D = "40"
+
+[[case]]
+name = "shown page 1, up 1"
+returned = true
+cycles = 2125
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 00 18 30 08 AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 384
+vram_area = ["page 0: 0,0-47,23", "page 1: 0,24-47,31"]
+vram_crc = "6A2F30E1 FDE1E4F9"
+
+[case.io]
+34 = "03"
+35 = "18"
+37 = "07"
+38 = "2F"
+39 = "18"
+3C = "04"
+3D = "03"
+
+[case.ram]
+009A = "E4"
+009D = "40"
+
+[[case]]
+name = "0206 page 1, shown 0, up 1"
+returned = true
+cycles = 2115
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 00 18 30 08 AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 384
+vram_area = ["page 0: 0,0-47,31"]
+vram_crc = "17A9D306 00000000"
+
+[case.io]
+34 = "03"
+35 = "18"
+37 = "07"
+38 = "2F"
+39 = "18"
+3C = "04"
+
+[case.ram]
+009A = "E4"
+009D = "40"
+
+[[case]]
+name = "up 3"
+returned = true
+cycles = 5428409
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 00 18 30 08 AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 384
+vram_area = ["page 0: 0,0-47,31"]
+vram_crc = "37034008 00000000"
+
+[case.io]
+34 = "03"
+35 = "18"
+37 = "07"
+38 = "2F"
+39 = "18"
+3C = "04"
+
+[case.ram]
+009A = "E4"
+009D = "40"

@@ -408,10 +408,12 @@ popup:  bbs SYS_FLAGS2, #7, .ret
         movw rr8, #$0605
         movw rr12, #str_pause2
         call svc_string_cell
-.pause: call popup_event
+.pause: movw rr12, #pause_codes
+        call popup_pass
         cmp r0, #$8A
-        br nz, .pause
-        br popup_close
+        br z, popup_close
+        call popup_act
+        br .pause
 .ret:   ret
 
 ; Left or (4,4): on; Right, (8,4) or (9,4): mute; A or (5,6)-(7,6): close. 00BC bit 5 = mute.
@@ -434,7 +436,9 @@ sound_popup:
         movw rr8, #$1004
         movw rr12, #str_mute
 .inv:   call svc_string_cell_inv
-.loop:  call popup_event
+.loop:  movw rr12, #sound_codes
+        call popup_pass
+        call popup_act
         cmp r0, #$85
         br z, .on
         cmp r0, #$39
@@ -478,16 +482,112 @@ popup_close:
         mov DLG_STATE, r2
         ret
 
-; The next event for a pop-up, in r0: Power powers off, A8 sounds the warning, and the rest
-; (none, or an event the pop-up doesn't use) is the caller's to drop.
-popup_event:
-        call svc_get_event
+; Each pop-up's codes, in the order it looks for them (spec 6, 78, "The two pop-ups"). Pause:
+; Pause, Power, A8, Sound. Sound: the closing codes (A, touch (5,6)-(7,6)), "on" (Left, (4,4)),
+; "mute" (Right, (8,4), (9,4)), Power, A8, then Sound and Pause.
+pause_codes:
+        .db $8A, EV_POWER, EV_OFF_WARN, $89, 0
+sound_codes:
+        .db $8B, $54, $55, $56, $85, $39, $86, $3D, $3E, EV_POWER, EV_OFF_WARN, $89, $8A, 0
+
+; Power powers off and A8 sounds the warning; anything else (r0) is the caller's. Keeps r0.
+popup_act:
         cmp r0, #EV_POWER
         jmp z, svc_power_off
         cmp r0, #EV_OFF_WARN
         br nz, .ret
+        push r0
         call warn_tone
+        pop r0
 .ret:   ret
+
+; One pass of a pop-up's polling, without waiting: the key scan (as 2F's), then the first code
+; of the 00-terminated list at rr12 that is queued anywhere has its oldest entry taken, r0 =
+; that code. If none is, the oldest entry of each code 01-8F goes and r0 = 0; events 00 and
+; 90 and above always stay queued, in order, for the cart.
+popup_pass:
+        bbc INPUT_FLAGS, #3, .find
+        bbs INPUT_FLAGS, #6, .find
+        bclr INPUT_FLAGS, #3
+        call key_scan
+.find:  mov r0, (rr12)+
+        cmp r0, #0
+        br z, .purge
+        call queue_take
+        br nc, .find
+        ret
+.purge: clr r10                 ; codes 01-8F, lowest first
+.code:  call queue_min
+        cmp r11, #$FF
+        br z, .done
+        mov r0, r11
+        call queue_take
+        mov r10, r11
+        br .code
+.done:  clr r0
+        ret
+
+; Take the oldest queued event with code r0, keeping the rest in order. Carry set if there was
+; one. Changes r2-r9.
+queue_take:
+        push PS1
+        di
+        clr r9                  ; 1 once it is taken
+        movw rr2, QUEUE_READ    ; read from rr2, write back at rr4
+        movw rr4, rr2
+.next:  movw rr6, QUEUE_WRITE
+        cmpw rr2, rr6
+        br z, .end
+        mov r6, (rr2)+
+        mov r7, (rr2)+
+        cmpw rr2, #QUEUE_END
+        br nz, .chk
+        movw rr2, #QUEUE
+.chk:   cmp r9, #0
+        br nz, .keep
+        cmp r6, r0
+        br nz, .keep
+        mov r9, #1
+        br .next
+.keep:  mov (rr4)+, r6
+        mov (rr4)+, r7
+        cmpw rr4, #QUEUE_END
+        br nz, .next
+        movw rr4, #QUEUE
+        br .next
+.end:   movw QUEUE_WRITE, rr4
+        pop PS1
+        cmp r9, #0
+        br z, .no
+        setc
+        ret
+.no:    clrc
+        ret
+
+; r11 = the lowest queued code above r10 and below 90, or FF if there is none. Changes r2-r7.
+queue_min:
+        push PS1
+        di
+        mov r11, #$FF
+        movw rr2, QUEUE_READ
+.next:  movw rr6, QUEUE_WRITE
+        cmpw rr2, rr6
+        br z, .end
+        mov r6, (rr2)+
+        mov r7, (rr2)+
+        cmpw rr2, #QUEUE_END
+        br nz, .chk
+        movw rr2, #QUEUE
+.chk:   cmp r6, r10
+        br ule, .next
+        cmp r6, #$90
+        br nc, .next
+        cmp r6, r11
+        br nc, .next
+        mov r11, r6
+        br .next
+.end:   pop PS1
+        ret
 
 ; The shown page, one pen step darker (pens 0, 1, 2, 3 to 1, 2, 3, 3), copied to the hidden
 ; page, which is then shown (as 57).

@@ -204,27 +204,25 @@ svc_copy_shown:
         mov DMDX, r0
         mov r0, #$81
         call dma_run
+        bset TEXT_FLAGS, #6     ; as the spec's 20 entry
         popw rr0
         ret
 
-; 5C: as 20 with the arguments in r0-r5 and the pages as DMVP already selects them.
+; 5C: as 20 with the arguments in r0-r5 and the pages as DMVP already selects them. r2 and r3
+; come back one less (spec, 5C).
 svc_copy_raw:
-        push r6
         mov DMY1, r0
         mov DMX1, r1
         mov DMY2, r4
         mov DMX2, r5
-        mov r6, r2
-        dec r6
-        mov DMDY, r6
-        mov r6, r3
-        dec r6
-        mov DMDX, r6
+        dec r2
+        mov DMDY, r2
+        dec r3
+        mov DMDX, r3
         push r0
         mov r0, #$81
         call dma_run
         pop r0
-        pop r6
         ret
 
 ; ---------------------------------------------------------------- 1D draw image

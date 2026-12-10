@@ -199,7 +199,7 @@ uart_rates:                     ; TM0D, TM0C per rate index
 
 ; ---------------------------------------------------------------- 3D open link
 ; r0 flags (spec table); rr2/rr8 transmit buffer and size, rr4/rr10 receive buffer and size.
-; Out: rr2, rr8, rr10 (spec); r0 = the new URTC enable bits (bits 3-4).
+; Out: rr2, rr8, rr10 (spec); r0 = URTC as written, the frame bits included (spec, 3D).
 link_open_far:
         push PS1
         di
@@ -226,17 +226,11 @@ link_open_far:
         movw RX_SIZE, rr10
         movw RX_READ, rr4
         movw RX_WRITE, rr4
-.vec:   bbc r0, #6, .flags
-        bclr LINK_FLAGS, #2
-        bbc r0, #7, .default
+.vec:   bbc r0, #6, .flags      ; bit 6: bit 7 set puts rr2 in the vector; clear leaves the
+        bclr LINK_FLAGS, #2     ;   vector as it is (spec, 3D)
+        bbc r0, #7, .flags
         bset LINK_FLAGS, #2
         movw VEC_UART, rr2
-        br .flags
-.default:
-        pushw rr2
-        movw rr2, #uart_irq
-        movw VEC_UART, rr2
-        popw rr2
 .flags: mov r1, LINK_FLAGS
         and r1, #$FC
         or r1, r0
@@ -248,8 +242,8 @@ link_open_far:
 .t:     bbc r0, #1, .r
         bset r1, #3
 .r:     mov URTC, r1
+        mov r0, r1              ; r0 = the whole of URTC (spec, 3D: frame bits not masked)
         and r1, #$18
-        mov r0, r1              ; r0 = the enable bits (as observed, conformance/3d.toml)
         br z, .out
         mov IE0, #$08           ; the UART the only IE0 source, and a request raised now
         mov IR0, #$08
