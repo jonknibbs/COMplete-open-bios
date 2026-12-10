@@ -29,7 +29,7 @@ there (spec 1.7). Battery bytes from `FEE2` up are the open BIOS's own; see "Bat
 
 | Bank | App | Source |
 |---|---|---|
-| `0E` | High scores | `bios/scores.s` |
+| `0E` | High scores, with online scores | `bios/scores.s`, `bios/online.s` |
 | 9 | Mines | `bios/mines.s` |
 | `0F` | Terminal | `bios/term.s` |
 
@@ -72,8 +72,8 @@ at a different point at frame 4000).
 
 ## High scores
 
-Two pages; **Left**/**Right**, or a touch on the help line, switch between them. **B** or
-**Menu** goes back to the apps.
+Two pages; **Left**/**Right**, or a touch on the help line, switch between them. **A** goes
+online (below). **B** or **Menu** goes back to the apps.
 
 **Carts.** One row per save record that the console's list would show (spec 1.7, "High
 scores"): records in order from `FC60`, stopping at the first free one and skipping those with
@@ -92,6 +92,59 @@ Games whose records were made before this table existed have no entry, so they s
 and never NEW, until they next start. Text codes outside `20-7E` show as spaces.
 
 **Mines.** The top 5: place, initials, time in seconds and date. Empty places show `---`.
+
+## Online scores
+
+**A** on either High scores page dials a modem on the link port. The console sends every
+listed score (a record with no score text is skipped), then shows the score service's list for the selected game (or for Mines, from
+the Mines page). **Up**/**Down** step through the games, fetching each one's list, and **B**
+hangs up and goes back. While it dials or waits, **B** cancels. **Menu** and **Power** hang up
+first, then do what they always do. A row with your initials is marked `<`.
+
+Carts' scores go up with the initials last entered (`FEE4`), because a save record has no
+name. Mines' top 5 go up with their own. The service and its protocol are ours: nothing like
+this existed for the console. An emulator session or a server has to provide the service
+side; the emulator's mock online service doesn't have it yet. Under that service, the
+console waits 10 seconds, then says "No score service there".
+
+**The call.** The console sends `ATZ`, waits half a second, sends `ATDT0` (the number doesn't
+matter to the emulator's modem), and waits up to 30 seconds in all for a line starting `CONNECT`. A
+line starting `NO `, `BUSY` or `ERROR` ends the attempt. To hang up, it sends `BYE`, waits a
+second, sends `+++`, waits 1.25 seconds, and sends `ATH`. If the call never connected, or the modem
+reported `NO CARRIER`, it sends only `ATH`. Then the link is put back as the Terminal leaves
+it.
+
+**The protocol.** Lines of printable ASCII. The console ends its lines with CR. The service
+ends its lines with CR, LF or both. Fields are separated by `|`; a `|` in a name or score goes
+as `/`, and a byte outside `20-7E` as `?`. The console reads at most 31 characters of a line.
+It skips lines that don't start with one of the answers below, so a banner or an echo does no
+harm. It waits up to 10 seconds for each line, and a line starting `NO CARRIER` counts as the
+call dropping.
+
+| Console sends | Service answers |
+|---|---|
+| `SCORES 1` (hello, protocol version 1) | `OK ...` if it speaks it. Anything else, or nothing, and the console gives up |
+| `PUT\|id\|initials\|score\|name` | `OK`, or `ERR ...` if refused (the console goes on either way) |
+| `GET\|id` | Up to 5 lines `ROW\|place\|initials\|score`, best first, then `END`. `ERR ...` counts as an empty list |
+| `BYE` | Nothing needed: the console hangs up |
+
+- `id` is the game: for a cart, the first two bytes of its save record (the game id `4C`
+  takes), as four hex digits in upper case, as stored (`0917` for Lights Out). For Mines it is
+  `MINES`.
+- `initials` is three characters (`A`-`Z`, or `-` in an entry moved from an older open BIOS).
+- `score` is the record's score text (spec 1.7: up to 9 characters, any text the cart chose).
+  For Mines it is the time as three digits, in seconds (`010`).
+- `name` is the record's name, up to 12 characters (`Mines` for Mines).
+- The console shows the fields as they come: place (2 characters), initials (3), score (9,
+  right-aligned).
+
+**What the service decides.** It keeps the lists, ranks them and drops duplicates. A cart's
+score is free text, so the console doesn't rank it. Suggested: rank by the number the score's
+digits make, highest first, and Mines lowest first. Keep one row per game and initials, the
+best one. Treat a `PUT` it already has as done.
+
+RAM: `0313-0317` beside High scores' state, the line at `02E0-02FF`, and the rings at the
+Terminal's addresses (`0240-02DF`).
 
 ## Mines
 

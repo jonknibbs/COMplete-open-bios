@@ -2,6 +2,7 @@
 ; the save records the way spec 1.7 ("High scores") says the console's list reads them, with
 ; what the open BIOS knows besides (when each game last ran, its score before, which game a new
 ; one would push out); and the open BIOS's own games' top 5. It never writes a save record.
+; A goes online (online.s): it sends the scores and shows the world's best of each game.
 ; Kernel bank SCORES_BANK at MMU3 (6000-7FFF), with the shell's bank 3 at MMU4 (menu.s helpers).
 
 SC = $0310                      ; state, after the shell's SH bytes
@@ -22,11 +23,13 @@ scores: call stop_refresh
 .loop:  clr r0                  ; no auto-repeat (docs/apps.md)
         call next_event_with
         cmp r0, #$8C            ; B or Menu: back to the apps
-        br z, .quit
+        jmp z, .quit
         cmp r0, #$87
         br z, .quit
         cmp r0, #EV_POWER
         br z, .power
+        cmp r0, #$8B            ; A: online
+        jmp z, .online
         cmp r0, #$85            ; Left / Right: the other page
         br z, .page
         cmp r0, #$86
@@ -61,9 +64,15 @@ scores: call stop_refresh
         br nz, .loop
         call sc_draw_carts      ; just the rows and the detail: no flicker
         br .loop
+.online:
+        call sc_online          ; r0: how it was left (B, Menu or Power)
+        cmp r0, #$87
+        br z, .quit
+        cmp r0, #EV_POWER
+        jmp nz, .draw
 .power: call sc_seen
         call svc_power_off
-        br .draw
+        jmp .draw
 .quit:  call sc_seen
         jmp apps
 
@@ -422,7 +431,7 @@ sc_draw_date:
 
 str_sc_carts:   .db "HIGH SCORES: CARTS", 0
 str_sc_mines:   .db "HIGH SCORES: MINES", 0
-str_sc_help:    .db "L/R PAGE  B BACK", 0
+str_sc_help:    .db "L/R PAGE  A ONLINE  B BACK", 0
 str_sc_none:    .db "No scores yet", 0
 str_sc_new:     .db "NEW", 0
 str_sc_was:     .db "was ", 0

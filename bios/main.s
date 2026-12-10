@@ -61,6 +61,7 @@
         .bank SCORES_BANK       ; apps, at MMU3 (6000-7FFF) while they run (apps.s)
         .org $6000
         .include "scores.s"
+        .include "online.s"
 
         .bank TERM_BANK         ; apps, at MMU3 (6000-7FFF) while they run (apps.s)
         .org $6000
