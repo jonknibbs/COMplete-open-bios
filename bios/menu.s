@@ -645,17 +645,25 @@ delete_record:
         ret
 
 ; ---------------------------------------------------------------- settings
-; Up/Down choose a row, Left/Right change it, B saves and goes back.
+; Up/Down choose a row, Left/Right change it, B saves and goes back. On the name row, A or
+; Left/Right open the name editor.
+NAME_ROW = 8
 settings:
+        clr r0
+; The same, starting on row r0.
+settings_on:
+        mov SH_ITEM, r0
         call stop_refresh
         call load_settings
-        clr r0
-        mov SH_ITEM, r0
 .draw:  movw rr12, #str_settings
         call screen
         call draw_settings
         movw rr12, #str_set_help
-        call help
+        mov r0, SH_ITEM
+        cmp r0, #NAME_ROW
+        br nz, .h
+        movw rr12, #str_set_help_name
+.h:     call help
 .loop:  call next_event
         cmp r0, #$8C
         br z, .back
@@ -667,6 +675,8 @@ settings:
         br z, .less
         cmp r0, #$86
         br z, .more
+        cmp r0, #$8B
+        br z, .a
         br .loop
 .back:  call apply_settings
         jmp menu
@@ -676,17 +686,24 @@ settings:
         dec r0
         br .item
 .down:  mov r0, SH_ITEM
-        cmp r0, #7
+        cmp r0, #NAME_ROW
         br z, .loop
         inc r0
 .item:  mov SH_ITEM, r0
         br .draw
+.a:     mov r0, SH_ITEM
+        cmp r0, #NAME_ROW
+        br nz, .loop
+        jmp name_edit
 .less:  mov r2, #$FF
         br .change
 .more:  mov r2, #1
 .change:
+        mov r0, SH_ITEM
+        cmp r0, #NAME_ROW
+        jmp z, name_edit
         call change_setting
-        br .draw
+        jmp .draw
 
 ; Add r2 (1 or -1) to the setting in row SH_ITEM, wrapping within its range.
 change_setting:
@@ -712,7 +729,12 @@ change_setting:
         br uge, .set
 .wrap:  mov r0, r3
 .set:   mov @rr6, r0
-        ret
+        mov r0, SH_ITEM         ; the minute: the seconds start again from 0
+        cmp r0, #6
+        br nz, .x
+        clr r0
+        mov CLOCK + 5, r0
+.x:     ret
 
 ; Each settings row: the byte it changes, its first and last value.
 setting_rows:
@@ -734,7 +756,7 @@ setting_rows:
         .db 0, 1
 
 draw_settings:
-        mov r5, #24
+        mov r5, #20
         clr r1
 .row:   mov r4, #4
         mov r0, #' '
@@ -759,7 +781,14 @@ draw_settings:
         br z, .str
         movw rr12, #str_slot1
         br .str
-.off:   cmp r1, #7
+.off:   cmp r1, #NAME_ROW
+        br nz, .click
+        movw rr12, #str_none
+        call name_len
+        br z, .str
+        call draw_name
+        br .nextrow
+.click: cmp r1, #7
         br nz, .notclick
         movw rr12, #str_off_word
         mov r0, SET_CLICK
@@ -789,30 +818,33 @@ draw_settings:
         mov r0, @rr2
         cmp r1, #2
         br nz, .dec
-        add r0, #80             ; the year counts from 1980
-        cmp r0, #100
-        br c, .c19
-        push r0
-        movw rr12, #str_20
-        call draw_string
-        pop r0
-        sub r0, #100
-        br .dec
-.c19:   push r0
-        movw rr12, #str_19
-        call draw_string
-        pop r0
+        call draw_year
+        br .nextrow
 .dec:   call draw_dec2
 .nextrow:
-        add r5, #16
+        add r5, #12
         inc r1
-        cmp r1, #8
+        cmp r1, #NAME_ROW + 1
         jmp nz, .row
+        ret
+
+; The clock's year r0 (counted from 1980) as four digits; r4 moves on. Keeps r0.
+draw_year:
+        push r0
+        add r0, #80
+        movw rr12, #str_19
+        cmp r0, #100
+        br c, .c
+        sub r0, #100
+        movw rr12, #str_20
+.c:     call draw_string
+        call draw_dec2
+        pop r0
         ret
 
 setting_labels:
         .dw str_l_start, str_l_off, str_l_year, str_l_month, str_l_day, str_l_hour, str_l_min
-        .dw str_l_click
+        .dw str_l_click, str_l_name
 
 ; Settings from battery RAM, or the defaults if they were never saved.
 load_settings:
@@ -825,7 +857,10 @@ load_settings:
         mov SET_START, r0
         mov SET_OFF, r0
         mov SET_CLICK, r0
-.ok:    ret
+.ok:    call name_len           ; a name that isn't valid is cleared
+        br nz, .done
+        call name_erase
+.done:  ret
 
 ; Put the auto-off setting into effect.
 apply_settings:
@@ -841,6 +876,474 @@ apply_settings:
         jmp auto_off_reload
 .never: bset SYS_FLAGS, #5
         ret
+
+; ---------------------------------------------------------------- your name
+; Kept in battery RAM at NAME (defs.s; docs/apps.md, Battery RAM): up to 10 characters 20-7E,
+; the first not a space, then 00s. The greeting at power-on and the Terminal use it.
+
+; r0 = the stored name's length, 0 if there is none or it isn't valid; Z set if 0. Keeps the
+; other registers.
+name_len:
+        pushw rr2
+        pushw rr4
+        movw rr2, #NAME
+        clr r0
+        mov r5, #NAME_SIZE
+        mov r4, @rr2            ; the first character: 21-7E
+        cmp r4, #$21
+        br c, .bad
+.ch:    mov r4, (rr2)+
+        cmp r4, #0
+        br z, .pad
+        cmp r4, #$20
+        br c, .bad
+        cmp r4, #$7F
+        br nc, .bad
+        inc r0
+        dbnz r5, .ch
+        br .done
+.pad:   dec r5                  ; after the first 00, only 00s
+        br z, .done
+.p:     mov r4, (rr2)+
+        cmp r4, #0
+        br nz, .bad
+        dbnz r5, .p
+        br .done
+.bad:   clr r0
+.done:  popw rr4
+        popw rr2
+        cmp r0, #0
+        ret
+
+; No name: NAME all 00. Leaves r0 = 0.
+name_erase:
+        pushw rr2
+        push r1
+        movw rr2, #NAME
+        clr r0
+        mov r1, #NAME_SIZE
+.z:     mov (rr2)+, r0
+        dbnz r1, .z
+        pop r1
+        popw rr2
+        ret
+
+; Draw the stored name at r4, r5; r4 moves past it. Keeps the other registers.
+draw_name:
+        push r0
+        push r1
+        pushw rr2
+        call name_len
+        mov r1, r0
+        cmp r1, #0
+        br z, .done
+        movw rr2, #NAME
+.ch:    mov r0, (rr2)+
+        call draw_char
+        add r4, #6
+        dbnz r1, .ch
+.done:  popw rr2
+        pop r1
+        pop r0
+        ret
+
+; r4 = the column that centres r1 characters on the screen.
+centre_x:
+        mov r4, #100
+        sub r4, r1
+        sub r4, r1
+        sub r4, r1
+        ret
+
+; Draw the zero-terminated string at rr12 centred on row r5.
+draw_centred:
+        movw rr2, rr12
+        clr r1
+.n:     mov r0, (rr2)+
+        cmp r0, #0
+        br z, .x
+        inc r1
+        br .n
+.x:     call centre_x
+        jmp draw_string
+
+; The name editor, from the settings' name row. A touch keyboard of 52 keys on touch rows 6-9,
+; as the Terminal's; the D-pad moves a highlight over it and A presses the key under it. B
+; deletes, C switches between capitals and small letters, Menu leaves without saving, and the
+; OK key saves (an empty name: none).
+NM_BUF = $0310                  ; the name being edited (10 bytes), in cart RAM after SH
+NM_LEN = NM_BUF + NAME_SIZE     ; its length
+NM_SEL = NM_LEN + 1             ; the highlighted key (0-51)
+NM_LOWER = NM_LEN + 2           ; 1: letters are small
+NM_REP = NM_LEN + 3             ; input flags for the next event: 10 after a D-pad move
+name_edit:
+        movw rr2, #NAME
+        movw rr4, #NM_BUF
+        mov r1, #NAME_SIZE
+.cp:    mov r0, (rr2)+
+        mov (rr4)+, r0
+        dbnz r1, .cp
+        call name_len
+        mov NM_LEN, r0
+        clr r0
+        mov NM_SEL, r0
+        mov NM_LOWER, r0
+        mov NM_REP, r0
+        movw rr12, #str_name_title
+        call screen
+        mov r5, #24
+        movw rr12, #str_name_hint1
+        call draw_centred
+        mov r5, #36
+        movw rr12, #str_name_hint2
+        call draw_centred
+        mov r5, #80
+        movw rr12, #str_name_keys
+        call draw_centred
+        call nm_keyboard
+        call nm_field
+.loop:  mov r0, NM_REP
+        call next_event_with
+        clr r1
+        mov NM_REP, r1
+        cmp r0, #EV_POWER
+        jmp z, .power
+        cmp r0, #$87            ; Menu: leave, nothing saved
+        jmp z, .leave
+        cmp r0, #$8B            ; A: the highlighted key
+        br z, .a
+        cmp r0, #$8C            ; B: delete
+        jmp z, .del
+        cmp r0, #$8D            ; C: capitals or small letters
+        jmp z, .case
+        cmp r0, #$83
+        br c, .touch
+        cmp r0, #$87
+        br nc, .loop
+        mov r1, #$10            ; the D-pad (auto-repeat)
+        mov NM_REP, r1
+        call nm_move
+        br .loop
+.touch: sub r0, #1 + 6 * 13     ; touch rows 6-9: keys 0-51; above them, nothing
+        br c, .loop
+        mov r1, NM_SEL          ; the key touched is highlighted, then pressed
+        mov NM_SEL, r0
+        push r0
+        call nm_key_draw
+        pop r1
+        call nm_key_draw
+.a:     mov r1, NM_SEL
+        call nm_key_code
+        cmp r0, #1
+        jmp z, .case
+        cmp r0, #8
+        jmp z, .del
+        cmp r0, #$0D
+        br z, .ok
+        mov r1, NM_LEN          ; a character, if there's room (and not a space first)
+        cmp r1, #NAME_SIZE
+        jmp z, .loop
+        cmp r0, #' '
+        br nz, .add
+        cmp r1, #0
+        jmp z, .loop
+.add:   clr r2
+        mov r3, r1
+        addw rr2, #NM_BUF
+        mov @rr2, r0
+        inc r1
+        mov NM_LEN, r1
+        call nm_field
+        jmp .loop
+.del:   mov r1, NM_LEN
+        cmp r1, #0
+        jmp z, .loop
+        dec r1
+        mov NM_LEN, r1
+        call nm_field
+        jmp .loop
+.case:  mov r0, NM_LOWER
+        xor r0, #1
+        mov NM_LOWER, r0
+        call nm_keyboard
+        jmp .loop
+.ok:    mov r1, NM_LEN          ; spaces at the end go
+        cmp r1, #0
+        br z, .store
+        clr r2
+        mov r3, r1
+        addw rr2, #NM_BUF - 1
+        mov r0, @rr2
+        cmp r0, #' '
+        br nz, .store
+        dec r1
+        mov NM_LEN, r1
+        br .ok
+.store: movw rr2, #NM_BUF       ; into battery RAM, 00-padded
+        movw rr4, #NAME
+        mov r6, NM_LEN
+        mov r1, #NAME_SIZE
+.st:    clr r0
+        cmp r6, #0
+        br z, .put
+        dec r6
+        mov r0, (rr2)+
+.put:   mov (rr4)+, r0
+        dbnz r1, .st
+.leave: mov r0, #NAME_ROW
+        jmp settings_on
+.power: jmp svc_power_off
+
+; The name as it stands, in its frame, with an underline where the next character goes.
+nm_field:
+        mov r8, #64
+        mov r9, #52
+        mov r10, #72
+        mov r11, #16
+        mov r12, #INK
+        call box
+        mov r8, #65
+        mov r9, #53
+        mov r10, #70
+        mov r11, #14
+        clr r12
+        call box
+        mov r4, #70
+        mov r5, #56
+        mov r6, #INK
+        mov r7, #PAPER
+        movw rr2, #NM_BUF
+        mov r1, NM_LEN
+        cmp r1, #0
+        br z, .cur
+.ch:    mov r0, (rr2)+
+        call draw_char
+        add r4, #6
+        dbnz r1, .ch
+.cur:   mov r0, NM_LEN
+        cmp r0, #NAME_SIZE
+        br z, .done
+        mov r0, #'_'
+        call draw_char
+.done:  ret
+
+; The whole keyboard: the gaps in ink, then each key.
+nm_keyboard:
+        clr r8
+        mov r9, #96
+        mov r10, #200
+        mov r11, #64
+        mov r12, #INK
+        call box
+        clr r1
+.key:   call nm_key_draw
+        inc r1
+        cmp r1, #52
+        br nz, .key
+        ret
+
+; Draw key r1 (0-51): ink on light, or light on ink while it is highlighted. Keeps r1.
+nm_key_draw:
+        push r1
+        clr r2                  ; r2 = row, r3 = column
+        mov r3, r1
+.row:   cmp r3, #13
+        br c, .cell
+        sub r3, #13
+        inc r2
+        br .row
+.cell:  clr r14
+        mov r15, r3
+        mov r0, nm_key_x(rr14)
+        mov r8, r0
+        inc r8
+        addw rr14, #1
+        mov r0, nm_key_x(rr14)
+        mov r10, r0
+        sub r10, r8
+        mov r9, r2
+        swap r9
+        add r9, #97
+        mov r11, #14
+        mov r12, #1
+        mov r6, #INK
+        mov r7, #1
+        mov r0, NM_SEL
+        cmp r0, r1
+        br nz, .c
+        mov r12, #INK
+        mov r6, #PAPER
+        mov r7, #INK
+.c:     call box
+        mov r4, r8              ; its label
+        mov r5, r9
+        add r5, #3
+        call nm_key_code
+        cmp r0, #$21
+        br c, .special
+        add r4, #4
+        call draw_char
+        br .done
+.special:
+        add r4, #1
+        movw rr12, #str_nm_bs
+        cmp r0, #8
+        br z, .s
+        movw rr12, #str_nm_ok
+        cmp r0, #$0D
+        br z, .s
+        movw rr12, #str_nm_sp
+        cmp r0, #' '
+        br z, .s
+        movw rr12, #str_nm_small
+        mov r0, NM_LOWER
+        cmp r0, #0
+        br z, .s
+        movw rr12, #str_nm_caps
+.s:     call draw_string
+.done:  mov r6, #INK
+        mov r7, #PAPER
+        pop r1
+        ret
+
+; r0 = key r1's code: a character, or 01 (case), 08 (delete), 0D (OK). Letters are small while
+; NM_LOWER is set.
+nm_key_code:
+        clr r14
+        mov r15, r1
+        mov r0, nm_keys(rr14)
+        cmp r0, #'A'
+        br c, .done
+        cmp r0, #'Z' + 1
+        br nc, .done
+        push r1
+        mov r1, NM_LOWER
+        cmp r1, #0
+        pop r1
+        br z, .done
+        or r0, #$20
+.done:  ret
+
+; The D-pad r0 (83-86) moves the highlight: Up and Down by a row, Left and Right by a key,
+; wrapping round.
+nm_move:
+        mov r1, NM_SEL
+        mov r2, r1
+        cmp r0, #$83
+        br nz, .dn
+        sub r2, #13
+        br nc, .set
+        add r2, #52
+        br .set
+.dn:    cmp r0, #$84
+        br nz, .lf
+        add r2, #13
+        cmp r2, #52
+        br c, .set
+        sub r2, #52
+        br .set
+.lf:    cmp r0, #$85
+        br nz, .rt
+        cmp r2, #0
+        br nz, .l
+        mov r2, #52
+.l:     dec r2
+        br .set
+.rt:    inc r2
+        cmp r2, #52
+        br c, .set
+        clr r2
+.set:   mov NM_SEL, r2
+        push r2
+        call nm_key_draw        ; r1, the old one, plain
+        pop r1
+        jmp nm_key_draw
+
+; Each key column's left edge (13 columns of about 15.4 pixels, as the touch cells), and 200.
+nm_key_x:
+        .db 0, 15, 30, 46, 61, 76, 92, 107, 123, 138, 153, 169, 184, 200
+nm_keys:
+        .db "ABCDEFGHIJKLM"
+        .db "NOPQRSTUVWXYZ"
+        .db "0123456789-._"
+        .db 1, " !?&+", $27, "@#*/", 8, $0D
+
+; ---------------------------------------------------------------- the greeting
+; At power-on and at the wake, if a name is set: good morning, afternoon or evening, the name,
+; and the date and time, for about two seconds. A key or a touch ends it sooner.
+welcome:
+        call name_len
+        br nz, .named
+        ret
+.named: mov r1, r0              ; the name's length
+        push r1
+        movw rr12, #str_title
+        call screen
+        movw rr12, #str_morning
+        mov r0, CLOCK + 3
+        cmp r0, #5
+        br c, .eve
+        cmp r0, #12
+        br c, .g
+        movw rr12, #str_afternoon
+        cmp r0, #18
+        br c, .g
+.eve:   movw rr12, #str_evening
+.g:     mov r5, #52
+        call draw_centred
+        pop r1
+        mov r5, #68
+        call centre_x
+        call draw_name
+        mov r4, #46             ; "dd Mon yyyy  hh:mm", 18 characters
+        mov r5, #100
+        mov r0, CLOCK + 2
+        call draw_dec2
+        add r4, #6
+        mov r0, CLOCK + 1
+        cmp r0, #13
+        br c, .m
+        mov r0, #1
+.m:     cmp r0, #0
+        br nz, .mon
+        inc r0
+.mon:   dec r0
+        clr r2
+        mov r3, r0
+        mult rr2, #3
+        addw rr2, #str_months
+        mov r1, #3
+.ml:    mov r0, (rr2)+
+        call draw_char
+        add r4, #6
+        dbnz r1, .ml
+        add r4, #6
+        mov r0, CLOCK
+        call draw_year
+        add r4, #12
+        mov r0, CLOCK + 3
+        call draw_dec2
+        mov r0, #':'
+        call draw_char
+        add r4, #6
+        mov r0, CLOCK + 4
+        call draw_dec2
+        movw rr0, #40           ; about two seconds (the timers count about 20 a second)
+        call refresh
+.wait:  clr r0
+        call next_event_with
+        call is_refresh
+        br z, .over
+        cmp r0, #EV_POWER
+        br z, .power
+        cmp r0, #$8F
+        br nc, .wait
+        jmp stop_refresh        ; a key or touch
+.over:  mov r0, #$FF            ; the timer has run out: nothing to stop
+        mov SH_TIMER, r0
+        ret
+.power: call stop_refresh
+        jmp svc_power_off
 
 ; ---------------------------------------------------------------- test screen
 ; Shows the buttons held and the touched cell, live; A shows battery RAM instead, Up/Down page
@@ -1042,6 +1545,22 @@ str_l_day:      .db "Day", 0
 str_l_hour:     .db "Hour", 0
 str_l_min:      .db "Minute", 0
 str_l_click:    .db "Key click", 0
+str_l_name:     .db "Your name", 0
+str_none:       .db "(none)", 0
+str_set_help_name: .db "A EDIT  UP/DOWN PICK  B OK", 0
+str_name_title: .db "YOUR NAME", 0
+str_name_hint1: .db "Greets you when you switch on,", 0
+str_name_hint2: .db "and answers Terminal log-ins.", 0
+str_name_keys:  .db "A TYPE B DEL C a/A MENU CANCEL", 0
+str_nm_bs:      .db "BS", 0
+str_nm_ok:      .db "OK", 0
+str_nm_sp:      .db "SP", 0
+str_nm_small:   .db "ab", 0
+str_nm_caps:    .db "AB", 0
+str_morning:    .db "Good morning,", 0
+str_afternoon:  .db "Good afternoon,", 0
+str_evening:    .db "Good evening,", 0
+str_months:     .db "JanFebMarAprMayJunJulAugSepOctNovDec"
 str_off_word:   .db "off", 0
 str_on_word:    .db "on", 0
 str_menu_word:  .db "menu", 0

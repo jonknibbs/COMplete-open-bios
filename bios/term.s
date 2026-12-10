@@ -27,6 +27,8 @@ TM_DIRTY = TM + 15              ; 1: page 1 changed since the window was copied
 TM_CURCOL = TM + 16             ; where the cursor is drawn, while TM_CURON
 TM_CURROW = TM + 17
 TM_SGR = TM + 18                ; ESC [ ... m: attribute of the parameters shifted out (FF none)
+TM_LOGIN = TM + 19              ; 1: this call's log-in prompt has been answered
+TM_LG = TM + 20                 ; characters of "login:", "name:", "user:" matched (3 bytes)
 TM_LEN = $0220                  ; per row: columns written since it was cleared (18 bytes). The
                                 ; cursor is drawn only past them: VRAM can't be read back, so
                                 ; it can't be drawn over a character and taken away again
@@ -63,7 +65,24 @@ term:   call stop_refresh
         call tm_frames
         movw rr12, #str_tm_hello
         call tm_type
-        call tm_cursor
+        call tm_login_reset
+        call name_len           ; with a name set (menu.s), say what log-ins will get
+        br z, .anon
+        movw rr2, #NAME         ; the name, 00-terminated, in the receive ring (not in use yet)
+        movw rr12, #TM_RX
+        mov r1, #NAME_SIZE
+.nm:    mov r0, (rr2)+
+        mov (rr12)+, r0
+        dbnz r1, .nm
+        clr r0
+        mov @rr12, r0
+        movw rr12, #str_tm_login_as
+        call tm_type
+        movw rr12, #TM_RX
+        call tm_type
+        movw rr12, #str_tm_crlf
+        call tm_type
+.anon:  call tm_cursor
         call svc_show1
 .loop:  call tm_event
         cmp r0, #0
@@ -177,6 +196,7 @@ tm_dial:
         clr r0
         mov TM_MC, r0
         mov TM_MN, r0
+        call tm_login_reset
         mov r0, #1
         mov TM_LINE, r0
         call tm_status
@@ -400,6 +420,7 @@ tm_byte:
 ; Count r0 towards "CONNECT" (online) and "NO CARRIER" (command mode). Keeps r0.
 tm_match:
         push r0
+        call tm_login
         movw rr2, #str_tm_connect
         mov r1, TM_MC
         call tm_step
@@ -408,6 +429,7 @@ tm_match:
         br nz, .nc
         clr r1
         mov TM_MC, r1
+        call tm_login_reset     ; a new call: its log-in prompt not answered yet
         mov r1, #2
         call .line
 .nc:    movw rr2, #str_tm_nocarrier
@@ -428,6 +450,70 @@ tm_match:
         mov TM_LINE, r1
         call tm_status
 .x:     ret
+
+; Online, count r0 towards a log-in prompt ("login:", "name:" or "user:", in any case). At a
+; call's first one, send the stored name (menu.s, name_len) and Return. Keeps r0.
+tm_login:
+        push r0
+        mov r1, TM_LINE
+        cmp r1, #2
+        br nz, .done
+        mov r1, TM_LOGIN
+        cmp r1, #0
+        br nz, .done
+        cmp r0, #'A'            ; capitals as small letters
+        br c, .low
+        cmp r0, #'Z' + 1
+        br nc, .low
+        or r0, #$20
+.low:   movw rr2, #str_tm_login
+        movw rr8, #TM_LG
+        call .one
+        movw rr2, #str_tm_name
+        movw rr8, #TM_LG + 1
+        call .one
+        movw rr2, #str_tm_user
+        movw rr8, #TM_LG + 2
+        call .one
+.done:  pop r0
+        ret
+.one:   mov r1, @rr8            ; pattern rr2, its count at rr8
+        call tm_step
+        cmp r1, #$FF
+        br z, .hit
+        mov @rr8, r1
+        ret
+.hit:   clr r1
+        mov @rr8, r1
+        mov r1, TM_LOGIN
+        cmp r1, #0
+        br nz, .x
+        mov r1, #1
+        mov TM_LOGIN, r1
+        push r0
+        call name_len
+        mov r1, r0
+        cmp r1, #0
+        br z, .none
+        movw rr2, #NAME
+.ch:    mov r0, (rr2)+
+        call tm_send
+        dbnz r1, .ch
+        mov r0, #$0D
+        call tm_send
+.none:  pop r0
+.x:     ret
+
+; Forget the log-in prompt: none answered, nothing matched.
+tm_login_reset:
+        push r0
+        clr r0
+        mov TM_LOGIN, r0
+        mov TM_LG, r0
+        mov TM_LG + 1, r0
+        mov TM_LG + 2, r0
+        pop r0
+        ret
 
 ; r1 = the next count of pattern rr2 (zero-terminated) matched after byte r0, given count r1;
 ; FF when the pattern is complete.
@@ -1096,6 +1182,11 @@ str_tm_dial:    .db "ATDT0", $0D, 0
 str_tm_escape:  .db "+++", 0
 str_tm_hang:    .db "ATH", $0D, 0
 str_tm_connect: .db "CONNECT", 0
+str_tm_login:   .db "login:", 0
+str_tm_name:    .db "name:", 0
+str_tm_user:    .db "user:", 0
+str_tm_login_as: .db "Log-in prompts get: ", 0
+str_tm_crlf:    .db $0D, $0A, 0
 str_tm_nocarrier: .db "NO CARRIER", 0
 str_tm_bs:      .db "BS", 0
 str_tm_rt:      .db "RT", 0

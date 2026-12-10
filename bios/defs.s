@@ -94,6 +94,8 @@ HS_G_SEEN = 4                   ;   (00-padded; empty = all 00)
 HS_G_WAS = 13
 HS_END = HS_GAMES + HS_GAME_SIZE * HS_GAME_COUNT    ; FFE6
 ; A date is a word: year (CLOCK's, 0-99) in bits 9-15, month 5-8, day 0-4; 0000 = none.
+NAME = $FFE6                    ; your name (Settings): up to 10 characters 20-7E, 00-padded;
+NAME_SIZE = 10                  ;   not valid (name_len, menu.s) counts as none
 
 ; ---------------------------------------------------------------- events
 EV_UP = $83

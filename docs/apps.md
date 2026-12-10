@@ -52,7 +52,7 @@ Three things to know when writing an app:
 | `FEE4-FEE6` | The last initials entered, the default for the next ones (`AAA` at first) |
 | `FEE7-FF09` | Mines' top 5, best first, 7 bytes each: initials (3; first byte `00` = empty), seconds' hundreds, the rest (0-99), date |
 | `FF0A-FFE5` | Ten game entries of 22 bytes: game id (`0000` free), the date it last opened its save record, its score text when last seen on the Scores screen (9), the score before that (9). Texts are `00`-padded |
-| `FFE6-FFEF` | Free |
+| `FFE6-FFEF` | Your name (see "Your name" below): up to 10 characters `20-7E`, the first not a space, then `00`s. Anything else counts as no name, and the shell clears it |
 | `FFF0-FFF4` | Settings (`bios/menu.s`) |
 
 A date is a word: the clock's year (0-99, from 1980) in bits 9-15, month in 5-8, day in 0-4;
@@ -69,6 +69,28 @@ spec 1.7 finds no cart using these bytes. It costs `4C` some time: a search of t
 and when a new entry is made, a search of the records for each entry until a stale one turns
 up. That shifts when a cart starts by a fraction of a frame (Fighters MegaMix's attract mode is
 at a different point at frame 4000).
+
+## Your name
+
+**Settings** has a **Your name** row, the last one. **A**, **Left** or **Right** on it opens
+the name editor: a keyboard of 52 keys on the bottom four touch rows (capitals, digits,
+`- . _`, a few symbols, **SP**, **BS**, **OK**, and **ab**/**AB** to switch to small letters
+and back). Touch a key to type it, or move the highlight with the D-pad and press **A**. **B**
+deletes, **C** switches case, **OK** saves, and **Menu** leaves without saving. A name can't
+start with a space, and spaces at its end are dropped. Saving an empty name clears it.
+
+With a name set, switching on (power-on, or the wake after Power) shows a greeting for about
+two seconds before the menu or the cart: "Good morning," (05:00-11:59), "Good afternoon,"
+(12:00-17:59) or "Good evening,", then the name, the date and the time. A key or a touch ends
+it sooner. With no name, there is no greeting, and start-up is as before.
+
+The Terminal answers log-in prompts with the name (see "Terminal").
+
+The editor's RAM: `0310-031D` (the name being edited, its length, the highlighted key, the
+case and the repeat flag).
+
+Also in Settings: setting the minute starts the seconds again from `00`, so the clock can be
+set to the second.
 
 ## High scores
 
@@ -96,8 +118,8 @@ and never NEW, until they next start. Text codes outside `20-7E` show as spaces.
 ## Online scores
 
 **A** on either High scores page dials a modem on the link port. The console sends every
-listed score (a record with no score text is skipped), then shows the score service's list for the selected game (or for Mines, from
-the Mines page). **Up**/**Down** step through the games, fetching each one's list, and **B**
+listed score (a record with no score text is skipped), then shows the score service's list
+for the selected game (or for Mines, from the Mines page). **Up**/**Down** step through the games, fetching each one's list, and **B**
 hangs up and goes back. While it dials or waits, **B** cancels. **Menu** and **Power** hang up
 first, then do what they always do. A row with your initials is marked `<`.
 
@@ -108,10 +130,10 @@ side; the emulator's mock online service doesn't have it yet. Under that service
 console waits 10 seconds, then says "No score service there".
 
 **The call.** The console sends `ATZ`, waits half a second, sends `ATDT0` (the number doesn't
-matter to the emulator's modem), and waits up to 30 seconds in all for a line starting `CONNECT`. A
-line starting `NO `, `BUSY` or `ERROR` ends the attempt. To hang up, it sends `BYE`, waits a
-second, sends `+++`, waits 1.25 seconds, and sends `ATH`. If the call never connected, or the modem
-reported `NO CARRIER`, it sends only `ATH`. Then the link is put back as the Terminal leaves
+matter to the emulator's modem), and waits up to 30 seconds in all for a line starting
+`CONNECT`. A line starting `NO `, `BUSY` or `ERROR` ends the attempt. To hang up, it sends `BYE`, waits a
+second, sends `+++`, waits 1.25 seconds, and sends `ATH`. If the call never connected, or the
+modem reported `NO CARRIER`, it sends only `ATH`. Then the link is put back as the Terminal leaves
 it.
 
 **The protocol.** Lines of printable ASCII. The console ends its lines with CR. The service
@@ -196,8 +218,7 @@ The screen is 32 × 18 characters, from our 8 × 8 font. It understands CR, LF, 
 and `ESC [` `H`/`f` (move), `J` (clear: `2` all, else to the end), `K` (clear to the end of
 the line), `m` (`7` inverse, `0` normal, any number of parameters, in order) and `A`-`D` (cursor
 moves); other codes are ignored, as are `ESC` sequences such as `ESC ( B`. Parameters stop at
-255.
-Text past column 32 wraps, and the screen scrolls at the bottom.
+255. Text past column 32 wraps, and the screen scrolls at the bottom.
 
 **Keyboard.** Four rows of 13 keys on the bottom four touch rows: digits, letters, some
 punctuation, **SH** (the next key shifted: capitals and more symbols), **BS** (delete), **RT**
@@ -209,10 +230,16 @@ hidden. With the keyboard, page 0 is shown: the window is copied onto it from pa
 after each batch of text. The cursor is an underline glyph, drawn only past the text already
 on its row (each row's written length is kept), so taking it away never erases a character.
 
-RAM: the state at `0310-0322`, the row lengths at `0220-0231`, the receive ring (128 bytes) at
+RAM: the state at `0310-0326`, the row lengths at `0220-0231`, the receive ring (128 bytes) at
 `0240-02BF` and the transmit ring (32 bytes) at `02C0-02DF`. Leaving switches the link off
 and puts it back as a cart expects to find it (spec 2.5): `3D` with nothing enabled, then the
 default rings (`0180`, `0188`, 8 bytes each), `00B1 = 00`, `URTC = 00` and `IE0 = 00`.
+
+**Log-ins.** With a name set (see "Your name"), the welcome text says so, and the first
+log-in prompt of each call is answered: while online, when the incoming text ends a `login:`,
+`name:` or `user:` (in any case: `Login:`, `Username:`, `USER:`), the terminal sends the name
+and Return. It does this once per call, until the next `CONNECT`. Later prompts in the same
+call are yours to answer.
 
 Text arriving reloads the auto-off countdown, so a call isn't cut off for want of key
 presses; the auto-off time still applies when nothing arrives.

@@ -106,6 +106,7 @@ wake:   mov SPH, #$03
         call apply_settings
         pop r0
         mov AUTO_OFF, r0
+        call welcome            ; the greeting, if a name is set (menu.s)
         jmp menu
 
 start:  call queue_clear

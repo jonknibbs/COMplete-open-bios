@@ -48,6 +48,7 @@ cart_message:
 shell:  mov MMU4, #3
         call hs_init
         call apply_settings
+        call welcome            ; bank 3: the greeting, if a name is set
         mov r0, SET_START
         cmp r0, #1
         br nz, to_menu
