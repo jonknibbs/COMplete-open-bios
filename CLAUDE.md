@@ -22,10 +22,33 @@ in every session here.
 - **Provenance**: each session that changes the BIOS or the spec adds a line to
   `docs/provenance.md`: date, room, what it read, what it changed.
 
-Spec-room work (reading the disassembly, writing `bios-spec.md`) happens in sessions started in
-the emulator repo, not here.
+Spec-room work (reading the disassembly and `bios-map.md`, writing `bios-spec.md`) is done only
+by the **spec-writer** agent. Its report names the entries it changed; read the spec itself, and
+never ask it to describe the Tiger code. The **clean-room-auditor** may open the dumps, only to
+compare bytes. No other session or agent here may.
+
+## Agents (`.claude/agents/`)
+
+| Agent | When |
+|---|---|
+| **spec-writer** | The spec is missing or unclear on something the build needs: one question or one service per run |
+| **bios-builder** | A well-specified service or group to implement while other work goes on |
+| **compat-triage** | A cart behaves differently under the open BIOS (scenario, smoke or probe difference) |
+| **clean-room-auditor** | Before every commit, and whenever assets, fonts, byte tables, binaries or spec entries are added |
+| **code-reviewer** | Before each big commit, alongside the auditor. Fix its `bug` findings or say why not |
+| **plan-keeper** | After a piece lands and is committed |
+
+## Emulator and clean-up
+
+- Run the emulator only as `bash "../Game.com Recomp/emulator/tools/agent-cli.sh" <args>`, from
+  this repo: it runs a private copy of gc-cli, so it never blocks builds in the emulator repo.
+  Never build, edit or commit in the emulator repo from here; it gets nothing of this project
+  until the BIOS ships in its `demo/`.
+- Scratch output goes under `target/agents/<agent>/` (git-ignored), or `target/scratch/` for the
+  main session, and is deleted when the task ends unless the user asked to keep it. Built images
+  go in `out/` (git-ignored). Nothing is left in other repos.
 
 ## Repo
 
 - No console dumps or cart images are committed (`.gitignore`).
-- Commits use the GitHub noreply address, as the other COMplete repos do.
+- Stage explicit paths only. Commits use the GitHub noreply address, as the other COMplete repos do.

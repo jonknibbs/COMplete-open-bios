@@ -72,8 +72,8 @@ was written from `bios-map.md`, not from the disassembly.
 
 | Room | May read | Writes |
 |---|---|---|
-| **Spec** (sessions in the emulator repo) | The Tiger kernel: `disasm`, `coverage`, traces, the emulator running the real BIOS | `docs/bios-spec.md` in this repo: behaviour only. Answers to questions |
-| **Build** (sessions in this repo) | `docs/bios-spec.md`, conformance results, hardware docs, our own emulator source | `bios/*.s` and our own assets |
+| **Spec** (the `spec-writer` agent) | The Tiger kernel: `disasm`, `coverage`, traces, the emulator running the real BIOS, the emulator repo's `bios-map.md` | `docs/bios-spec.md`: behaviour only. Answers to questions |
+| **Build** (every other session and agent in this repo) | `docs/bios-spec.md`, conformance results, hardware docs, our own emulator source | `bios/*.s` and our own assets |
 
 Rules:
 
@@ -84,11 +84,15 @@ Rules:
 - A build session never runs `disasm`, `coverage --watch` or a trace on the Tiger kernel, and
   never opens `bios-map.md`. It sees the real BIOS only as a black box: conformance results
   (section 4), screenshots and timings.
-- Build-room work runs in sessions in this repo. Its `CLAUDE.md` states the rules, and a
-  `bios-builder` agent definition with no access to the emulator repo's `Roms/` or
-  `bios-map.md` enforces them for subagents.
+- The rooms are agents, not repos: everything happens here, and the emulator repo is used
+  only as a tool. `CLAUDE.md` states the rules for every session; each agent in
+  `.claude/agents/` repeats the ones that apply to it. `spec-writer` is the only one that reads
+  the Tiger kernel, and its report names the spec entries it changed without describing the
+  code, so the calling session learns only what the spec says. `clean-room-auditor` may open
+  the dumps, only to compare bytes.
 - Questions go from build to spec in writing (a "Questions" section in `bios-spec.md`), and
-  answers come back as behaviour.
+  answers come back as behaviour. `clean-room-auditor` checks each new spec entry for leaked
+  internals before it is committed.
 - `docs/provenance.md` here records each session: which room, what it read.
   It is what we would show if anyone asked.
 - Assets are drawn and recorded from scratch. No tracing over Tiger screens; nobody in the
@@ -122,7 +126,7 @@ Each phase ends with a "done when".
 
 | # | What | Done when |
 |---|---|---|
-| 0 | **Groundwork.** `bios-spec.md` (the cleaned spec, sections 5-7 of `bios-map.md` restated as behaviour). The provenance log, the `bios-builder` agent. The `conform` tool and the probe cart | Probes for `00`, `1D`, `2F`, `4C`, `57` record under the real BIOS and diff against the open one |
+| 0 | **Groundwork.** `bios-spec.md` (the cleaned spec, sections 5-7 of `bios-map.md` restated as behaviour). The provenance log. The `conform` tool (the agents are already in `.claude/agents/`) and the probe cart | Probes for `00`, `1D`, `2F`, `4C`, `57` record under the real BIOS and diff against the open one |
 | 1 | **Spec gaps.** The `?` rows, the exact r2 messages, which services carts read the kernel through directly (font sheet, samples by kernel address in service `33`) and what layout that pins down. Per-service cycle costs from the profiler | Every service any cart references has a behaviour entry and a probe |
 | 2 | **Core services**: graphics init, the main blits (`1D`, `28/29`, `2C`, `23/2E`, `56`), page flip (`54/55/57`), fills, get event and the event queue (`2F`, `30`, `22FA`), software timers and delay (`31/32/50/51`), the system tick, auto-off (`52`) | The first commercial carts that use only these reach gameplay under the open BIOS (pick them from the coverage table) |
 | 3 | **Text and fonts**: our own two fonts on a sheet laid out as carts expect; the text services `05-19` | Carts' text screens draw, in our font |
