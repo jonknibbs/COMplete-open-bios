@@ -30,14 +30,14 @@ MN_BOOM = MN + 7                ; the mine that went off (FF none)
 MN_SEED = MN + 8                ; random state (word)
 MN_MORE = MN + 10               ; a flood pass opened something
 MN_NEAR = MN + 11               ; flags counted round a number
-MN_NEWBEST = MN + 12            ; the win was a new best time
+MN_NEWBEST = MN + 12            ; the win's place in the top 5 (1-5), or 0
 MN_REPEAT = MN + 13             ; input flags for the next event: 10 after a D-pad move, else 00
+MN_INI = MN + 14                ; the initials being entered (3 letters)
+MN_IPOS = MN + 17               ; the letter the cursor is on (0-2)
 
-MN_BEST_SIG = $FFF8             ; battery RAM: "M" when the best time below is set
-MN_BESTH = $FFF9
-MN_BESTL = $FFFA
+MN_NAMING = 4                   ; MN_STATE while a top-5 time waits for its initials
 
-mines:
+mines:  call hs_init
 mn_new: call stop_refresh
         movw rr2, #MN_FIELD
         mov r1, #MN_CELLS
@@ -82,6 +82,9 @@ mn_new: call stop_refresh
         jmp z, .quit
         cmp r0, #EV_POWER
         jmp z, .power
+        mov r1, MN_STATE        ; entering initials: only that until A
+        cmp r1, #MN_NAMING
+        jmp z, .name
         cmp r0, #$8D            ; C: a new game
         jmp z, mn_new
         cmp r0, #$8B            ; A: dig
@@ -105,7 +108,7 @@ mn_new: call stop_refresh
         mov r3, #MN_COLS
         div rr0, rr2            ; r1 = touch row, r2 = column
         cmp r1, #0
-        br z, .loop             ; the bar
+        jmp z, .loop            ; the bar
         dec r1
         mov r3, r1
         call mn_index
@@ -143,10 +146,21 @@ mn_new: call stop_refresh
         jmp .loop
 .xy:    mov r0, MN_CUR
         jmp mn_xy
-.power: call stop_refresh
+.name:  call mn_name_key
+        jmp .loop
+.power: call mn_unnamed
+        call stop_refresh
         call svc_power_off
-.quit:  call stop_refresh
+.quit:  call mn_unnamed
+        call stop_refresh
         jmp apps
+; Leaving while initials are asked for keeps the time with the initials as they stand.
+mn_unnamed:
+        mov r0, MN_STATE
+        cmp r0, #MN_NAMING
+        br nz, .done
+        jmp mn_keep
+.done:  ret
 
 ; ---------------------------------------------------------------- the field
 ; r2 = column, r3 = row of cell r0. Keeps r0 and r1.
@@ -452,32 +466,123 @@ mn_check:
         br nz, .cell
         mov r0, #MN_MINES
         mov MN_FLAGS, r0
-        call mn_best
+        call mn_rank
 .bar:   jmp mn_draw_bar
 
-; Keep the time if it beats the best (or there is none yet).
-mn_best:
-        mov r0, MN_BEST_SIG
-        cmp r0, #'M'
-        br nz, .new
+; A win: if its time beats one of the top 5 (HS_MINES, best first; an empty entry is beaten
+; by any time, an equal time is not), ask for initials (MN_NAMING), starting from the last
+; ones entered.
+mn_rank:
+        movw rr4, #HS_MINES
+        clr r2                  ; the place
+.entry: mov r0, @rr4
+        cmp r0, #0
+        br z, .found
         mov r0, MN_SECH
-        mov r1, MN_BESTH
+        mov r1, 3(rr4)
         cmp r0, r1
-        br c, .new
-        br nz, .done
+        br c, .found
+        br nz, .next
         mov r0, MN_SECL
-        mov r1, MN_BESTL
+        mov r1, 4(rr4)
         cmp r0, r1
-        br nc, .done
-.new:   mov r0, #'M'
-        mov MN_BEST_SIG, r0
-        mov r0, MN_SECH
-        mov MN_BESTH, r0
-        mov r0, MN_SECL
-        mov MN_BESTL, r0
-        mov r0, #1
-        mov MN_NEWBEST, r0
+        br c, .found
+.next:  addw rr4, #HS_MINES_SIZE
+        inc r2
+        cmp r2, #HS_MINES_COUNT
+        br nz, .entry
+        ret
+.found: inc r2
+        mov MN_NEWBEST, r2
+        mov r0, HS_INITIALS
+        mov MN_INI, r0
+        mov r0, HS_INITIALS + 1
+        mov MN_INI + 1, r0
+        mov r0, HS_INITIALS + 2
+        mov MN_INI + 2, r0
+        clr r0
+        mov MN_IPOS, r0
+        mov r0, #MN_NAMING
+        mov MN_STATE, r0
+        ret
+
+; A key while entering initials (r0): Up/Down change the letter (A-Z, round), Left/Right
+; move, A keeps the time.
+mn_name_key:
+        mov r2, MN_IPOS
+        clr r14
+        mov r15, r2
+        mov r1, MN_INI(rr14)
+        cmp r0, #$8B
+        br z, mn_keep
+        cmp r0, #$83
+        br z, .next
+        cmp r0, #$84
+        br z, .prev
+        cmp r0, #$85
+        br z, .left
+        cmp r0, #$86
+        br z, .right
+        ret
+.next:  inc r1
+        cmp r1, #'Z' + 1
+        br nz, .set
+        mov r1, #'A'
+        br .set
+.prev:  dec r1
+        cmp r1, #'A'
+        br nc, .set
+        mov r1, #'Z'
+.set:   mov MN_INI(rr14), r1
+        jmp mn_draw_bar
+.left:  cmp r2, #0
+        br z, .done
+        dec r2
+        br .pos
+.right: cmp r2, #2
+        br z, .done
+        inc r2
+.pos:   mov MN_IPOS, r2
+        jmp mn_draw_bar
 .done:  ret
+
+; Put the win into the top 5 at place MN_NEWBEST (1-5): the entries from there move down one
+; (the fifth drops off), then the initials, the time and today's date. The initials become the
+; next default.
+mn_keep:
+        mov r3, MN_NEWBEST
+        dec r3
+        clr r2
+        mult rr2, #HS_MINES_SIZE        ; rr2 = the place's offset
+        mov r1, #(HS_MINES_COUNT - 1) * HS_MINES_SIZE
+        sub r1, r3              ; bytes to move: the entries from the place to the fourth
+        br z, .put
+        movw rr4, #HS_MINES + (HS_MINES_COUNT - 1) * HS_MINES_SIZE - 1
+.move:  mov r0, @rr4            ; from the end, so nothing is overwritten before it moves
+        mov HS_MINES_SIZE(rr4), r0
+        subw rr4, #1
+        dbnz r1, .move
+.put:   movw rr4, #HS_MINES
+        addw rr4, rr2
+        mov r0, MN_INI
+        mov @rr4, r0
+        mov HS_INITIALS, r0
+        mov r0, MN_INI + 1
+        mov 1(rr4), r0
+        mov HS_INITIALS + 1, r0
+        mov r0, MN_INI + 2
+        mov 2(rr4), r0
+        mov HS_INITIALS + 2, r0
+        mov r0, MN_SECH
+        mov 3(rr4), r0
+        mov r0, MN_SECL
+        mov 4(rr4), r0
+        call hs_date
+        mov 5(rr4), r0
+        mov 6(rr4), r1
+        mov r0, #2              ; won
+        mov MN_STATE, r0
+        jmp mn_draw_bar
 
 ; A second more while playing, when the clock's seconds change (up to 999).
 mn_tick:
@@ -539,14 +644,41 @@ mn_draw_bar:
         mov r0, MN_STATE
         cmp r0, #2
         br c, .msg
+        cmp r0, #MN_NAMING
+        br z, .name
         movw rr12, #str_mn_lost
-        br nz, .msg
+        cmp r0, #3
+        br z, .msg
         movw rr12, #str_mn_won
         mov r0, MN_NEWBEST
         cmp r0, #0
         br z, .msg
+        movw rr12, #str_mn_top5
+        cmp r0, #1
+        br nz, .msg
         movw rr12, #str_mn_best
 .msg:   call draw_string
+        br mn_draw_time
+.name:  movw rr12, #str_mn_name ; the three letters over its gap, the cursor's inverted
+        call draw_string
+        mov r4, #34 + 11 * 6
+        clr r1
+.letter:
+        clr r14
+        mov r15, r1
+        mov r0, MN_INI(rr14)
+        mov r6, #PAPER
+        mov r7, #INK
+        mov r2, MN_IPOS
+        cmp r2, r1
+        br nz, .draw
+        mov r6, #INK
+        mov r7, #PAPER
+.draw:  call draw_char
+        add r4, #6
+        inc r1
+        cmp r1, #3
+        br nz, .letter
 mn_draw_time:
         mov r6, #PAPER
         mov r7, #INK
@@ -691,4 +823,6 @@ mn_wrong_glyph:
 str_mn_play:    .db "A DIG B FLAG MENU QUIT", 0
 str_mn_won:     .db "CLEARED!  C NEW GAME  ", 0
 str_mn_best:    .db "NEW BEST! C NEW GAME  ", 0
+str_mn_top5:    .db "TOP 5!    C NEW GAME  ", 0
+str_mn_name:    .db "TOP 5 NAME     A OK   ", 0
 str_mn_lost:    .db "BANG! C NEW GAME      ", 0

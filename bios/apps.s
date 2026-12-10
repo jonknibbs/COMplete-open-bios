@@ -5,9 +5,13 @@
 
 ; Each app: its name (word), its entry (word), its bank, a spare byte.
 app_table:
+        .dw str_app_scores, scores
+        .db SCORES_BANK, 0
         .dw str_app_mines, mines
         .db MINES_BANK, 0
-APP_COUNT = 1
+        .dw str_app_term, term
+        .db TERM_BANK, 0
+APP_COUNT = 3
 
 apps:   call stop_refresh
         clr r0
@@ -90,3 +94,39 @@ draw_apps:
 str_apps:       .db "APPS", 0
 str_apps_help:  .db "A OPEN  B BACK", 0
 str_app_mines:  .db "Mines", 0
+str_app_scores: .db "High scores", 0
+str_app_term:   .db "Terminal", 0
+
+; Set up the score table in battery RAM (defs.s, HS; docs/apps.md, Battery RAM) if it isn't yet:
+; all empty, initials AAA, and the best time an older open BIOS kept for Mines (FFF8-FFFA)
+; as Mines' first entry, with initials --- and no date. Called by the shell at power-on.
+OLD_MINES_SIG = $FFF8
+hs_init:
+        movw rr0, HS_SIG
+        cmpw rr0, #HS_MAGIC
+        br z, .done
+        movw rr2, #HS + 2
+        clr r0
+.clr:   mov (rr2)+, r0
+        cmpw rr2, #HS_END
+        br nz, .clr
+        mov r0, #'A'
+        mov HS_INITIALS, r0
+        mov HS_INITIALS + 1, r0
+        mov HS_INITIALS + 2, r0
+        mov r0, OLD_MINES_SIG
+        cmp r0, #'M'
+        br nz, .sig
+        mov r0, #'-'
+        mov HS_MINES, r0
+        mov HS_MINES + 1, r0
+        mov HS_MINES + 2, r0
+        mov r0, OLD_MINES_SIG + 1
+        mov HS_MINES + 3, r0
+        mov r0, OLD_MINES_SIG + 2
+        mov HS_MINES + 4, r0
+        clr r0
+        mov OLD_MINES_SIG, r0
+.sig:   movw rr0, #HS_MAGIC
+        movw HS_SIG, rr0
+.done:  ret

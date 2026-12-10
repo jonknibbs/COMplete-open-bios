@@ -245,13 +245,73 @@ Extended RAM `E000-FFFF` keeps its contents while the console is off. The BIOS u
 | `F800-FBFF` | The **big save slots** of service `80`: slot A `F800-F9FF`, slot B `FA00-FBFF`, 512 bytes each (id byte, second id byte, 510 data bytes). Written only by carts (Indy 500), never by the BIOS (section 6, System) |
 | `FC00-FC27` | Scratch, nothing persistent: `76`/`77` stage through `FC00-FC01`, `56` decodes each column into `FC00` onwards (to `FC27` for a 160-row image) and leaves its last column there |
 | `FC20-FC5F` | Scratch: overwritten by service `4C` whenever it reorders records (overlaps the end of `56`'s buffer) |
-| `FC60-FEDF` | **Ten save records** of 64 (`40`) bytes, in most-recently-used order (`FC60` is the newest) |
-| `FEE0-FFFF` | Not seen in use |
+| `FC60-FEDF` | **Ten save records** of 64 (`40`) bytes, in most-recently-used order (`FC60` is the newest). These are the console's **high-score store** (below) |
+| `FEE0-FEE1` | The BIOS's own Solitaire best score (word, high byte first). Only the BIOS reads or writes it; carts never do |
+| `FEE2-FFFF` | Not seen in use |
 
-A save record: bytes `+0-1` the game id (word; `0000` = free), byte `+2` a byte the cart gave
-when the record was created, bytes `+3` to `+3F` (61 bytes) the cart's data. Service `4C`
-(section 6) is the only way commercial carts reach them; they read and write the data through
-the pointer it returns.
+A save record: bytes `+0-1` the game id (word, high byte first; `0000` = free), byte `+2` a
+byte the cart gave when the record was created, bytes `+3` to `+3F` (61 bytes) the cart's data.
+Service `4C` (section 6) is the only way commercial carts reach them; they read and write the
+data through the pointer it returns.
+
+#### High scores
+
+The console's BIOS **does** have a high-score feature, and these ten records are it. There is
+no score service beyond `4C` (`4D` is unusable, section 6): carts write their score text into
+their own record, and the BIOS's **High Score application** (an icon on the main menu) reads
+the records and lists them. The BIOS never writes score data into a record.
+
+**Display convention (cart-visible; the open BIOS must read it the same way).** A record is
+listed when its id is not `0000` **and** its byte `+2` is `00`. A record with `+2` ≠ `00` is
+a private save that the list skips (Castlevania keeps one with `+2 = 01` beside its listed
+one). The records are taken in store order from `FC60` and the list **stops at the first free
+record** (id `0000`); records after a free one are not listed. For a listed record, the data
+is read as text in the BIOS font's character codes:
+
+| Field | Where | Ends at |
+|---|---|---|
+| Game name | From `+3` | The first byte `01` (the separator) or `00` |
+| Score | After the first `01` found in `+3` to `+0E` (the first 12 data bytes); if there is none there, from `+0F` | The first `00`, and never more than **9 characters** |
+
+So a cart writes: name (at most 11 characters), `01`, score text (at most 9 characters), `00`.
+The score is **free text, pre-formatted by the cart**: carts pad it themselves with leading
+spaces or zeros, and some use non-digits (`%`, `:`, `_`, letters, e.g. a lap time or a level).
+The BIOS shows the score text as given, aligned so that score columns line up (it does not
+parse or compare numbers). A listed record whose name and score are empty (data starting with
+`00`) shows as an entry with no text. Bytes after the `00` that ends the score are the cart's
+own save data and are ignored by the list.
+
+**Carts known to use it** (black box: each cart launched from the menu under the console's
+BIOS with a few presses of A, then `FC60-FEDF` read): 22 of the 24 dumps create a listed
+record by their title screen, each with its name and an initial score (zeros, spaces or a
+placeholder): Batman and Robin, Castlevania (prototype), Centipede, Duke Nukem 3D, Fighters
+MegaMix, Frogger, Game.com Internet, Indy 500, Jeopardy!, Lights Out, The Lost World,
+Monopoly, Mortal Kombat Trilogy, Quiz Wiz, Resident Evil 2, Scrabble, Sonic Jam (three
+records, one per game in it), Tiger Casino, Wheel of Fortune, Wheel of Fortune 2 and Williams
+Arcade Classics (two records, one of them created empty). Henry and Tiger Web Link created no
+record in that run. Every observed record uses `+2 = 00` for its listed record and the
+name / `01` / score / `00` layout; some keep extra save bytes after the score's `00`.
+
+**Clearing.** The list offers no way to delete or edit entries. The only clearing is at power-on:
+when the BIOS finds its own battery store unformatted (it checks the phone-book area
+`E000-F3FF` and a signature it keeps at `F3FC-F3FF`, as on a console whose backup battery ran
+out), it reformats `E000-F3FF` and also sets all of `FC60-FEDF` to `00` (every record freed)
+and the Solitaire best score at `FEE0-FEE1` to `0000`. A cart's record otherwise survives
+until `4C` recycles its slot for an eleventh game. (The reformat of `E000` and `F3FC-F3FF` is
+observed at power-on with blank extended RAM; the clearing of the records is from reading, see
+Questions.) A cart that overwrites `E000-F3FF` (for example through service `63`) can
+therefore cost every game its record at the next power-on.
+
+**What the player sees (user-visible; ours to redesign).** From the main menu the player opens
+a High Score screen that lists, first, the BIOS's own Solitaire best score (always present,
+shown as an unsigned decimal number, `0` when none), then one entry per listed record in
+most-recently-played order (so at most 11 entries), each showing the game name and its score
+text. When the entries do not all fit, the list scrolls by touching up/down controls, which
+are shown only when there is more to see (the D-pad does not scroll). Leaving is by a touch
+control or the Menu key, which asks for confirmation (the BIOS's usual exit question); no
+other actions exist (no clearing, sorting, per-game detail or name entry). The open BIOS may
+present this however it likes, as long as it reads the records by the convention above and
+does not write them.
 
 Services `62`/`63` use `E000-FBFF` as their save area (`63` writes it, `62` reads it), which
 includes both `80` big save slots but none of the scratch at `FC00` or the save records; no
@@ -394,7 +454,7 @@ Measured with Lights Out in slot 1: power-on, the Cartridge icon touched at fram
 | `00BC` / `00BD` / `00A8` | `01` / `00` / `00` | `01` / as the menu left it (observed `24`) / `00` | Cleared at the wake; `00BC` bit 3 then toggles each second / `00` / `00` |
 | Cart RAM `00C0-00FF` | `00` | As the cart left it | **`00`** (cleared at the wake) |
 | Cart RAM `01B0-01E7`, `0208-03BF` | `00` (`0198-03FF` cleared at reset) | As the cart left it | As it was before power-off |
-| Extended RAM `E000-FFFF` | Never cleared or initialised by the BIOS (battery-backed) | Same | Same |
+| Extended RAM `E000-FFFF` | Battery-backed; kept, except that when the BIOS's own store is unformatted it reformats `E000-F3FF` and clears `FC60-FEE1` (1.7, High scores) | Same, never touched | Same (whether the wake repeats the store check is not known; Questions) |
 | Tick counter `0112` | `00` | Running | Kept, running |
 | Tick dividers `00B4`/`00B5` | `00`/`00` (loaded when the tick starts) | Running | Reloaded (`0A`/`04`) |
 | Clock `0124-0129` | Power-on default (3.3) | Running | Kept; it did **not** advance while the console was off (3.3) |
@@ -992,6 +1052,10 @@ Finds this game's save record in battery RAM, or creates one, and moves it to th
 - **Timing**: 800 cycles for a new record in an empty store (Lights Out). Moving records costs
   more, in proportion to how far down the record was (up to 576 bytes moved).
 - **Errors**: none reported. An id of `0000` matches a free slot and so "finds" a free record.
+- **High scores**: these records are what the BIOS's High Score application lists. A record
+  created with `r2 = 00` is listed, with its data read as name / `01` / score / `00`; any other
+  `r2` makes a private save the list skips (1.7, High scores). 22 of the 24 cart dumps call
+  `4C` by their title screen, nearly all with `r2 = 00`.
 
 ### `57` Flip page
 
@@ -2584,3 +2648,9 @@ above and removes them.)
 - **Link, `3D` `r0` after a frame format**: `3D` returns `r0` = the value written to `URTC`.
   After `3C` with a non-zero frame format (for example `r0 = 25`), does that value include
   `URTC` bits 0-2 kept from `3C`, or only bits 3-4? The open BIOS returns `URTC AND 18`.
+- **Battery RAM, clearing the high scores** (spec room): the power-on reformat of `E000-F3FF`
+  is observed, but the clearing of `FC60-FEE1` that goes with it is from reading only (the
+  emulator always starts with blank extended RAM, so records were never present to be
+  cleared). Also not checked: whether waking from `6E` repeats the store check, and how a real
+  console's extended RAM looks after the battery is removed. A run that powers on with
+  records present and the `F3FC-F3FF` signature damaged would confirm it.

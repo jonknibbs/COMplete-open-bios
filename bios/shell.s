@@ -46,6 +46,7 @@ cart_message:
 
 ; ---------------------------------------------------------------- run a cart
 shell:  mov MMU4, #3
+        call hs_init
         call apply_settings
         mov r0, SET_START
         cmp r0, #1

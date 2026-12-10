@@ -77,6 +77,24 @@ RECORD_SCRATCH = $FC20
 RECORD_COUNT = 10
 RECORD_SIZE = 64
 
+; The open BIOS's score table in battery RAM FEE2-FFEF (docs/apps.md, Scores). FEE0-FEE1 is
+; left alone (spec 1.7: the console's BIOS keeps a best score there).
+HS = $FEE2
+HS_SIG = HS                     ; "HS" once the shell has set the table up
+HS_MAGIC = $4853
+HS_INITIALS = HS + 2            ; the last initials entered (3 letters)
+HS_MINES = HS + 5               ; Mines' top 5, best first:
+HS_MINES_SIZE = 7               ;   +0-2 initials (+0 = 00: empty), +3 seconds' hundreds,
+HS_MINES_COUNT = 5              ;   +4 the rest (0-99), +5-6 the date
+HS_GAMES = HS + 40              ; FF0A: what the open BIOS knows of each game with a record:
+HS_GAME_SIZE = 22               ;   +0-1 the game id (0000: free), +2-3 the date it last
+HS_GAME_COUNT = 10              ;   opened its record (4C), +4-12 its score text when last
+HS_G_DATE = 2                   ;   seen on the Scores screen, +13-21 the score before that
+HS_G_SEEN = 4                   ;   (00-padded; empty = all 00)
+HS_G_WAS = 13
+HS_END = HS_GAMES + HS_GAME_SIZE * HS_GAME_COUNT    ; FFE6
+; A date is a word: year (CLOCK's, 0-99) in bits 9-15, month 5-8, day 0-4; 0000 = none.
+
 ; ---------------------------------------------------------------- events
 EV_UP = $83
 EV_POWER = $88
@@ -97,6 +115,8 @@ MSG_STEP = 1
 MSG_EXIT = 2
 MSG_INIT = 3
 SERVICE_COUNT = $8A             ; services 00-84, and our own 85-89
+SCORES_BANK = $0E               ; the High scores app (apps.s, scores.s)
+TERM_BANK = $0F                 ; the Terminal app (apps.s, term.s)
 MINES_BANK = 9                  ; the Mines app (apps.s, mines.s)
 AUTO_OFF_SHORT = 90
 AUTO_OFF_LONG = 150

@@ -40,6 +40,7 @@ record_far:
         mov (rr4)+, r6
         mov (rr4)+, r7
         mov (rr4)+, r2
+        call hs_stamp
         setc
         br .out
 .found: cmp r3, #0
@@ -50,12 +51,78 @@ record_far:
         movw rr4, #RECORD_SCRATCH
         movw rr6, #RECORDS
         call copy_record
-.first: clrc
+.first: call hs_stamp
+        clrc
 .out:   movw rr0, #RECORDS + 3
         popw rr8
         popw rr6
         popw rr4
         popw rr2
+        ret
+
+; The open BIOS's own note of when game rr8 last opened its record (docs/apps.md, Battery RAM):
+; today's date on its score-table entry, making the entry if there is none (a free one, else
+; one whose game has no record any more). Only once the shell has set the table up. Writes
+; only HS_GAMES; carts never use those bytes (spec 1.7). Keeps every register.
+hs_stamp:
+        pushw rr0
+        pushw rr4
+        pushw rr6
+        push r3
+        movw rr0, HS_SIG
+        cmpw rr0, #HS_MAGIC
+        br nz, .done
+        cmpw rr8, #0
+        br z, .done
+        movw rr4, #HS_GAMES
+        mov r3, #HS_GAME_COUNT
+.find:  movw rr6, @rr4
+        cmpw rr6, rr8
+        br z, .date
+        addw rr4, #HS_GAME_SIZE
+        dbnz r3, .find
+        movw rr4, #HS_GAMES
+        mov r3, #HS_GAME_COUNT
+.free:  movw rr6, @rr4
+        cmpw rr6, #0
+        br z, .make
+        call hs_stale
+        br z, .make
+        addw rr4, #HS_GAME_SIZE
+        dbnz r3, .free
+        br .done                ; can't happen: ten records, ten entries
+.make:  movw rr6, rr4
+        mov r0, r8
+        mov (rr6)+, r0
+        mov r0, r9
+        mov (rr6)+, r0
+        mov r3, #HS_GAME_SIZE - 2
+        clr r0                  ; no date yet, and no score seen
+.clr:   mov (rr6)+, r0
+        dbnz r3, .clr
+.date:  call hs_date
+        mov 2(rr4), r0           ; HS_G_DATE
+        mov 3(rr4), r1
+.done:  pop r3
+        popw rr6
+        popw rr4
+        popw rr0
+        ret
+
+; Z set if no record has game id rr6. Changes r0, r1.
+hs_stale:
+        pushw rr4
+        push r3
+        movw rr4, #RECORDS
+        mov r3, #RECORD_COUNT
+.rec:   movw rr0, @rr4
+        cmpw rr0, rr6
+        br z, .has
+        addw rr4, #RECORD_SIZE
+        dbnz r3, .rec
+.has:   cmp r3, #0
+        pop r3
+        popw rr4
         ret
 
 ; Copy 64 bytes from rr4 to rr6. Keeps every register.

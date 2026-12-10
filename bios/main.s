@@ -58,6 +58,14 @@
         .org $4000
         .include "save.s"
 
+        .bank SCORES_BANK       ; apps, at MMU3 (6000-7FFF) while they run (apps.s)
+        .org $6000
+        .include "scores.s"
+
+        .bank TERM_BANK         ; apps, at MMU3 (6000-7FFF) while they run (apps.s)
+        .org $6000
+        .include "term.s"
+
         .bank MINES_BANK        ; apps, at MMU3 (6000-7FFF) while they run (apps.s)
         .org $6000
         .include "mines.s"

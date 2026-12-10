@@ -185,3 +185,28 @@ svc_yes_no:                     ; 81
 ; 4C runs in kernel bank 7 (save.s): it reads only battery RAM.
 svc_record:
         far2 record_far
+
+; rr0 = today's date as a score-table word (defs.s, HS): year << 9, month << 5, day. Keeps
+; every other register. Here in bank 2 so that 4C (bank 7) and the apps can share it.
+hs_date:
+        push r2
+        push r3
+        push PS1                ; the clock interrupt mustn't roll the date between the reads
+        di
+        mov r0, CLOCK           ; year, then the top bit of the month
+        mov r1, CLOCK + 1
+        mov r3, CLOCK + 2
+        pop PS1
+        sll r0
+        mov r2, r1
+        srl r2
+        srl r2
+        srl r2
+        or r0, r2
+        and r1, #7              ; the month's low 3 bits, then the day
+        swap r1
+        sll r1
+        or r1, r3
+        pop r3
+        pop r2
+        ret

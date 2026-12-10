@@ -23,12 +23,75 @@ Only the D-pad should auto-repeat in an app. Call `next_event_with` with `r0 = 0
 after any other event, so that holding A, B or a touch acts once and doesn't carry into the
 next screen; `next_event` turns repeat on.
 
-Apps don't touch extended RAM below `FEE0`, which holds carts' data. Battery bytes from `FEE0` up are the open
-BIOS's own, and each app's are listed below.
+Apps don't write extended RAM below `FEE2`, which holds carts' data (High scores reads the save
+records there, never writes them). `FEE0-FEE1` is left alone: the console's BIOS keeps a score
+there (spec 1.7). Battery bytes from `FEE2` up are the open BIOS's own; see "Battery RAM" below.
 
 | Bank | App | Source |
 |---|---|---|
+| `0E` | High scores | `bios/scores.s` |
 | 9 | Mines | `bios/mines.s` |
+| `0F` | Terminal | `bios/term.s` |
+
+Three things to know when writing an app:
+
+- **VRAM can't be read back by the CPU.** Draw whole glyphs or rectangles. To change part of
+  the screen, redraw it, or copy it with DMA (`5C`, with `DMVP` picking the pages).
+- **Waiting for events blocks the link.** `2F`'s wait halts with the UART interrupt masked,
+  then puts `IR0` back as it was (spec 6, `2F`), so a transmit-empty request that falls due
+  meanwhile is lost and sending stalls. An app that uses the link polls instead (`00BD` bit 2).
+- **`next_event_with` writes the whole of `00BD`.** In a polling loop that keeps clearing bit
+  3 (a scan is due), and no key is ever seen. Set or clear single bits instead, as the
+  Terminal's `tm_event` does.
+
+## Battery RAM
+
+| Bytes | Holds |
+|---|---|
+| `FEE2-FEE3` | `"HS"` once the shell has set up the score table (at power-on, `hs_init` in `bios/apps.s`) |
+| `FEE4-FEE6` | The last initials entered, the default for the next ones (`AAA` at first) |
+| `FEE7-FF09` | Mines' top 5, best first, 7 bytes each: initials (3; first byte `00` = empty), seconds' hundreds, the rest (0-99), date |
+| `FF0A-FFE5` | Ten game entries of 22 bytes: game id (`0000` free), the date it last opened its save record, its score text when last seen on the Scores screen (9), the score before that (9). Texts are `00`-padded |
+| `FFE6-FFEF` | Free |
+| `FFF0-FFF4` | Settings (`bios/menu.s`) |
+
+A date is a word: the clock's year (0-99, from 1980) in bits 9-15, month in 5-8, day in 0-4;
+`0000` is none. `hs_date` (`bios/system.s`, kernel bank 2) gives today's.
+
+When the table is first set up, a best time an older open BIOS kept for Mines (`FFF8` = `"M"`,
+time at `FFF9-FFFA`) becomes Mines' first entry, with initials `---`, and `FFF8` is cleared.
+
+The save-record service `4C` also writes here. After it finds or makes a game's record, it
+puts today's date on that game's entry, making the entry if there is none (a free one, else
+one whose game no longer has a record). It does this only once the table is set up, and only
+for a game id other than `0000`. This is the open BIOS's own addition, which carts can't see:
+spec 1.7 finds no cart using these bytes. It costs `4C` some time: a search of ten entries,
+and when a new entry is made, a search of the records for each entry until a stale one turns
+up. That shifts when a cart starts by a fraction of a frame (Fighters MegaMix's attract mode is
+at a different point at frame 4000).
+
+## High scores
+
+Two pages; **Left**/**Right**, or a touch on the help line, switch between them. **B** or
+**Menu** goes back to the apps.
+
+**Carts.** One row per save record that the console's list would show (spec 1.7, "High
+scores"): records in order from `FC60`, stopping at the first free one and skipping those with
+byte `+2` ≠ `00`. Each row shows the game's name, its score text right-aligned in 9 characters,
+and **NEW** when the score changed since you last left this screen. **Up**/**Down** select a
+row; the line above the help line shows the selected game's details:
+
+- the date it last opened its record (from `4C`), when the open BIOS has seen it do so;
+- "was" and the score it had before the last change, once there has been one;
+- **NEXT OUT** when all ten records are in use and this one is last, so the next new game takes
+  its record (spec, `4C`).
+
+Leaving the screen marks each score as seen. A game's first score, after `4C` made its entry,
+counts as a change, so it shows NEW once. A score that changed is kept as the "was" score.
+Games whose records were made before this table existed have no entry, so they show no date
+and never NEW, until they next start. Text codes outside `20-7E` show as spaces.
+
+**Mines.** The top 5: place, initials, time in seconds and date. Empty places show `---`.
 
 ## Mines
 
@@ -48,8 +111,60 @@ that cell or next to it.
 Each field cell sits under one touch cell (field row *r* is touch row *r* + 1). The bar
 at the top shows the mines not yet flagged, a message, and the time in seconds, up to 999.
 Losing shows every mine, inverts the one that went off, and marks wrong flags with a cross.
-Winning flags every mine and keeps the time if it is the best.
+Winning flags every mine. A time that makes the top 5 (faster than an entry, or into an empty
+place) asks for three initials in the bar: **Up**/**Down** change the letter (A-Z), **Left**/**Right**
+move, **A** keeps them. Until then C, B and touches do nothing; leaving with Menu or Power keeps
+the time with the initials as they stand. The bar then says
+NEW BEST! for first place, else TOP 5!. The top 5 is shown on the High scores screen.
 
 RAM: the field at `0220-0294`, one byte per cell (bits 0-3 the count, bit 4 a mine, bit 5
-opened, bit 6 flagged), and the state at `0310-031D`. Battery RAM: `FFF8` = `"M"` once a best
-time is kept, with the best time at `FFF9` (hundreds) and `FFFA` (0-99).
+opened, bit 6 flagged), and the state at `0310-0321` (state 4 while waiting for initials).
+Battery RAM: the top 5 at `FEE7` (see "Battery RAM").
+
+## Terminal
+
+A text terminal for a Hayes modem on the link port. **A** dials: the link opens at about
+2,400 baud (`3C` rate index 1, 8 bits, no parity, one stop bit), then `ATZ`, half a second
+later `ATDT0`. The number doesn't matter to the emulator's modem, which answers any number
+with its mock online service (`gc-cli run --modem`). What comes back is shown as it arrives,
+modem replies included. The status bar shows OFFLINE, MODEM (the modem in command mode) or
+ONLINE: the terminal watches the incoming text for `CONNECT` and `NO CARRIER`.
+
+| Input | Does |
+|---|---|
+| A | Offline: dial. Otherwise: Return |
+| B | Delete (sends `08`) |
+| C | Show or hide the keyboard. A touch also shows it; while it is shown, touches above it do nothing |
+| D | Online: hang up (a second's quiet, `+++`, quiet, `ATH`). In command mode: switch the link off (the help line says LINE OFF) |
+| D-pad | Sends `ESC [ A`, `B`, `D`, `C` (Up, Down, Left, Right) |
+| Menu | Hang up, switch the link off, back to the apps |
+
+The screen is 32 × 18 characters, from our 8 × 8 font. It understands CR, LF, backspace, tab,
+and `ESC [` `H`/`f` (move), `J` (clear: `2` all, else to the end), `K` (clear to the end of
+the line), `m` (`7` inverse, `0` normal, any number of parameters, in order) and `A`-`D` (cursor
+moves); other codes are ignored, as are `ESC` sequences such as `ESC ( B`. Parameters stop at
+255.
+Text past column 32 wraps, and the screen scrolls at the bottom.
+
+**Keyboard.** Four rows of 13 keys on the bottom four touch rows: digits, letters, some
+punctuation, **SH** (the next key shifted: capitals and more symbols), **BS** (delete), **RT**
+(Return) and **SP** (space). While it is shown, the screen shows the status bar and the 11
+terminal rows around the cursor.
+
+**How it works.** The terminal is drawn on VRAM page 1, which is shown while the keyboard is
+hidden. With the keyboard, page 0 is shown: the window is copied onto it from page 1 with DMA
+after each batch of text. The cursor is an underline glyph, drawn only past the text already
+on its row (each row's written length is kept), so taking it away never erases a character.
+
+RAM: the state at `0310-0322`, the row lengths at `0220-0231`, the receive ring (128 bytes) at
+`0240-02BF` and the transmit ring (32 bytes) at `02C0-02DF`. Leaving switches the link off
+and puts it back as a cart expects to find it (spec 2.5): `3D` with nothing enabled, then the
+default rings (`0180`, `0188`, 8 bytes each), `00B1 = 00`, `URTC = 00` and `IE0 = 00`.
+
+Text arriving reloads the auto-off countdown, so a call isn't cut off for want of key
+presses; the auto-off time still applies when nothing arrives.
+
+Not yet tried: a real modem on real hardware, which would need a number in place of `0`. The
+rate index 1 runs at 2,441 baud under the emulator's timer model, close enough to 2,400 for a
+real modem, but the real rate is one of the open questions in spec section 7.
+
