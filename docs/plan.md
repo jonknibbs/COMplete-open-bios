@@ -1,8 +1,9 @@
 # A full open BIOS: plan
 
 Status (2026-12-10): phases 0-8 are built, on `main`. Phases 0-3 are done; 7 is built and
-needs a hand check; 4, 5, 6 and 8 are partly done or still to confirm. Section 5 has each
-phase's status and the open items. The plan moved here from the emulator repo (COMplete) so
+needs a hand check; 4, 5, 6 and 8 are partly done or still to confirm. The ten spec questions
+answered on 2026-12-10 are built in (phase 1). Section 5 has each phase's status and the open
+items. The plan moved here from the emulator repo (COMplete) so
 the BIOS work stays separate from it.
 
 Goal: an MIT-licensed BIOS that runs **commercial carts** as well as studio games, without
@@ -119,7 +120,7 @@ new tag there). It:
 3. Runs the same probe under the open BIOS and diffs.
 
 Built: the `obios` tool (`crates/obios`) has `build`, `record`, `conform`, `show` and `check`,
-and `docs/conformance.md` says how to use them. `conform` passes all 106 recorded probes under
+and `docs/conformance.md` says how to use them. `conform` passes all 108 recorded probes under
 our BIOS. `check` runs the extension probes `ext-85` to `ext-89` (`docs/extensions.md`), which
 have no console results to record. `tools/carts.sh` runs the carts under our images.
 
@@ -155,7 +156,11 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
 - **0 Groundwork: done.** `bios-spec.md`, the provenance log, the `obios` tool (`crates/obios`)
   and the probe cart. Probes `00`, `1D`, `2F`, `4C` and `57` are recorded and pass.
 - **1 Spec gaps: done in substance.** Every service in the spec's section 5 index is written.
-  The open questions that remain are in section 7 of `bios-spec.md`.
+  Ten section-7 questions were answered as behaviour on 2026-12-10, and the open BIOS matches
+  them: the link lines in `P3` (and why the old port model read 0), `12`, `20`/`5B`/`5C`/`60`/
+  `61`/`64`, `84`, `3D` (its return value and bit-6 vector case), `79`/`81` registers and system
+  codes, the pop-ups' event handling, and the sequencer's step phase. The questions that remain
+  are in section 7 of `bios-spec.md`.
 - **2 Core services: done.** Graphics, blits, page flip, events, timers and the tick are in.
   Smoke: 22 of 23 carts OK (`tools/carts.sh smoke --frames 3000`), before the emulator's
   2026-12-09 link-play changes; the baseline is stale now (open items).
@@ -206,9 +211,22 @@ Open items:
 - The smoke baseline is stale. After the emulator's 2026-12-09 link-play changes all 23 carts
   differ from it, and Resident Evil 2 ends BLANK at frame 4000. It does the same under the
   previous commit's BIOS, so the cause is the emulator change, not the apps commit. The baseline
-  needs re-recording, and RE2 needs a look.
-- Section 7 of `bios-spec.md` holds the open questions: `P3` bits 2-3 at cart time, `3D` `r0`
-  after a frame format, `6E` wake on hardware, pop-up events, and the rest listed there.
+  needs re-recording, and RE2 needs a look. At 3000 frames the previous and current BIOS both
+  give 21 OK and 2 STATIC (Lights Out, Wheel of Fortune).
+- Section 7 of `bios-spec.md` still holds these open questions: the idle level of `P3` bits 2-3
+  on hardware (the emulator's port model says 1 with no cable), `6E` wake on hardware, the `81`
+  layout (no coverage run has reached it), power-off during a sample, the DMA time of `76`/`77`
+  and whether hardware applies `DMPL` to them, extended RAM as a DMA surface, overlapping
+  copies in `20`/`5C`, the battery RAM clearing with the power-on reformat, February on
+  hardware, mode-1 glyph meanings, direct reads of the text state, sound rates on hardware, and
+  kernel samples reached other than through `33`.
+- Timing from the 2026-12-10 spec round, to compare against (phase 5): `84`'s second DAC hold
+  (`SGDA` = `a`) is about 630 cycles on the console, and the open BIOS's delay loop there is far
+  shorter. `20` and `5C` have measured costs of about 455 and 253 cycles, to compare with ours.
+- Probe coverage the code review asked for, not written yet: `78` and `78p` cases with events
+  already queued before a pop-up opens (a second Pause, `00` and `90`-and-above events that must
+  survive, several key events, and Power behind the closing code). A probe that lets ticks run
+  after `49` to check the phase of `0176`'s countdown.
 - Code-review follow-up not done: the extension checks compare registers but not `SP`, `PS0`
   or `MMU`.
 - The timing list in phase 5 and the smoke comparison with the dumps.
