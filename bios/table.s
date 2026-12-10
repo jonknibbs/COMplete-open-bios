@@ -1,4 +1,4 @@
-; The service table: one word per service number, 00-84 (spec section 5). Services not
+; The service table: one word per service number, 00-89 (spec section 5). Services not
 ; written yet point at svc_none. A far service (code outside kernel bank 2) is listed by its
 ; `far2` stub. The table sits at 2500 so that 2580, which the console's internal ROM sums
 ; (spec 1.8), is the high byte of service 40's entry; 20F0 balances it.

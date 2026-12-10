@@ -13,7 +13,7 @@ cargo build --release
 
 The source is `bios/main.s` and the files it includes, one per group: `internal.s` (vectors,
 stubs, reset), `gate.s` (the fixed entry points `20F1`, `2142`, `22FA` and the dispatcher),
-`table.s` (one word per service, `00`-`84`), `boot.s`, `shell.s`, `irq.s`, `events.s`, and the
+`table.s` (one word per service, `00`-`89`), `boot.s`, `shell.s`, `irq.s`, `events.s`, and the
 service groups. A service is a plain subroutine: the dispatcher restores the caller's `rr6`
 and returns to the cart. Service code outside kernel bank 2 lives in banks 5-8 and runs at
 MMU2 through a `far2` stub (`gate.s`); bank 3 holds the BIOS's own screens.

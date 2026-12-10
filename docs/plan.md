@@ -1,7 +1,9 @@
 # A full open BIOS: plan
 
-Status: plan (2026-12-10). Nothing is built yet. Moved out of the emulator repo (COMplete) so
-the BIOS work stays separate from it.
+Status (2026-12-10): phases 0-8 are built, committed as 508d86e on branch `open-bios-phases`
+(not yet merged to main). Phases 0-3 are done; 7 is built and needs a hand check; 4, 5, 6 and 8
+are partly done or still to confirm. Section 5 has each phase's status and the open items. Moved out of the emulator
+repo (COMplete) so the BIOS work stays separate from it.
 
 Goal: an MIT-licensed BIOS that runs **commercial carts** as well as studio games, without
 the console's BIOS dumps. It should do what the console's BIOS does, and do some of it better:
@@ -112,6 +114,11 @@ it needs more of `gc-core` than is public, that is a narrow API addition and a n
    the dumps.
 3. Runs the same probe under the open BIOS and diffs.
 
+Built: the `obios` tool (`crates/obios`) has `build`, `record`, `conform`, `show` and `check`,
+and `docs/conformance.md` says how to use them. `conform` passes all 106 recorded probes under
+our BIOS. `check` runs the extension probes `ext-85` to `ext-89` (`docs/extensions.md`), which
+have no console results to record. `tools/carts.sh` runs the carts under our images.
+
 Some services have state (timers, the event queue, UART, sound), so a probe can also be a
 script: call, wait N frames, call, press a key, call. The scenario format may do for those.
 
@@ -139,6 +146,45 @@ Each phase ends with a "done when".
 Phases 2-6 are most of the work: about 40 KiB of SM85 assembly in the real BIOS, so expect
 somewhat less in ours (no apps yet). Order inside a phase follows how many carts each service
 unlocks.
+
+### Where the phases stand (2026-12-10)
+
+- **0 Groundwork: done.** `bios-spec.md`, the provenance log, the `obios` tool (`crates/obios`)
+  and the probe cart. Probes `00`, `1D`, `2F`, `4C` and `57` are recorded and pass.
+- **1 Spec gaps: done in substance.** Every service in the spec's section 5 index is written.
+  The open questions that remain are in section 7 of `bios-spec.md`.
+- **2 Core services: done.** Graphics, blits, page flip, events, timers and the tick are in.
+  Smoke: 22 of 23 carts OK (`tools/carts.sh smoke --frames 3000`).
+- **3 Text and fonts: done.** Our own fonts for modes 0-2 (`assets/font8*.txt`, drawn from
+  scratch), and text services `01`-`19` with their extras. Text draws in our font.
+- **4 Sound and link: partly.** The ADPCM player (`33/34`), `4E`, the tone helper `49` and the
+  UART services `3C`-`42` are written. Our own key click and synthesized sounds are in
+  `crates/obios/src/sound.rs`. Still open: a link between two consoles through `gc-cli link`
+  is untested. Sonic Jam's speech was not checked in this round.
+- **5 Timing parity: partly.** Most services are within a few percent of the console. Still
+  off: too fast are `20`, `11`, `19`, `14`, `16`, `69`/`6A`, `5A`, `67`/`68`; too slow are
+  `01`, `06`, `22`, `56`, `30`/`33`/`48`/`4F`. The smoke comparison with the dumps and the
+  Batman and Sonic Jam profiles are not yet done.
+- **6 The rest: written; done-when not yet confirmed.** Far memory and banks, dialogs `79`/`81`,
+  the cross-slot services `70`-`75`, slot 2 and the battery stores are in. Scenarios under both
+  BIOSes have not been reported as passing.
+- **7 Shell: built; to confirm.** The start screen (cart title and a progress bar), the menu
+  with saves, a test screen, settings (key click), and power off and wake (`6E`). Whether the
+  menu launches either slot and comes back on exit still needs checking by hand.
+- **8 Extras: partly.** Extension services `85`-`89` are in and pass `obios check` (ext-85 to
+  ext-89; see `docs/extensions.md`). Not started: apps, and the other homebrew services
+  (the UART ring buffer, a sound mixer, sprite helpers, a text window). The test screen has no
+  link loopback yet.
+
+Open items:
+
+- The link between two consoles through `gc-cli link` is untested.
+- The test screen has no link loopback.
+- Section 7 of `bios-spec.md` holds the open questions: `P3` bits 2-3 at cart time, `3D` `r0`
+  after a frame format, `6E` wake on hardware, pop-up events, and the rest listed there.
+- Code-review follow-ups not done: the extension checks compare registers but not `SP`, `PS0`
+  or `MMU`. The probe TOML errors in `check` for out-of-range register names now return errors.
+- The timing list in phase 5 and the smoke comparison with the dumps.
 
 ## 6. Better than the original
 
@@ -171,6 +217,11 @@ Ideas, in rough order of value:
 7. **Apps**, later and optional: a clock and alarm, a calculator, notes, a small game. New
    designs, not copies of Tiger's apps.
 
+Status (2026-12-10): the start screen (cart title and progress bar), the menu with saves (3),
+settings with key click (4), a test screen without link loopback (5), and the extension
+services `85`-`89` (6) are in. Our own art is drawn for the Lights Out screen (2). Apps (7)
+are not started.
+
 It should run on real hardware too: no emulator-only hooks. Few people will reflash a
 console's kernel ROM, but a hardware-honest BIOS keeps the emulator honest.
 
@@ -187,6 +238,8 @@ passes phase 6 it replaces it: the studio and the emulator's `demo/` take the bu
 from here. Whether the source of the small one moves here now (and the studio fetches the
 images) or later is open. Splitting the source into one file per service group (gate and
 interrupts, graphics, text, input and timers, sound, link, shell) comes first in phase 2.
+That split is done: `bios/` has one file per group (`docs/conformance.md`). Whether the source
+of the small one moves here is still open.
 
 ## 8. Risks and open questions
 
@@ -201,6 +254,8 @@ interrupts, graphics, text, input and timers, sound, link, shell) comes first in
   provenance log and the agent's restricted access are what make that credible.
 - **Hasbro.** Unlikely to care about a 1997 handheld, but no Tiger marks, art or sound, and a
   name of our own (not "Game.com BIOS"), keep it well clear.
+- **Open after phase 8**: the open items are listed in section 5, with section 7 of
+  `bios-spec.md`.
 - **Open**: the BIOS's name. Whether the open-BIOS `check` runs in CI here (it can: no dumps needed
   once probe results are committed). Whether the studio should switch Play to the full open
   BIOS by default once phase 6 is done.
