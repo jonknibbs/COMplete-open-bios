@@ -237,7 +237,8 @@ Ideas, in rough order of value:
    Delete one; see which game will lose its record next. Back up and restore a record over the
    link port.
 4. **Settings**, kept in battery RAM: auto-off time or off, key click on or off, start
-   behaviour, date and time.
+   behaviour, date and time, and your name (the power-on greeting and the Terminal's log-in
+   answer use it).
 5. **Diagnostics**: button and touch test, a battery RAM viewer, a link-port loopback test.
    Useful on real hardware too.
 6. **Homebrew services** (`85` up), documented in the studio: the UART ring-buffer service the
