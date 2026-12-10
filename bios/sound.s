@@ -59,6 +59,9 @@ sample_stop:
         br z, .off
         dec r0
         mov SGDA, r0
+        nop                     ; 32 cycles a step (spec 6, Sound, 84 end)
+        nop
+        nop
         br .down
 .off:   mov SGC, #0
 .keep:  pop PS0
@@ -177,9 +180,18 @@ svc_click:
         popw rr0
         ret
 
+; The stream's end: the first interrupt that finds 00A8 bit 1 clear.
+stream_end:
+        and SGC, #$FC
+        call sample_stop
+        mov r0, #EV_SAMPLE
+        clr r1
+        call event_post
+        jmp systick
+
 ; The stream's Timer1 handler, on bank 38.
 stream_irq:
-        bbc SYS_FLAGS, #1, .end
+        bbc SYS_FLAGS, #1, stream_end
         mov SGC, #$88
         mov SGDA, r8
         mov r15, MMU3
@@ -189,21 +201,52 @@ stream_irq:
         inc r0
         mov MMU4, r0
         movw rr12, #$0060       ; 16 bytes to each generator's wave RAM
-        mov r1, #32
-.copy:  mov r0, (rr2)+
-        mov (rr12)+, r0
-        dbnz r1, .copy
+        movw rr0, (rr2)+        ; unrolled, by words: the copy fits SGDA's 636-cycle hold of b
+        movw (rr12)+, rr0
+        movw rr0, (rr2)+
+        movw (rr12)+, rr0
+        movw rr0, (rr2)+
+        movw (rr12)+, rr0
+        movw rr0, (rr2)+
+        movw (rr12)+, rr0
+        movw rr0, (rr2)+
+        movw (rr12)+, rr0
+        movw rr0, (rr2)+
+        movw (rr12)+, rr0
+        movw rr0, (rr2)+
+        movw (rr12)+, rr0
+        movw rr0, (rr2)+
+        movw (rr12)+, rr0
+        movw rr0, (rr2)+
+        movw (rr12)+, rr0
+        movw rr0, (rr2)+
+        movw (rr12)+, rr0
+        movw rr0, (rr2)+
+        movw (rr12)+, rr0
+        movw rr0, (rr2)+
+        movw (rr12)+, rr0
+        movw rr0, (rr2)+
+        movw (rr12)+, rr0
+        movw rr0, (rr2)+
+        movw (rr12)+, rr0
+        movw rr0, (rr2)+
+        movw (rr12)+, rr0
+        movw rr0, (rr2)+
+        movw (rr12)+, rr0
         mov r0, (rr2)+
         mov r5, (rr2)+
         mov r8, r5              ; for the next interrupt
         pop MMU4
         mov MMU3, r15
-        mov r1, #8
+        mov r1, #3              ; b held 635 cycles, spec 636 (spec 6, Sound, 84 step timing)
 .d1:    dbnz r1, .d1
+        nop
         mov SGC, #$8B
         mov SGDA, r0
-        mov r1, #8
+        mov r1, #62             ; a held 630 cycles
 .d2:    dbnz r1, .d2
+        nop
+        nop
         mov SGDA, #$88
         cmp r2, #$80
         br c, .count
@@ -213,12 +256,6 @@ stream_irq:
         br nz, .tick
         bclr SYS_FLAGS, #1
 .tick:  jmp systick
-.end:   and SGC, #$FC
-        call sample_stop
-        mov r0, #EV_SAMPLE
-        clr r1
-        call event_post
-        jmp systick
 
 ; ---------------------------------------------------------------- 33, 4F, 4A, 4B, 48, 84: in kernel bank 8 (far2)
 svc_sample_load:

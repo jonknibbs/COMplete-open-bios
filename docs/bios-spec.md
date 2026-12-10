@@ -2752,6 +2752,10 @@ above and removes them.)
   and the link baud rates come from the emulator's 5 MHz peripheral-clock model, which was
   fitted to recordings of music, not measured for these. Rate indices 4, 6 and 7 of `3C` look
   unusably slow under that model; confirm on hardware if a cart is found using them.
+- **Sound, `84` with an odd frame address**: the open BIOS copies each frame to the wave RAM
+  by words to keep to the step timing. Whether `84` plays correctly when `rr2` is odd (every
+  frame then starts at an odd address) is not known; the emulator reads words byte by byte at
+  any address. No cart is known to call `84`.
 - **Sound, kernel samples reached other than through `33`**: carts were searched for kernel
   sample addresses passed to `33` (call sites with constant arguments, plus coverage runs of
   launch and a few minutes of scripted play). A cart that loads `r1:rr2` from a table deep in
