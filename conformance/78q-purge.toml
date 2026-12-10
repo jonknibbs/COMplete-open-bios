@@ -1,0 +1,24 @@
+# Service 78 under the console's BIOS, run as a black box by `obios record 78q-purge`.
+# Do not edit; record again.
+probe = "78q-purge"
+service = "78"
+
+[[case]]
+name = "Sound pop-up: touches and a key dropped, timer, link and 00 events kept"
+returned = true
+cycles = 996471
+regs = "-- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 5214
+vram_area = ["page 1: 0,0-199,159"]
+vram_crc = "00000000 7FD2AC08"
+
+[case.io]
+
+[case.ram]
+00BB = "36"
+0132 = "A5 02 00 04"

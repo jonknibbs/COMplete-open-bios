@@ -1,0 +1,129 @@
+# Service 51 under the console's BIOS, run as a black box by `obios record 49-phase`.
+# Do not edit; record again.
+probe = "49-phase"
+service = "51"
+
+[[case]]
+name = "0176 = 0, one tick: a step"
+returned = true
+cycles = 19107
+regs = "00 01 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A"
+0173 = "C7"
+0176 = "05"
+
+[[case]]
+name = "0176 = 1, one tick: a step"
+returned = true
+cycles = 19123
+regs = "00 01 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A"
+0173 = "C7"
+0176 = "05"
+
+[[case]]
+name = "0176 = 2, one tick: an envelope tick"
+returned = true
+cycles = 19440
+regs = "00 01 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A"
+0176 = "01"
+
+[[case]]
+name = "0176 = 3, three ticks: the step comes third"
+returned = true
+cycles = 73523
+regs = "00 01 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A"
+0173 = "C7"
+0176 = "05"
+
+[[case]]
+name = "0176 = 4, six ticks"
+returned = true
+cycles = 155410
+regs = "00 01 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A"
+0173 = "C7"
+0176 = "03"
+
+[[case]]
+name = "0176 = 0, seven ticks: two steps"
+returned = true
+cycles = 182564
+regs = "00 01 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A"
+0173 = "C6"
+0176 = "04"

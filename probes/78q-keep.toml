@@ -1,0 +1,12 @@
+service = 0x78
+note = "Pop-ups and the event queue: A held, found at the first scan after the opening click, closes the Sound pop-up; that pass removes nothing else. Only the live queue is watched"
+watch = ["0130-0139", "00B8-00BB", "00A8", "00BC"]
+vram = "ignore"
+ignore_regs = ["r0", "r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8", "r9", "r10", "r11", "r12", "r13", "r14", "r15"]
+ignore_io = ["34", "35", "36", "37", "38", "39", "3A", "3B", "3C", "3D"]
+[[case]]
+name = "Sound pop-up: A at the first pass, the queued events all stay"
+regs = { r0 = 0x89 }
+ram = { "00BD" = [0x14], "009C" = [0xC0], "0093" = [0x83], "009E" = [0], "0179" = [0x55], "012F" = [0x40], "0130" = [0x90, 0x07, 0x05, 0x01, 0xA5, 0x02, 0x05, 0x03, 0x00, 0x04], "00B8" = [0x01, 0x30, 0x01, 0x3A] }
+buttons = 0x80
+timeout_frames = 120
