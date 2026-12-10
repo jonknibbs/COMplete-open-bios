@@ -143,7 +143,7 @@ Each phase ends with a "done when".
 | 8 | **Extras**: apps, homebrew services | Each feature has a scenario |
 
 Phases 2-6 are most of the work: about 40 KiB of SM85 assembly in the real BIOS, so expect
-somewhat less in ours (apps: Mines only so far). Order inside a phase follows how many carts each service
+somewhat less in ours (apps: Mines, High scores and Terminal so far). Order inside a phase follows how many carts each service
 unlocks.
 
 ### Where the phases stand (2026-12-10)
@@ -153,13 +153,17 @@ unlocks.
 - **1 Spec gaps: done in substance.** Every service in the spec's section 5 index is written.
   The open questions that remain are in section 7 of `bios-spec.md`.
 - **2 Core services: done.** Graphics, blits, page flip, events, timers and the tick are in.
-  Smoke: 22 of 23 carts OK (`tools/carts.sh smoke --frames 3000`).
+  Smoke: 22 of 23 carts OK (`tools/carts.sh smoke --frames 3000`), before the emulator's
+  2026-12-09 link-play changes; the baseline is stale now (open items).
 - **3 Text and fonts: done.** Our own fonts for modes 0-2 (`assets/font8*.txt`, drawn from
   scratch), and text services `01`-`19` with their extras. Text draws in our font.
 - **4 Sound and link: partly.** The ADPCM player (`33/34`), `4E`, the tone helper `49` and the
   UART services `3C`-`42` are written. Our own key click and synthesized sounds are in
   `crates/obios/src/sound.rs`. Still open: a link between two consoles through `gc-cli link`
-  is untested. Sonic Jam's speech was not checked in this round.
+  is untested. Sonic Jam's speech was not checked in this round. The Terminal app (phase 8)
+  drives the same UART services (`3C`-`42`) against the emulator's mock modem, but that is one
+  console and a modem, not two consoles.
+  Sonic Jam's speech was not checked in this round.
 - **5 Timing parity: partly.** Most services are within a few percent of the console. Still
   off: too fast are `20`, `11`, `19`, `14`, `16`, `69`/`6A`, `5A`, `67`/`68`; too slow are
   `01`, `06`, `22`, `56`, `30`/`33`/`48`/`4F`. The smoke comparison with the dumps and the
@@ -171,9 +175,13 @@ unlocks.
   with saves, a test screen, settings (key click), and power off and wake (`6E`). Whether the
   menu launches either slot and comes back on exit still needs checking by hand.
 - **8 Extras: partly.** Extension services `85`-`89` are in and pass `obios check` (ext-85 to
-  ext-89; see `docs/extensions.md`). Apps have started: Menu in the main menu (or `M APPS`)
-  opens the apps screen, and Mines (bank 9) is the first app, done; see `docs/apps.md`. Mines
-  has no scenario yet, so the done-when is not confirmed. Not started: the clock and alarm, a
+  ext-89; see `docs/extensions.md`). Apps: Menu in the main menu (or `M APPS`) opens the apps
+  screen, which holds three apps (see `docs/apps.md`): Mines (bank 9, a top 5 with initials),
+  High scores (bank `0E`: the carts' score records, read as spec 1.7 describes, with the date
+  each record last opened and the score it beat; and Mines' top 5) and Terminal (bank `0F`: a
+  Hayes modem on the link port, 32 × 18 with a few ANSI codes and an on-screen keyboard). None
+  of the apps has a scenario yet, so the done-when is not confirmed. Next app work: online
+  scores (upload and download over the modem), started. Not started: the clock and alarm, a
   calculator, notes, and the other homebrew services (the UART ring buffer, a sound mixer,
   sprite helpers, a text window). The test screen has no link loopback yet.
 
@@ -181,6 +189,16 @@ Open items:
 
 - The link between two consoles through `gc-cli link` is untested.
 - The test screen has no link loopback.
+- Online scores (the next app work, started): upload and download of score records over the
+  modem. Not checked on a real modem; the Terminal's rate is an open question (spec section 7).
+- The power-on reformat in spec 1.7 ("Clearing": `E000-F3FF` and the signature at `F3FC-F3FF`,
+  then `FC60-FEDF` and the Solitaire best score) is not in the open BIOS yet.
+- The `4C` probe (`probes/4c.toml`) has no cycle budget, and nothing probes the writes that `4C`
+  makes to the open BIOS's date table at `FEE2-FFE5`.
+- The smoke baseline is stale. After the emulator's 2026-12-09 link-play changes all 23 carts
+  differ from it, and Resident Evil 2 ends BLANK at frame 4000. It does the same under the
+  previous commit's BIOS, so the cause is the emulator change, not the apps commit. The baseline
+  needs re-recording, and RE2 needs a look.
 - Section 7 of `bios-spec.md` holds the open questions: `P3` bits 2-3 at cart time, `3D` `r0`
   after a frame format, `6E` wake on hardware, pop-up events, and the rest listed there.
 - Code-review follow-ups not done: the extension checks compare registers but not `SP`, `PS0`
@@ -224,7 +242,8 @@ Ideas, in rough order of value:
 Status (2026-12-10): the start screen (cart title and progress bar), the menu with saves (3),
 settings with key click (4), a test screen without link loopback (5), and the extension
 services `85`-`89` (6) are in. Our own art is drawn for the Lights Out screen (2). Apps (7):
-the apps screen and Mines are in; the clock and alarm, the calculator and notes are not started.
+the apps screen, Mines (top 5), High scores and Terminal are in. Online scores are next; the
+clock and alarm, the calculator and notes are not started.
 
 It should run on real hardware too: no emulator-only hooks. Few people will reflash a
 console's kernel ROM, but a hardware-honest BIOS keeps the emulator honest.
