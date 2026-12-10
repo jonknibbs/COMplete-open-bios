@@ -1,7 +1,6 @@
 # A full open BIOS: plan
 
-Status (2026-12-10): phases 0-8 are built, committed as 508d86e on branch `open-bios-phases`
-(not yet merged to main). Phases 0-3 are done; 7 is built and needs a hand check; 4, 5, 6 and 8
+Status (2026-12-10): phases 0-8 are built, on `main`. Phases 0-3 are done; 7 is built and needs a hand check; 4, 5, 6 and 8
 are partly done or still to confirm. Section 5 has each phase's status and the open items. Moved out of the emulator
 repo (COMplete) so the BIOS work stays separate from it.
 
@@ -144,7 +143,7 @@ Each phase ends with a "done when".
 | 8 | **Extras**: apps, homebrew services | Each feature has a scenario |
 
 Phases 2-6 are most of the work: about 40 KiB of SM85 assembly in the real BIOS, so expect
-somewhat less in ours (no apps yet). Order inside a phase follows how many carts each service
+somewhat less in ours (apps: Mines only so far). Order inside a phase follows how many carts each service
 unlocks.
 
 ### Where the phases stand (2026-12-10)
@@ -172,9 +171,11 @@ unlocks.
   with saves, a test screen, settings (key click), and power off and wake (`6E`). Whether the
   menu launches either slot and comes back on exit still needs checking by hand.
 - **8 Extras: partly.** Extension services `85`-`89` are in and pass `obios check` (ext-85 to
-  ext-89; see `docs/extensions.md`). Not started: apps, and the other homebrew services
-  (the UART ring buffer, a sound mixer, sprite helpers, a text window). The test screen has no
-  link loopback yet.
+  ext-89; see `docs/extensions.md`). Apps have started: Menu in the main menu (or `M APPS`)
+  opens the apps screen, and Mines (bank 9) is the first app, done; see `docs/apps.md`. Mines
+  has no scenario yet, so the done-when is not confirmed. Not started: the clock and alarm, a
+  calculator, notes, and the other homebrew services (the UART ring buffer, a sound mixer,
+  sprite helpers, a text window). The test screen has no link loopback yet.
 
 Open items:
 
@@ -185,6 +186,9 @@ Open items:
 - Code-review follow-ups not done: the extension checks compare registers but not `SP`, `PS0`
   or `MMU`. The probe TOML errors in `check` for out-of-range register names now return errors.
 - The timing list in phase 5 and the smoke comparison with the dumps.
+- Known, pre-existing: a held B on the saves screen can carry back into the menu and open saves
+  again. Shell screens auto-repeat their keys. Apps avoid this with `next_event_with`
+  (`docs/apps.md`); the shell's screens do not yet.
 
 ## 6. Better than the original
 
@@ -219,8 +223,8 @@ Ideas, in rough order of value:
 
 Status (2026-12-10): the start screen (cart title and progress bar), the menu with saves (3),
 settings with key click (4), a test screen without link loopback (5), and the extension
-services `85`-`89` (6) are in. Our own art is drawn for the Lights Out screen (2). Apps (7)
-are not started.
+services `85`-`89` (6) are in. Our own art is drawn for the Lights Out screen (2). Apps (7):
+the apps screen and Mines are in; the clock and alarm, the calculator and notes are not started.
 
 It should run on real hardware too: no emulator-only hooks. Few people will reflash a
 console's kernel ROM, but a hardware-honest BIOS keeps the emulator honest.
