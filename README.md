@@ -4,8 +4,66 @@ An open, MIT-licensed replacement BIOS for the Tiger Game.com, meant to run comm
 cartridges as well as homebrew, with a better shell than the original. It is written clean-room
 and contains no Tiger code, art or sound.
 
-Status: the full BIOS is built through the plan's phase 8, on `main`. Some items are still open. See [`docs/plan.md`](docs/plan.md). How to build
-and test it is in [`docs/conformance.md`](docs/conformance.md).
+Status: the full BIOS is built through the plan's phase 8, on `main`. Some items are still
+open; see [`docs/plan.md`](docs/plan.md).
+
+## Docs
+
+| Doc | What it holds |
+|---|---|
+| [`docs/plan.md`](docs/plan.md) | The plan: goals, the law, the clean-room process, the phases and where each stands, open items |
+| [`docs/bios-spec.md`](docs/bios-spec.md) | The behaviour spec the BIOS is built from: conventions, launch state, interrupts, events, every service, open questions |
+| [`docs/extensions.md`](docs/extensions.md) | The open BIOS's own services, `85` and up, for homebrew |
+| [`docs/apps.md`](docs/apps.md) | The built-in apps (High scores with online scores, Mines, Terminal), how to write one, and the battery RAM they use |
+| [`docs/conformance.md`](docs/conformance.md) | Testing: the conformance probes, the extension checks and running carts under the open BIOS |
+| [`docs/provenance.md`](docs/provenance.md) | The clean-room log: one line per session that changed the BIOS or the spec |
+| [`CLAUDE.md`](CLAUDE.md) | The clean-room rules every session here follows |
+
+## Building
+
+You need [Rust](https://rustup.rs/) 1.85 or later (the workspace uses the 2024 edition) and
+`git`. You don't need anything else: Cargo fetches the assembler (`gc-asm`, `gc-pack`, from
+gamecom-studio) and the emulator core (`gc-core`, from COMplete) as pinned git dependencies on
+the first build.
+
+From the repo root:
+
+```sh
+cargo build --release                  # builds the obios tool
+./target/release/obios build           # assembles the BIOS
+```
+
+or both in one step:
+
+```sh
+cargo run --release -p obios -- build
+```
+
+On Windows PowerShell, run the tool as `.\target\release\obios.exe build`.
+
+### Output
+
+The images are written to **`out/bios/`** in the repo, whatever directory you run the tool from:
+
+| File | Size | What it is |
+|---|---|---|
+| `out/bios/open-internal.bin` | 4 KiB | The internal ROM image |
+| `out/bios/open-kernel.bin` | 256 KiB | The kernel ROM image |
+| `out/bios/bios.sym` | text | Symbols, one per line as `BANK:ADDR name`, for debugging |
+
+`out/` is git-ignored. Rebuild after changing anything in `bios/` or `assets/`.
+
+To use the images in an emulator, put both `.bin` files in its BIOS or ROM folder. COMplete's
+`gc-cli` tells the two images apart by their size. To run carts under the open BIOS in COMplete,
+use `bash tools/carts.sh` (see [`docs/conformance.md`](docs/conformance.md#carts)).
+
+### Source layout
+
+- `bios/main.s` is the entry point. It includes the other `bios/*.s` files, one per group of
+  services.
+- `assets/` holds the BIOS's fonts as text. The build converts them.
+- `crates/obios/` is the build and test tool (`build`, `record`, `conform`, `check`, `show`).
+- `probes/` and `conformance/` hold the conformance probes and their recorded results.
 
 Related projects:
 

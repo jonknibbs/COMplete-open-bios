@@ -1,15 +1,19 @@
 # A full open BIOS: plan
 
-Status (2026-12-10): phases 0-8 are built, on `main`. Phases 0-3 are done; 7 is built and needs a hand check; 4, 5, 6 and 8
-are partly done or still to confirm. Section 5 has each phase's status and the open items. Moved out of the emulator
-repo (COMplete) so the BIOS work stays separate from it.
+Status (2026-12-10): phases 0-8 are built, on `main`. Phases 0-3 are done; 7 is built and
+needs a hand check; 4, 5, 6 and 8 are partly done or still to confirm. Section 5 has each
+phase's status and the open items. The plan moved here from the emulator repo (COMplete) so
+the BIOS work stays separate from it.
 
 Goal: an MIT-licensed BIOS that runs **commercial carts** as well as studio games, without
 the console's BIOS dumps. It should do what the console's BIOS does, and do some of it better:
 a quicker, cleaner shell, a save manager, settings, and new services for homebrew. It must
 contain no Tiger code, art or sound.
 
-## 1. Where we are
+## 1. Where we started
+
+This section is the starting point the plan was written from; section 5 has where things stand
+now.
 
 The studio repo already has a small open BIOS (`bios/bios.s`, its `docs/bios.md`, about 400
 lines, shipped in the emulator's `demo/`). It boots straight into slot 1 and has no menu. It provides the
@@ -101,9 +105,10 @@ Rules:
 
 ## 4. Conformance: the real BIOS as a black box
 
-Black-box testing is both the safest and the most useful source of truth. A `conform` tool in
-this repo (a small Rust crate on `gc-core`, pinned to a tag through git as the studio does; if
-it needs more of `gc-core` than is public, that is a narrow API addition and a new tag there):
+Black-box testing is both the safest and the most useful source of truth. The `conform` tool
+in this repo is a small Rust crate on `gc-core`, pinned to a tag through git as the studio
+does (if it ever needs more of `gc-core` than is public, that is a narrow API addition and a
+new tag there). It:
 
 1. Boots a small **probe cart** (assembled with the studio) under a given BIOS. The probe calls
    one service with a list of argument sets, and after each call records the registers, carry,
@@ -143,8 +148,7 @@ Each phase ends with a "done when".
 | 8 | **Extras**: apps, homebrew services | Each feature has a scenario |
 
 Phases 2-6 are most of the work: about 40 KiB of SM85 assembly in the real BIOS, so expect
-somewhat less in ours (apps: Mines, High scores and Terminal so far). Order inside a phase follows how many carts each service
-unlocks.
+somewhat less in ours. Order inside a phase follows how many carts each service unlocks.
 
 ### Where the phases stand (2026-12-10)
 
@@ -163,7 +167,6 @@ unlocks.
   is untested. Sonic Jam's speech was not checked in this round. The Terminal app (phase 8)
   drives the same UART services (`3C`-`42`) against the emulator's mock modem, but that is one
   console and a modem, not two consoles.
-  Sonic Jam's speech was not checked in this round.
 - **5 Timing parity: partly.** Most services are within a few percent of the console. Still
   off: too fast are `20`, `11`, `19`, `14`, `16`, `69`/`6A`, `5A`, `67`/`68`; too slow are
   `01`, `06`, `22`, `56`, `30`/`33`/`48`/`4F`. The smoke comparison with the dumps and the
@@ -172,25 +175,30 @@ unlocks.
   the cross-slot services `70`-`75`, slot 2 and the battery stores are in. Scenarios under both
   BIOSes have not been reported as passing.
 - **7 Shell: built; to confirm.** The start screen (cart title and a progress bar), the menu
-  with saves, a test screen, settings (key click), and power off and wake (`6E`). Whether the
+  with saves, a test screen, settings (key click and your name), a power-on and wake greeting
+  with the name, date and time, and power off and wake (`6E`). Whether the
   menu launches either slot and comes back on exit still needs checking by hand.
 - **8 Extras: partly.** Extension services `85`-`89` are in and pass `obios check` (ext-85 to
   ext-89; see `docs/extensions.md`). Apps: Menu in the main menu (or `M APPS`) opens the apps
   screen, which holds three apps (see `docs/apps.md`): Mines (bank 9, a top 5 with initials),
   High scores (bank `0E`: the carts' score records, read as spec 1.7 describes, with the date
   each record last opened and the score it beat; and Mines' top 5) and Terminal (bank `0F`: a
-  Hayes modem on the link port, 32 × 18 with a few ANSI codes and an on-screen keyboard). None
-  of the apps has a scenario yet, so the done-when is not confirmed. Next app work: online
-  scores (upload and download over the modem), started. Not started: the clock and alarm, a
-  calculator, notes, and the other homebrew services (the UART ring buffer, a sound mixer,
+  Hayes modem on the link port, 32 × 18 with a few ANSI codes and an on-screen keyboard; it
+  answers the first log-in prompt of each call with your name when one is set). High scores
+  also has online scores: **A** dials a modem and uploads and downloads score
+  lists with our own line protocol (`docs/apps.md`). None of the apps has a scenario yet, so
+  the done-when is not confirmed. Not started: the clock and alarm, a calculator, notes, and the other homebrew services (the UART ring buffer, a sound mixer,
   sprite helpers, a text window). The test screen has no link loopback yet.
 
 Open items:
 
 - The link between two consoles through `gc-cli link` is untested.
 - The test screen has no link loopback.
-- Online scores (the next app work, started): upload and download of score records over the
-  modem. Not checked on a real modem; the Terminal's rate is an open question (spec section 7).
+- Your name (Settings), the greeting and the Terminal's log-in answer are built, with no
+  scenario, and not checked on hardware.
+- Online scores are built but untested end to end: no score service exists yet (the
+  emulator's mock online service doesn't speak the protocol), and nothing has been tried on a
+  real modem. The Terminal's rate is an open question (spec section 7).
 - The power-on reformat in spec 1.7 ("Clearing": `E000-F3FF` and the signature at `F3FC-F3FF`,
   then `FC60-FEDF` and the Solitaire best score) is not in the open BIOS yet.
 - The `4C` probe (`probes/4c.toml`) has no cycle budget, and nothing probes the writes that `4C`
@@ -201,8 +209,8 @@ Open items:
   needs re-recording, and RE2 needs a look.
 - Section 7 of `bios-spec.md` holds the open questions: `P3` bits 2-3 at cart time, `3D` `r0`
   after a frame format, `6E` wake on hardware, pop-up events, and the rest listed there.
-- Code-review follow-ups not done: the extension checks compare registers but not `SP`, `PS0`
-  or `MMU`. The probe TOML errors in `check` for out-of-range register names now return errors.
+- Code-review follow-up not done: the extension checks compare registers but not `SP`, `PS0`
+  or `MMU`.
 - The timing list in phase 5 and the smoke comparison with the dumps.
 - Known, pre-existing: a held B on the saves screen can carry back into the menu and open saves
   again. Shell screens auto-repeat their keys. Apps avoid this with `next_event_with`
@@ -233,7 +241,7 @@ Ideas, in rough order of value:
 5. **Diagnostics**: button and touch test, a battery RAM viewer, a link-port loopback test.
    Useful on real hardware too.
 6. **Homebrew services** (`85` up), documented in the studio: the UART ring-buffer service the
-   online plan wants (`online-plan.md` section 7), a sound mixer, sprite helpers, a text
+   online plan wants (the emulator repo's `docs/online-plan.md`, section 7), a sound mixer, sprite helpers, a text
    window. Studio games use them only when they declare they need the open BIOS, so they
    still run on a stock console.
 7. **Apps**, later and optional: a clock and alarm, a calculator, notes, a small game. New
@@ -242,8 +250,9 @@ Ideas, in rough order of value:
 Status (2026-12-10): the start screen (cart title and progress bar), the menu with saves (3),
 settings with key click (4), a test screen without link loopback (5), and the extension
 services `85`-`89` (6) are in. Our own art is drawn for the Lights Out screen (2). Apps (7):
-the apps screen, Mines (top 5), High scores and Terminal are in. Online scores are next; the
-clock and alarm, the calculator and notes are not started.
+the apps screen, Mines (top 5), High scores with online scores, and Terminal are in. Settings
+has your name (kept in battery RAM, `FFE6-FFEF`), which the power-on greeting and the Terminal's
+log-in answer use. The clock and alarm, the calculator and notes are not started.
 
 It should run on real hardware too: no emulator-only hooks. Few people will reflash a
 console's kernel ROM, but a hardware-honest BIOS keeps the emulator honest.
@@ -258,11 +267,9 @@ console's kernel ROM, but a hardware-honest BIOS keeps the emulator honest.
 
 The small open BIOS keeps working in the studio while this one grows. Once the full BIOS
 passes phase 6 it replaces it: the studio and the emulator's `demo/` take the built images
-from here. Whether the source of the small one moves here now (and the studio fetches the
-images) or later is open. Splitting the source into one file per service group (gate and
-interrupts, graphics, text, input and timers, sound, link, shell) comes first in phase 2.
-That split is done: `bios/` has one file per group (`docs/conformance.md`). Whether the source
-of the small one moves here is still open.
+from here. Whether the small one's source moves here now (and the studio fetches the images)
+or later is open. The source here is already split into one file per service group under
+`bios/` (`docs/conformance.md`).
 
 ## 8. Risks and open questions
 

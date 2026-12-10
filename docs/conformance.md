@@ -1,10 +1,13 @@
-# Building and testing the open BIOS
+# Testing the open BIOS
 
 Everything here runs from this repo. The emulator core (`gc-core`) and the studio's assembler
 (`gc-asm`, `gc-pack`) come in as pinned git dependencies (`Cargo.toml`), so nothing is built
 or changed in the other repos.
 
 ## Build
+
+The README's [Building](../README.md#building) section has what you need and what each output
+file is. In short:
 
 ```sh
 cargo build --release
@@ -67,5 +70,7 @@ bash tools/carts.sh check [SCENARIO...]                    # the emulator's scen
 bash tools/carts.sh run FRAGMENT [run args]                # one cart
 ```
 
-The script builds the images and makes `out/roms-PID/` (one per run, removed after) with them and links to the carts (never the
-BIOS dumps), then runs the emulator's gc-cli through its `agent-cli.sh`.
+The script builds the images and makes `out/roms-PID/` (one per run, removed after) holding
+them and links to the carts (never the BIOS dumps), then runs the emulator's gc-cli through its
+`agent-cli.sh`. It expects the emulator repo beside this one, at `../Game.com Recomp/`, and
+finds the carts in its `Roms/` folder, or in `GC_ROM_DIR` if that is set.
