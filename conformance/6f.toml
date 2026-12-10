@@ -1,0 +1,41 @@
+# Service 6F under the console's BIOS, run as a black box by `obios record 6f`.
+# Do not edit; record again.
+probe = "6f"
+service = "6F"
+
+[[case]]
+name = "vector 2"
+returned = true
+cycles = 253
+regs = "02 A1 45 67 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+0104 = "45 67"
+
+[[case]]
+name = "vector 6 ignored"
+returned = true
+cycles = 146
+regs = "06 A1 45 67 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]

@@ -1,0 +1,58 @@
+# Service 33 under the console's BIOS, run as a black box by `obios record 33`.
+# Do not edit; record again.
+probe = "33"
+service = "33"
+
+[[case]]
+name = "cart address"
+returned = true
+cycles = 504
+regs = "55 04 80 00 24 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+
+[[case]]
+name = "kernel click"
+returned = true
+cycles = 504
+regs = "A0 03 FD C6 1F A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+
+[[case]]
+name = "end of a bank"
+returned = true
+cycles = 504
+regs = "A0 04 9F FE 24 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]

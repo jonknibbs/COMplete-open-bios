@@ -1,0 +1,28 @@
+service = 0x64
+note = "Blit core: 1D with the arguments in r0-r7"
+watch = ["0089", "0091-0093", "0096", "009D"]
+
+[[case]]
+name = "opaque page 0"
+regs = { r0 = 0x0A, r1 = 0x14, r2 = 0x05, r3 = 0x08, r4 = 0x10, r5 = 0x0C, r6 = 0x12, r7 = 0x00 }
+ram = { "0089" = [0x06], "0093" = [0x83] }
+[[case]]
+name = "transparent page 1"
+regs = { r0 = 0x1E, r1 = 0x04, r2 = 0x28, r3 = 0x00, r4 = 0x21, r5 = 0x11, r6 = 0x12, r7 = 0x03 }
+ram = { "0089" = [0x06], "0093" = [0x83] }
+[[case]]
+name = "shown page"
+regs = { r0 = 0x00, r1 = 0x00, r2 = 0x00, r3 = 0x00, r4 = 0x08, r5 = 0x08, r6 = 0x12, r7 = 0x06 }
+ram = { "0089" = [0x06], "0093" = [0x83] }
+[[case]]
+name = "mirror and flip, transparent"
+regs = { r0 = 0x96, r1 = 0x64, r2 = 0x3C, r3 = 0x1E, r4 = 0x28, r5 = 0x32, r6 = 0x12, r7 = 0xC1 }
+ram = { "0089" = [0x06], "0093" = [0x83] }
+[[case]]
+name = "silhouette"
+regs = { r0 = 0x0C, r1 = 0x0C, r2 = 0x0C, r3 = 0x0C, r4 = 0x1E, r5 = 0x1E, r6 = 0x12, r7 = 0x08 }
+ram = { "0089" = [0x06], "0093" = [0x83] }
+[[case]]
+name = "palette rotation 3, page 1"
+regs = { r0 = 0x3C, r1 = 0x3C, r2 = 0x01, r3 = 0x02, r4 = 0x19, r5 = 0x19, r6 = 0x12, r7 = 0x32 }
+ram = { "0089" = [0x06], "0093" = [0x83] }

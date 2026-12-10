@@ -1,0 +1,37 @@
+service = 0x87
+note = "To decimal"
+[[case]]
+name = "0"
+regs = { rr0 = 0x0000 }
+expect = { rr0 = 0x0000, r4 = 0x00, r2 = 0x00, r3 = 0x00, r5 = 0xA5 }
+expect_carry = false
+[[case]]
+name = "7"
+regs = { rr0 = 0x0007 }
+expect = { rr0 = 0x0007, r4 = 0x00, r2 = 0x00, r3 = 0x07, r5 = 0xA5 }
+expect_carry = false
+[[case]]
+name = "42"
+regs = { rr0 = 0x002A }
+expect = { rr0 = 0x002A, r4 = 0x00, r2 = 0x00, r3 = 0x42, r5 = 0xA5 }
+expect_carry = false
+[[case]]
+name = "999"
+regs = { rr0 = 0x03E7 }
+expect = { rr0 = 0x03E7, r4 = 0x00, r2 = 0x09, r3 = 0x99, r5 = 0xA5 }
+expect_carry = false
+[[case]]
+name = "12345"
+regs = { rr0 = 0x3039 }
+expect = { rr0 = 0x3039, r4 = 0x01, r2 = 0x23, r3 = 0x45, r5 = 0xA5 }
+expect_carry = false
+[[case]]
+name = "65535"
+regs = { rr0 = 0xFFFF }
+expect = { rr0 = 0xFFFF, r4 = 0x06, r2 = 0x55, r3 = 0x35, r5 = 0xA5 }
+expect_carry = false
+[[case]]
+name = "10000"
+regs = { rr0 = 0x2710 }
+expect = { rr0 = 0x2710, r4 = 0x01, r2 = 0x00, r3 = 0x00, r5 = 0xA5 }
+expect_carry = false

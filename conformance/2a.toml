@@ -1,0 +1,88 @@
+# Service 2A under the console's BIOS, run as a black box by `obios record 2a`.
+# Do not edit; record again.
+probe = "2a"
+service = "2A"
+
+[[case]]
+name = "13,21 page 0"
+returned = true
+cycles = 1158
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 C0 00 DB AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 24
+vram_area = ["page 0: 13,20-20,31"]
+vram_crc = "B6D742E7 00000000"
+
+[case.io]
+34 = "03"
+35 = "D8"
+36 = "30"
+37 = "07"
+38 = "07"
+39 = "15"
+3A = "0D"
+3C = "06"
+
+[case.ram]
+009A = "08"
+009D = "40"
+
+[[case]]
+name = "shown page 1"
+returned = true
+cycles = 1168
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 C0 00 DB AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 16
+vram_area = ["page 1: 50,60-57,67"]
+vram_crc = "00000000 96510E63"
+
+[case.io]
+34 = "03"
+35 = "D8"
+36 = "30"
+37 = "07"
+38 = "07"
+39 = "3C"
+3A = "32"
+3C = "06"
+3D = "03"
+
+[case.ram]
+009A = "08"
+009D = "40"
+
+[[case]]
+name = "mode 1 inverse-free space"
+returned = true
+cycles = 1166
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 C2 02 20 AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 40
+vram_area = ["page 0: 7,8-14,27"]
+vram_crc = "8DBF2076 00000000"
+
+[case.io]
+34 = "03"
+36 = "50"
+37 = "0F"
+38 = "07"
+39 = "09"
+3A = "07"
+3C = "06"
+
+[case.ram]
+009A = "10"
+009D = "40"

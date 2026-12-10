@@ -1,0 +1,29 @@
+service = 0x1C
+note = "Tile an image over the text window, from the probe cart's image bank 12"
+watch = ["0091-0092", "0095-0096", "009A", "009D", "0207"]
+cycles_within = 25.0
+
+[[case]]
+name = "4 x 3 tiles, cut at the window"
+regs = { r8 = 0x00, r10 = 0x05, r11 = 0x08, r12 = 0x1E, r13 = 0x14, r14 = 0x12 }
+ram = { "0082" = [0x0A, 0x14, 0x64, 0x32] }
+[[case]]
+name = "9 tiles of 80 x 66, whole screen"
+regs = { r8 = 0x00, r10 = 0x00, r11 = 0x00, r12 = 0x50, r13 = 0x42, r14 = 0x12 }
+ram = { "0082" = [0x00, 0x00, 0xC8, 0xA0] }
+[[case]]
+name = "transparent, page 1"
+regs = { r8 = 0x03, r10 = 0x28, r11 = 0x03, r12 = 0x40, r13 = 0x30, r14 = 0x12 }
+ram = { "0082" = [0x00, 0x00, 0xC8, 0xA0] }
+[[case]]
+name = "tile bigger than the window, shown page"
+regs = { r8 = 0x04, r10 = 0x01, r11 = 0x02, r12 = 0x64, r13 = 0x64, r14 = 0x12 }
+ram = { "0082" = [0x32, 0x32, 0x28, 0x1E], "0094" = [0x01], "0030" = [0xF0] }
+[[case]]
+name = "silhouette and palette rotation"
+regs = { r8 = 0x18, r10 = 0x09, r11 = 0x09, r12 = 0x19, r13 = 0x19, r14 = 0x12 }
+ram = { "0082" = [0x14, 0x14, 0x3C, 0x3C] }
+[[case]]
+name = "mirror (source moves on per tile)"
+regs = { r8 = 0x40, r10 = 0x0A, r11 = 0x04, r12 = 0x14, r13 = 0x10, r14 = 0x12 }
+ram = { "0082" = [0x00, 0x00, 0x32, 0x28] }

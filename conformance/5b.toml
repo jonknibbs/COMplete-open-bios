@@ -1,0 +1,66 @@
+# Service 5B under the console's BIOS, run as a black box by `obios record 5b`.
+# Do not edit; record again.
+probe = "5b"
+service = "5B"
+
+[[case]]
+name = "page 0 shown"
+returned = true
+cycles = 1093
+regs = "00 00 1D 27 0A 14 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 995
+vram_area = ["page 1: 0,0-39,159"]
+vram_crc = "00000000 4C5657BC"
+
+[case.io]
+30 = "F0"
+34 = "01"
+37 = "27"
+38 = "1D"
+39 = "14"
+3A = "0A"
+3C = "04"
+3D = "02"
+
+[case.ram]
+0091 = "06"
+0094 = "01"
+009A = "E4"
+009D = "40"
+
+[[case]]
+name = "page 1 shown"
+returned = true
+cycles = 1103
+regs = "05 06 06 07 09 0A A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 798
+vram_area = ["page 0: 0,0-19,159"]
+vram_crc = "28E18DD0 00000000"
+
+[case.io]
+30 = "B0"
+34 = "01"
+35 = "06"
+36 = "05"
+37 = "07"
+38 = "06"
+39 = "0A"
+3A = "09"
+3C = "04"
+3D = "01"
+
+[case.ram]
+0091 = "06"
+0094 = "00"
+009A = "E4"
+009D = "40"

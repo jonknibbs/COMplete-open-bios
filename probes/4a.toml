@@ -1,0 +1,12 @@
+service = 0x4A
+note = "Tone channel 0 done?"
+watch = ["0169", "0130-014F", "00B8-00BB"]
+[[case]]
+name = "running"
+ram = { "0169" = [0x01], "0130" = [0xA5, 0], "00B8" = [0x01, 0x30, 0x01, 0x32] }
+[[case]]
+name = "oldest A5 removed"
+ram = { "0169" = [0x10], "0130" = [0xA6, 0, 0xA5, 3, 0x83, 0, 0xA5, 4], "00B8" = [0x01, 0x30, 0x01, 0x38] }
+[[case]]
+name = "none queued"
+ram = { "0130" = [0xA6, 0], "00B8" = [0x01, 0x30, 0x01, 0x32] }

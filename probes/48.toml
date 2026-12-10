@@ -1,0 +1,20 @@
+service = 0x48
+note = "Set tone sequence: stops the channel, stores instrument, bank and window address"
+watch = ["0169-016F", "00BC"]
+ignore_carry = true
+[[case]]
+name = "channel 0, instrument 3"
+regs = { r0 = 0, r1 = 3, rr2 = 0x1234, r4 = 0x02 }
+ram = { "0169" = [0xFF] }
+[[case]]
+name = "channel 1, instrument 1"
+regs = { r0 = 7, r1 = 0x81, rr2 = 0xE567, r4 = 0x04 }
+ram = { "0169" = [0x0F] }
+[[case]]
+name = "channel 0, high instrument bits"
+regs = { r0 = 0, r1 = 5, rr2 = 0x1234, r4 = 0x02 }
+ram = { "0169" = [0xFF] }
+[[case]]
+name = "channel 1, high instrument bits"
+regs = { r0 = 1, r1 = 5, rr2 = 0x1234, r4 = 0x02 }
+ram = { "0169" = [0x0F] }

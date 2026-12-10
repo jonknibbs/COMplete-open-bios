@@ -1,0 +1,11 @@
+service = 0x37
+note = "Set time"
+watch = ["0124-0128"]
+[[case]]
+name = "valid"
+regs = { r0 = 23, r1 = 59, r2 = 58 }
+ram = { "0124" = [0x11, 5, 6, 13, 45, 30] }
+[[case]]
+name = "bad hour"
+regs = { r0 = 24, r1 = 0, r2 = 0 }
+ram = { "0124" = [0x11, 5, 6, 13, 45, 30] }

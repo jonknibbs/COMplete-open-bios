@@ -1,0 +1,33 @@
+# Service 00 under the console's BIOS, run as a black box by `obios record 00`.
+# Do not edit; record again.
+probe = "00"
+service = "00"
+
+[[case]]
+name = "init"
+returned = true
+cycles = 2623
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 00 00 C8 A0 AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 3
+vram_area = ["page 0: 0,0-0,7", "page 1: 0,64-0,67"]
+vram_crc = "A8D990E2 B583CB43"
+
+[case.io]
+34 = "03"
+37 = "9F"
+38 = "C7"
+3C = "04"
+3D = "03"
+
+[case.ram]
+0084 = "C8 A0"
+0087 = "08 08 06"
+0093 = "83"
+009C = "C0"
+0165 = "01"
+0167 = "0A"

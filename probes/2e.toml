@@ -1,0 +1,11 @@
+service = 0x2E
+note = "Fill rectangle"
+[[case]]
+name = "colour 1 page 0"
+regs = { r8 = 10, r9 = 10, r10 = 30, r11 = 20, r12 = 0x01 }
+[[case]]
+name = "colour 3 page 1"
+regs = { r8 = 0, r9 = 0, r10 = 200, r11 = 160, r12 = 0x13 }
+[[case]]
+name = "colour 2, odd rows"
+regs = { r8 = 5, r9 = 3, r10 = 7, r11 = 9, r12 = 0x02 }

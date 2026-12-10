@@ -1,0 +1,12 @@
+service = 0x19
+note = "Text attributes"
+watch = ["009C"]
+ignore_carry = true
+[[case]]
+name = "attr 2"
+regs = { r8 = 2 }
+ram = { "009C" = [0xC1] }
+[[case]]
+name = "attr 1"
+regs = { r8 = 0x05 }
+ram = { "009C" = [0x02] }

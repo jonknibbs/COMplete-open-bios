@@ -1,0 +1,130 @@
+# Service 80 under the console's BIOS, run as a black box by `obios record 80`.
+# Do not edit; record again.
+probe = "80"
+service = "80"
+
+[[case]]
+name = "found in A"
+returned = true
+cycles = 254
+regs = "F8 02 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+
+[[case]]
+name = "found in B"
+returned = true
+cycles = 270
+regs = "FA 02 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+
+[[case]]
+name = "new, both 00"
+returned = true
+cycles = 317
+regs = "F8 02 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+
+[[case]]
+name = "new, FF and 00"
+returned = true
+cycles = 330
+regs = "F8 02 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+
+[[case]]
+name = "new, 00 and FF"
+returned = true
+cycles = 347
+regs = "FA 02 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+
+[[case]]
+name = "new, 3 and 5"
+returned = true
+cycles = 352
+regs = "F8 02 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+
+[[case]]
+name = "new, 5 and 3"
+returned = true
+cycles = 352
+regs = "FA 02 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]

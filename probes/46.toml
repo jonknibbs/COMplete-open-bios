@@ -1,0 +1,17 @@
+service = 0x46
+note = "Far read"
+ignore_carry = true
+[[case]]
+name = "6000 window"
+regs = { r10 = 0x20, rr8 = 0x6005 }
+[[case]]
+name = "8000 window"
+regs = { r10 = 0x24, rr8 = 0x8123 }
+[[case]]
+name = "RAM"
+regs = { r10 = 0x24, rr8 = 0x0124 }
+ram = { "0124" = [0x11, 5, 6] }
+[[case]]
+name = "cart RAM"
+regs = { r10 = 0x25, rr8 = 0xE105 }
+ram = { "E105" = [0x9C] }

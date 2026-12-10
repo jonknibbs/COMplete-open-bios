@@ -1,0 +1,31 @@
+# Service 0D under the console's BIOS, run as a black box by `obios record 0d`.
+# Do not edit; record again.
+probe = "0d"
+service = "0D"
+
+[[case]]
+name = "cursor 3,2"
+returned = true
+cycles = 769
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 16
+vram_area = ["page 1: 168,128-175,135"]
+vram_crc = "00000000 FDCDBD63"
+
+[case.io]
+34 = "01"
+35 = "10"
+36 = "18"
+37 = "07"
+38 = "07"
+39 = "80"
+3A = "A8"
+3D = "02"
+
+[case.ram]
+009D = "20"

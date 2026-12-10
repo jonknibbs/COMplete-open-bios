@@ -1,0 +1,15 @@
+service = 0x38
+note = "Set date"
+ignore_io = ["54"]
+watch = ["0124-0126"]
+# 38 never returns (spec 6, 38): the registers after the probe's timeout are leftovers of
+# where it ends up, not results.
+ignore_regs = ["r0", "r1", "r7", "r15"]
+[[case]]
+name = "valid"
+regs = { r0 = 0x12, r1 = 12, r2 = 31 }
+ram = { "0124" = [0x11, 5, 6, 13, 45, 30] }
+[[case]]
+name = "bad month"
+regs = { r0 = 0x12, r1 = 13, r2 = 1 }
+ram = { "0124" = [0x11, 5, 6, 13, 45, 30] }

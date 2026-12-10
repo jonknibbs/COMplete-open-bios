@@ -1,0 +1,26 @@
+service = 0x32
+note = "Timer control"
+watch = ["0150-0167", "0130-014F", "00B8-00BB"]
+[[case]]
+name = "read"
+regs = { r0 = 0, r1 = 2 }
+ram = { "0156" = [1, 0x12, 0x34], "00B8" = [0x01,0x30,0x01,0x30] }
+[[case]]
+name = "pause running"
+regs = { r0 = 1, r1 = 2 }
+ram = { "0156" = [1, 0x00, 0x34], "00B8" = [0x01,0x30,0x01,0x30] }
+[[case]]
+name = "pause free fails"
+regs = { r0 = 1, r1 = 2 }
+ram = { "0156" = [0, 0x00, 0x34], "00B8" = [0x01,0x30,0x01,0x30] }
+[[case]]
+name = "resume paused"
+regs = { r0 = 3, r1 = 2 }
+ram = { "0156" = [2, 0x00, 0x34], "00B8" = [0x01,0x30,0x01,0x30] }
+[[case]]
+name = "stop running"
+regs = { r0 = 2, r1 = 2 }
+ram = { "0156" = [1, 0x00, 0x34], "00B8" = [0x01,0x30,0x01,0x30] }
+[[case]]
+name = "timer 9"
+regs = { r0 = 0, r1 = 9 }

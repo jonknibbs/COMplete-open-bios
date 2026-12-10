@@ -1,0 +1,62 @@
+; Graphics services whose code is in kernel bank 5 (far2.s): 1C, 22, 26, 27, 56, 58, 5B,
+; 62-64, 69, 6A, 70, 71 (spec section 6, Graphics). Each has a 5-byte stub here. 60 and 61,
+; a few instructions each, are here in full.
+
+; A stub that runs `target` (in far2.s) at MMU2 and puts MMU2 back, keeping every register.
+        .macro far2s target
+        call far2_go
+        .dw \target
+        .endm
+
+svc_tile:           far2s tile              ; 1C
+svc_invert:         far2s invert            ; 22
+svc_fill26:         far2s fill26            ; 26
+svc_fill27:         far2s fill27            ; 27
+svc_rle:            far2s rle               ; 56
+svc_page_copy:      far2s page_copy         ; 58
+svc_refresh:        far2s page_refresh         ; 5B
+svc_page1_restore:  far2s page1_restore     ; 62
+svc_page1_save:     far2s page1_save        ; 63
+svc_blit_core:      far2s core              ; 64
+svc_clear_win_cur:  far2s clear_win_cursor  ; 69
+svc_clear_line_cur: far2s clear_line_cursor ; 6A
+svc_rle_other:      far2s rle_other         ; 70
+svc_blit_other:     far2s blit_other        ; 71
+
+; The stub's return address points at the target's address. The gate's scratch word (012A)
+; holds rr0 meanwhile; every service call clobbers it anyway (spec 1.1).
+; Known risk, the same kind as the gate's own (1.1): a cart interrupt handler that calls a
+; service through the gate in this short window would overwrite 012A, and rr0 with it.
+far2_go:
+        movw GATE_SCRATCH, rr0
+        popw rr0
+        movw rr0, @rr0
+        push MMU2
+        mov MMU2, #bank(far2_start)
+        call .jump
+        pop MMU2
+        ret
+.jump:  pushw rr0               ; "return" into the target, with rr0 as the cart had it
+        movw rr0, GATE_SCRATCH
+        ret
+
+; ---------------------------------------------------------------- 60, 61 raw blit
+; DMX2 = r0, DMY2 = r1, DMBR = 0089, DMC = 0093, the rest as the cart set them; 61 first sets
+; DMVP to draw on the shown page. Keeps every register.
+svc_raw61:
+        push r0
+        mov r0, ZP_SHOWN
+        cmp r0, #0
+        br z, .p
+        mov r0, #3
+.p:     mov DMVP, r0
+        pop r0
+svc_raw60:
+        mov DMX2, r0
+        mov DMY2, r1
+        mov DMBR, ZP_FONT_BANK
+        push r0
+        mov r0, ZP_BLIT_DMC
+        call dma_run
+        pop r0
+        ret

@@ -1,0 +1,68 @@
+# Service 3E under the console's BIOS, run as a black box by `obios record 3e`.
+# Do not edit; record again.
+probe = "3e"
+service = "3E"
+
+[[case]]
+name = "defaults"
+returned = true
+cycles = 343
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00A1 = "88"
+00A3 = "88"
+00AF = "80"
+011F = "80"
+
+[[case]]
+name = "own rings"
+returned = true
+cycles = 363
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00A0 = "E3 00 E3 00"
+00AE = "E2 00"
+011E = "E2 00"
+
+[[case]]
+name = "own transmit only"
+returned = true
+cycles = 353
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00A0 = "01 88 01 88"
+00AE = "E2"
+011E = "E2"

@@ -1,0 +1,9 @@
+service = 0x7F
+note = "Auto-off reset"
+watch = ["012F"]
+[[case]]
+name = "short"
+ram = { "012F" = [3], "00BC" = [0] }
+[[case]]
+name = "long"
+ram = { "012F" = [3], "00BC" = [4] }

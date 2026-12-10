@@ -1,0 +1,163 @@
+# Service 64 under the console's BIOS, run as a black box by `obios record 64`.
+# Do not edit; record again.
+probe = "64"
+service = "64"
+
+[[case]]
+name = "opaque page 0"
+returned = true
+cycles = 664
+regs = "0A 14 05 08 10 0C 12 00 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 48
+vram_area = ["page 0: 10,20-25,31"]
+vram_crc = "5B4EE0E8 00000000"
+
+[case.io]
+34 = "03"
+35 = "08"
+36 = "05"
+37 = "0B"
+38 = "0F"
+39 = "14"
+3A = "0A"
+3C = "12"
+
+[case.ram]
+0091 = "06 E4"
+
+[[case]]
+name = "transparent page 1"
+returned = true
+cycles = 666
+regs = "1E 04 28 00 21 11 12 00 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 156
+vram_area = ["page 1: 30,4-62,23"]
+vram_crc = "00000000 6FC2593E"
+
+[case.io]
+34 = "02"
+36 = "28"
+37 = "10"
+38 = "20"
+39 = "04"
+3A = "1E"
+3C = "12"
+3D = "03"
+
+[case.ram]
+0091 = "06 E4"
+
+[[case]]
+name = "shown page"
+returned = true
+cycles = 664
+regs = "00 00 00 00 08 08 12 00 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 15
+vram_area = ["page 0: 0,0-7,7"]
+vram_crc = "411B8303 00000000"
+
+[case.io]
+34 = "03"
+37 = "07"
+38 = "07"
+3C = "12"
+
+[case.ram]
+0091 = "06 E4"
+
+[[case]]
+name = "mirror and flip, transparent"
+returned = true
+cycles = 698
+regs = "96 64 63 4F 28 32 12 C0 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 514
+vram_area = ["page 0: 150,100-189,151"]
+vram_crc = "A60E54E9 00000000"
+
+[case.io]
+34 = "1A"
+35 = "4F"
+36 = "63"
+37 = "31"
+38 = "27"
+39 = "64"
+3A = "96"
+3C = "12"
+
+[case.ram]
+0091 = "06 E4"
+
+[[case]]
+name = "silhouette"
+returned = true
+cycles = 668
+regs = "0C 0C 0C 0C 1E 1E 12 00 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+34 = "02"
+35 = "0C"
+36 = "0C"
+37 = "1D"
+38 = "1D"
+39 = "0C"
+3A = "0C"
+3C = "12"
+
+[case.ram]
+0091 = "06 E4"
+
+[[case]]
+name = "palette rotation 3, page 1"
+returned = true
+cycles = 719
+regs = "3C 3C 01 02 19 19 12 00 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+34 = "03"
+35 = "02"
+36 = "01"
+37 = "18"
+38 = "18"
+39 = "3C"
+3A = "3C"
+3C = "12"
+3D = "03"
+
+[case.ram]
+0091 = "06 E4"

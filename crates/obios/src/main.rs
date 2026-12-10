@@ -1,0 +1,201 @@
+//! obios: builds the open BIOS and checks it against the console's BIOS, as a black box.
+//!
+//!   obios build                 write out/bios/open-internal.bin, open-kernel.bin, bios.sym
+//!   obios record [PROBE...]     run probes under the console's BIOS (its dumps, found as the
+//!                               emulator finds them), write conformance/PROBE.toml
+//!   obios conform [PROBE...]    run probes under the open BIOS and compare with
+//!                               conformance/PROBE.toml; exit 1 on a difference
+//!   obios show PROBE            run a probe under the open BIOS and print the results
+//!   obios check [PROBE...]      run the open BIOS's own ext-* probes against the
+//!                               expectations written in them; exit 1 on a difference
+//!
+//! With no PROBE, every probes/*.toml but probe.s's own.
+
+mod art;
+mod build;
+mod font;
+mod probe;
+mod sound;
+
+use std::path::PathBuf;
+use std::process::ExitCode;
+
+use gc_core::Bios;
+
+fn main() -> ExitCode {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let result = match args.first().map(String::as_str) {
+        Some("build") => cmd_build().map(|()| true),
+        Some("record") => cmd_record(&args[1..]).map(|()| true),
+        Some("conform") => cmd_conform(&args[1..]),
+        Some("show") => cmd_show(&args[1..]).map(|()| true),
+        Some("check") => cmd_check(&args[1..]),
+        _ => Err("usage: obios build | record [PROBE...] | conform [PROBE...] | check [PROBE...] | show PROBE".into()),
+    };
+    match result {
+        Ok(true) => ExitCode::SUCCESS,
+        Ok(false) => ExitCode::FAILURE,
+        Err(e) => {
+            eprintln!("obios: {e}");
+            ExitCode::from(2)
+        }
+    }
+}
+
+fn out_dir() -> PathBuf {
+    build::root().join("out").join("bios")
+}
+
+fn cmd_build() -> Result<(), String> {
+    let img = build::bios()?;
+    let dir = out_dir();
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let w = |name: &str, data: &[u8]| std::fs::write(dir.join(name), data).map_err(|e| format!("{name}: {e}"));
+    w("open-internal.bin", &img.internal)?;
+    w("open-kernel.bin", &img.kernel)?;
+    let mut sym = String::new();
+    for (name, s) in img.symbols.iter().filter(|(_, s)| s.label) {
+        let bank = s.bank.map_or("--".to_owned(), |b| format!("{b:02X}"));
+        sym.push_str(&format!("{bank}:{:04X} {name}\n", s.value));
+    }
+    w("bios.sym", sym.as_bytes())?;
+    let used = img.kernel.iter().filter(|&&b| b != 0xFF).count();
+    println!("built {} (kernel: about {used} bytes used)", dir.display());
+    Ok(())
+}
+
+fn open_bios() -> Result<Bios, String> {
+    let img = build::bios()?;
+    Bios::from_bytes(&img.internal, &img.kernel).map_err(|e| format!("{e:?}"))
+}
+
+fn console_bios() -> Result<Bios, String> {
+    let dir = std::env::var_os("GC_ROM_DIR")
+        .map(PathBuf::from)
+        .or_else(gc_core::bios::default_rom_dir)
+        .or_else(|| Some(build::root().join("..").join("Game.com Recomp").join("Roms")))
+        .filter(|d| d.is_dir())
+        .ok_or("no ROM folder: set GC_ROM_DIR")?;
+    Bios::find_in_dir(&dir).map_err(|e| format!("the console's BIOS in {}: {e:?}", dir.display()))
+}
+
+/// Probes of the open BIOS's own services (85 and up) are named `ext-*`: `obios check` runs
+/// them against the expectations they carry; `record` and `conform` leave them out.
+fn is_ext(name: &str) -> bool {
+    name.starts_with("ext-")
+}
+
+fn probe_names(args: &[String]) -> Result<Vec<String>, String> {
+    Ok(all_probes(args)?.into_iter().filter(|n| !args.is_empty() || !is_ext(n)).collect())
+}
+
+fn all_probes(args: &[String]) -> Result<Vec<String>, String> {
+    if !args.is_empty() {
+        return Ok(args.to_vec());
+    }
+    let dir = build::root().join("probes");
+    let mut v: Vec<String> = std::fs::read_dir(&dir)
+        .map_err(|e| e.to_string())?
+        .filter_map(|e| e.ok())
+        .filter_map(|e| {
+            let p = e.path();
+            (p.extension()? == "toml").then(|| p.file_stem().map(|s| s.to_string_lossy().into_owned()))?
+        })
+        .collect();
+    v.sort();
+    Ok(v)
+}
+
+fn load_def(name: &str) -> Result<probe::Def, String> {
+    let path = build::root().join("probes").join(format!("{name}.toml"));
+    let text = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+    toml::from_str(&text).map_err(|e| format!("probes/{name}.toml: {e}"))
+}
+
+fn results_path(name: &str) -> PathBuf {
+    build::root().join("conformance").join(format!("{name}.toml"))
+}
+
+fn cmd_record(args: &[String]) -> Result<(), String> {
+    let cart = build::probe_cart()?;
+    for name in probe_names(args)? {
+        let def = load_def(&name)?;
+        let res = probe::run(&name, &def, console_bios()?, &cart)?;
+        let text = format!(
+            "# Service {:02X} under the console's BIOS, run as a black box by `obios record {name}`.\n\
+             # Do not edit; record again.\n{}",
+            def.service,
+            toml::to_string(&res).map_err(|e| e.to_string())?
+        );
+        std::fs::write(results_path(&name), text).map_err(|e| e.to_string())?;
+        let back = res.cases.iter().filter(|c| c.returned).count();
+        println!("recorded {name}: {} cases, {back} returned", res.cases.len());
+    }
+    Ok(())
+}
+
+fn cmd_conform(args: &[String]) -> Result<bool, String> {
+    let cart = build::probe_cart()?;
+    let mut ok = true;
+    let (mut pass, mut fail) = (0, 0);
+    for name in probe_names(args)? {
+        let def = load_def(&name)?;
+        let Ok(text) = std::fs::read_to_string(results_path(&name)) else {
+            println!("FAIL {name}: no recorded results (obios record {name})");
+            ok = false;
+            fail += 1;
+            continue;
+        };
+        let want: probe::Results = toml::from_str(&text).map_err(|e| format!("conformance/{name}.toml: {e}"))?;
+        let got = probe::run(&name, &def, open_bios()?, &cart)?;
+        let diffs = probe::diff(&def, &want, &got);
+        if diffs.is_empty() {
+            println!("ok   {name} ({} cases)", want.cases.len());
+            pass += 1;
+        } else {
+            ok = false;
+            fail += 1;
+            println!("FAIL {name}");
+            for d in diffs {
+                println!("     {d}");
+            }
+        }
+    }
+    println!("{pass} passed, {fail} failed");
+    Ok(ok)
+}
+
+fn cmd_show(args: &[String]) -> Result<(), String> {
+    let [name] = args else { return Err("usage: obios show PROBE".into()) };
+    let cart = build::probe_cart()?;
+    let def = load_def(name)?;
+    let res = probe::run(name, &def, open_bios()?, &cart)?;
+    print!("{}", toml::to_string(&res).map_err(|e| e.to_string())?);
+    Ok(())
+}
+
+fn cmd_check(args: &[String]) -> Result<bool, String> {
+    let cart = build::probe_cart()?;
+    if let Some(n) = args.iter().find(|n| !is_ext(n)) {
+        return Err(format!("{n}: `check` runs only the open BIOS's own probes (ext-*)"));
+    }
+    let names: Vec<String> = all_probes(args)?.into_iter().filter(|n| is_ext(n)).collect();
+    let (mut pass, mut fail) = (0, 0);
+    for name in names {
+        let def = load_def(&name)?;
+        let got = probe::run(&name, &def, open_bios()?, &cart)?;
+        let diffs = probe::check(&def, &got);
+        if diffs.is_empty() {
+            println!("ok   {name} ({} cases)", def.cases.len());
+            pass += 1;
+        } else {
+            println!("FAIL {name}");
+            for d in diffs {
+                println!("     {d}");
+            }
+            fail += 1;
+        }
+    }
+    println!("{pass} passed, {fail} failed");
+    Ok(fail == 0)
+}

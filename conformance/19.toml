@@ -1,0 +1,42 @@
+# Service 19 under the console's BIOS, run as a black box by `obios record 19`.
+# Do not edit; record again.
+probe = "19"
+service = "19"
+
+[[case]]
+name = "attr 2"
+returned = true
+cycles = 317
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 02 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+009C = "81"
+
+[[case]]
+name = "attr 1"
+returned = true
+cycles = 317
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 05 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+009C = "42"

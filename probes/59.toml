@@ -1,0 +1,5 @@
+service = 0x59
+note = "Cell to pixel"
+[[case]]
+name = "cell"
+ram = { "0080" = [3, 2, 10, 20, 100, 100], "0087" = [8, 16] }

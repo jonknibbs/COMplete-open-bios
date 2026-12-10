@@ -1,0 +1,27 @@
+# Service 20 under the console's BIOS, run as a black box by `obios record 20`.
+# Do not edit; record again.
+probe = "20"
+service = "20"
+
+[[case]]
+name = "copy"
+returned = true
+cycles = 453
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 00 00 04 08 32 28 AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 7
+vram_area = ["page 0: 50,40-53,47"]
+vram_crc = "5BFB3122 00000000"
+
+[case.io]
+34 = "01"
+37 = "07"
+38 = "03"
+39 = "28"
+3A = "32"
+
+[case.ram]

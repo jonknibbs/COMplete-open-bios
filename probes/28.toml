@@ -1,0 +1,5 @@
+service = 0x28
+note = "Clear page 0"
+[[case]]
+name = "clear"
+ram = { "A000" = [0xFF, 0xFF], "BF3E" = [0x55, 0x55] }

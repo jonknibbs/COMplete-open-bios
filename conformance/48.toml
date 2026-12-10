@@ -1,0 +1,86 @@
+# Service 48 under the console's BIOS, run as a black box by `obios record 48`.
+# Do not edit; record again.
+probe = "48"
+service = "48"
+
+[[case]]
+name = "channel 0, instrument 3"
+returned = true
+cycles = 595
+regs = "00 06 52 34 10 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+0169 = "F6 52 34"
+016E = "10"
+
+[[case]]
+name = "channel 1, instrument 1"
+returned = true
+cycles = 606
+regs = "07 20 45 67 27 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+0169 = "2F"
+016C = "45 67"
+016F = "27"
+
+[[case]]
+name = "channel 0, high instrument bits"
+returned = true
+cycles = 595
+regs = "00 02 52 34 10 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+0169 = "F2 52 34"
+016E = "10"
+
+[[case]]
+name = "channel 1, high instrument bits"
+returned = true
+cycles = 606
+regs = "01 20 52 34 10 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+0169 = "2F"
+016C = "52 34"
+016F = "10"

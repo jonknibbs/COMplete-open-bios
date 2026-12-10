@@ -1,0 +1,8 @@
+service = 0x1B
+note = "Fill screen"
+[[case]]
+name = "colour 2 page 0"
+regs = { r8 = 0x02 }
+[[case]]
+name = "colour 3 page 1"
+regs = { r8 = 0x13 }

@@ -1,0 +1,22 @@
+# Service 59 under the console's BIOS, run as a black box by `obios record 59`.
+# Do not edit; record again.
+probe = "59"
+service = "59"
+
+[[case]]
+name = "cell"
+returned = true
+cycles = 216
+regs = "34 22 A2 A3 A4 A5 00 34 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]

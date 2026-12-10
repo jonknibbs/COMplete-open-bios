@@ -1,0 +1,42 @@
+# Service 30 under the console's BIOS, run as a black box by `obios record 30`.
+# Do not edit; record again.
+probe = "30"
+service = "30"
+
+[[case]]
+name = "all bits"
+returned = true
+cycles = 180
+regs = "0F A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "17"
+
+[[case]]
+name = "none, keeps others"
+returned = true
+cycles = 180
+regs = "00 A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "E8"

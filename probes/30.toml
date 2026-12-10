@@ -1,0 +1,11 @@
+service = 0x30
+note = "Input mode"
+watch = ["00BD"]
+[[case]]
+name = "all bits"
+regs = { r0 = 0x0F }
+ram = { "00BD" = [0x00] }
+[[case]]
+name = "none, keeps others"
+regs = { r0 = 0x00 }
+ram = { "00BD" = [0xFF] }

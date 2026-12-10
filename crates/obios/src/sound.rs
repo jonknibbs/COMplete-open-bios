@@ -1,0 +1,254 @@
+//! The open BIOS's sound data, all made here: the 4-bit ADPCM tables and an encoder for the
+//! format of docs/bios-spec.md (section 6, "Sample data format"), the tone sequencer's note
+//! table and instrument envelopes, the power-on waveform, and the BIOS's own samples,
+//! synthesised from formulas. Nothing is taken from the Tiger BIOS or a cart.
+
+/// Sample rate of the BIOS player (spec: about 8,013 samples a second).
+const RATE: f64 = 8013.0;
+
+/// step[s][m] (spec table).
+const STEP: [[u8; 8]; 8] = [
+    [0, 1, 2, 4, 6, 8, 12, 16],
+    [1, 3, 5, 9, 13, 17, 25, 33],
+    [2, 5, 8, 14, 20, 26, 38, 50],
+    [3, 7, 11, 19, 27, 35, 41, 67],
+    [4, 9, 14, 24, 34, 44, 64, 84],
+    [5, 11, 17, 29, 41, 53, 77, 111],
+    [6, 13, 20, 34, 48, 62, 90, 118],
+    [7, 15, 23, 39, 55, 71, 103, 125],
+];
+
+/// The player's state numbering: 0-7 the table's states, 9 the first start-up step (55),
+/// 8 the second (38), then state 0.
+fn step(s: u8, m: u8) -> (u8, u8) {
+    match s {
+        9 => (0x55, 8),
+        8 => (0x38, 0),
+        _ => {
+            let d = STEP[s as usize][m as usize];
+            let n = match m {
+                0 | 1 => s.saturating_sub(1),
+                2 | 3 => s,
+                4 | 5 => s + 2,
+                6 => s + 3,
+                _ => s + 4,
+            };
+            (d, n.min(7))
+        }
+    }
+}
+
+/// One code through the decoder: (level, state) to (level, state).
+fn decode(v: u8, s: u8, code: u8) -> (u8, u8) {
+    let (d, n) = step(s, code >> 1);
+    let v = if code & 1 == 0 { v.saturating_add(d) } else { v.saturating_sub(d) };
+    (v, n)
+}
+
+/// Encode levels (0-255, silence 128) to codes, choosing each code by a two-code lookahead.
+fn encode_codes(target: &[u8]) -> Vec<u8> {
+    let (mut v, mut s) = (0x80u8, 9u8);
+    let mut codes = Vec::with_capacity(target.len());
+    for i in 0..target.len() {
+        let t0 = i32::from(target[i]);
+        let t1 = i32::from(*target.get(i + 1).unwrap_or(&target[i]));
+        let mut best = (i64::MAX, 0u8);
+        for c1 in 0..16u8 {
+            let (v1, s1) = decode(v, s, c1);
+            let e1 = (i32::from(v1) - t0).pow(2) as i64;
+            let e2 = (0..16u8)
+                .map(|c2| (i32::from(decode(v1, s1, c2).0) - t1).pow(2) as i64)
+                .min()
+                .unwrap_or(0);
+            let e = e1 * 2 + e2;
+            if e < best.0 {
+                best = (e, c1);
+            }
+        }
+        codes.push(best.1);
+        (v, s) = decode(v, s, best.1);
+    }
+    codes
+}
+
+/// A sample in the spec's format: the 3-byte header (L = 3 + data bytes), the data, then the
+/// 3 bytes the player also plays (spec: "How much is played"), encoded as silence.
+pub fn encode(pcm: &[f64]) -> Vec<u8> {
+    let level = |x: f64| (128.0 + x.clamp(-1.0, 1.0) * 110.0).round() as u8;
+    let mut target: Vec<u8> = pcm.iter().map(|&x| level(x)).collect();
+    if target.len() % 2 == 1 {
+        target.push(0x80);
+    }
+    let data_len = target.len() / 2;
+    target.extend([0x80u8; 6]);
+    let codes = encode_codes(&target);
+    let len = 3 + data_len;
+    let mut out = vec![(len >> 16) as u8, (len >> 8) as u8, len as u8];
+    out.extend(codes.chunks(2).map(|p| p[0] | (p[1] << 4)));
+    out
+}
+
+/// Deterministic noise in -1..1.
+struct Noise(u32);
+impl Noise {
+    fn next(&mut self) -> f64 {
+        self.0 = self.0.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+        f64::from(self.0 >> 8) / f64::from(1u32 << 23) - 1.0
+    }
+}
+
+fn synth(seconds: f64, mut f: impl FnMut(f64, usize) -> f64) -> Vec<f64> {
+    let n = (seconds * RATE) as usize;
+    (0..n).map(|i| f(i as f64 / RATE, i)).collect()
+}
+
+/// The click (`4E`, kernel 1F:1DC6): a short noise burst on a 1.8 kHz ping, then quiet to 77 ms
+/// in all (4E waits for it, so its length sets 4E's cost: the console's is about 447,000 cycles).
+pub fn click() -> Vec<u8> {
+    let mut noise = Noise(0x5EED);
+    let pcm: Vec<f64> = synth(0.077, |t, _| {
+        let env = (-t / 0.004).exp();
+        env * (0.55 * (std::f64::consts::TAU * 1800.0 * t).sin() + 0.35 * noise.next())
+    });
+    encode(&pcm)
+}
+
+/// A short rising blip (kernel 16:1023): 60 ms, a sweep from 700 to 1400 Hz.
+pub fn blip() -> Vec<u8> {
+    let pcm = synth(0.06, |t, _| {
+        let f0 = 700.0;
+        let phase = std::f64::consts::TAU * (f0 * t + 0.5 * (700.0 / 0.06) * t * t);
+        let env = (t / 0.002).min(1.0) * (-t / 0.025).exp();
+        0.8 * env * phase.sin()
+    });
+    encode(&pcm)
+}
+
+/// A two-note chime (kernel 16:16D4): 200 ms, 988 Hz then 1319 Hz, each fading.
+pub fn chime() -> Vec<u8> {
+    let pcm = synth(0.2, |t, _| {
+        let (f, t0) = if t < 0.09 { (988.0, 0.0) } else { (1319.0, 0.09) };
+        let u = t - t0;
+        let env = (u / 0.002).min(1.0) * (-u / 0.04).exp();
+        let w = std::f64::consts::TAU * f * u;
+        0.75 * env * (w.sin() + 0.25 * (2.0 * w).sin())
+    });
+    encode(&pcm)
+}
+
+/// The tables the BIOS reads in kernel bank 1F (at 8000 through MMU4); bios/sound.s names the
+/// offsets:
+///
+/// - `000` ADPCM step, `050` next state: 10 rows of 8 (states 0-7, then 8 and 9, the
+///   start-up steps), indexed by state * 8 + magnitude;
+/// - `0A0` the power-on waveform, 16 bytes (32 four-bit steps, low nibble first);
+/// - `100` the note table: 256 big-endian words, the SGnT value of each note byte;
+/// - `400`, `500`, `600` the envelopes of instruments 1, 2 and 3, 256 bytes each.
+pub fn tables() -> Vec<u8> {
+    let mut t = vec![0u8; 0x700];
+    for s in 0..10u8 {
+        for m in 0..8u8 {
+            let (d, n) = step(s, m);
+            t[(s * 8 + m) as usize] = d;
+            t[0x50 + (s * 8 + m) as usize] = n;
+        }
+    }
+    // A full-scale single cycle, rounder than a sine at the top (our own shape).
+    for i in 0..32 {
+        let x = (std::f64::consts::TAU * i as f64 / 32.0).sin();
+        let y = x.signum() * x.abs().powf(0.8);
+        let v = (7.5 + 7.5 * y).round().clamp(0.0, 15.0) as u8;
+        t[0xA0 + i / 2] |= if i % 2 == 0 { v } else { v << 4 };
+    }
+    // Note table: computed from the spec's formula (section 6, "Tone sequencer": round(156250/f),
+    // equal temperament from A440, with note 30 = 631, which carts observe). Because the values are
+    // forced by that behaviour, they match the console's table byte for byte by necessity, not
+    // by copying.
+    for n in 0..256usize {
+        let tc: u16 = if (0x10..=0x55).contains(&n) {
+            if n == 0x30 {
+                631
+            } else {
+                let f = 440.0 * 2f64.powf((n as f64 - 58.0) / 12.0);
+                (156_250.0 / f).round() as u16
+            }
+        } else {
+            0xFFFF
+        };
+        t[0x100 + 2 * n] = (tc >> 8) as u8;
+        t[0x101 + 2 * n] = tc as u8;
+    }
+    // Envelope bytes: e = 2 * (byte - 80), 00 ends. Instrument 1: a medium start, a jump to
+    // near full, then a smooth decay to 0 over 85 bytes. Instrument 2: empty. Instrument 3:
+    // a steady 7/8 for 86 bytes.
+    let byte = |e: f64| 0x80 + (e / 2.0).round().clamp(0.0, 127.0) as u8;
+    t[0x400] = byte(128.0);
+    for k in 1..86usize {
+        let x = 1.0 - (k - 1) as f64 / 85.0;
+        let b = byte(254.0 * x * x);
+        t[0x400 + k] = if b == 0x80 { 0 } else { b };
+    }
+    for k in 0..86usize {
+        t[0x600 + k] = byte(224.0);
+    }
+    t
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn steps_follow_the_rule() {
+        let b = [0u16, 1, 2, 4, 6, 8, 12, 16];
+        for s in 0..8u16 {
+            for m in 0..8 {
+                let rule = (s + 1) * b[m] + s;
+                let want = match (s, m) {
+                    (3, 6) => 41,
+                    (5, 7) => 111,
+                    (7, 7) => 125,
+                    _ => rule,
+                };
+                assert_eq!(u16::from(STEP[s as usize][m]), want, "step[{s}][{m}]");
+            }
+        }
+    }
+
+    #[test]
+    fn startup_and_notes() {
+        assert_eq!(decode(0x80, 9, 0), (0xD5, 8));
+        assert_eq!(decode(0xD5, 8, 0), (0xFF, 0));
+        let t = tables();
+        let note = |n: usize| u16::from_be_bytes([t[0x100 + 2 * n], t[0x101 + 2 * n]]);
+        assert_eq!(note(0x3A), 355);
+        assert_eq!(note(0x30), 631);
+        assert_eq!(note(0x0F), 0xFFFF);
+    }
+
+    #[test]
+    fn encoder_tracks_its_input() {
+        let pcm = synth(0.05, |t, _| 0.6 * (std::f64::consts::TAU * 500.0 * t).sin());
+        let s = encode(&pcm);
+        let (mut v, mut st) = (0x80u8, 9u8);
+        let mut err = 0.0;
+        for (i, &x) in pcm.iter().enumerate() {
+            let b = s[3 + i / 2];
+            (v, st) = decode(v, st, if i % 2 == 0 { b & 15 } else { b >> 4 });
+            if i >= 8 {
+                err += (f64::from(v) - (128.0 + x * 110.0)).powi(2);
+            }
+        }
+        let rms = (err / (pcm.len() - 8) as f64).sqrt();
+        assert!(rms < 12.0, "rms error {rms}");
+    }
+
+    #[test]
+    fn samples_fit_their_space() {
+        let len = |s: &[u8]| (usize::from(s[0]) << 16) | (usize::from(s[1]) << 8) | usize::from(s[2]);
+        for (s, max) in [(click(), 567), (blip(), 1713), (chime(), 3232)] {
+            assert!(len(&s) <= max);
+            assert_eq!(s.len(), len(&s) + 3);
+        }
+    }
+}

@@ -1,0 +1,106 @@
+# Service 12 under the console's BIOS, run as a black box by `obios record 12`.
+# Do not edit; record again.
+probe = "12"
+service = "12"
+
+[[case]]
+name = "up 1"
+returned = true
+cycles = 2115
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 00 18 30 08 AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 384
+vram_area = ["page 0: 0,0-47,31"]
+vram_crc = "3E808EE4 00000000"
+
+[case.io]
+34 = "03"
+35 = "18"
+37 = "07"
+38 = "2F"
+39 = "18"
+3C = "04"
+
+[case.ram]
+009A = "E4"
+009D = "40"
+
+[[case]]
+name = "down 1"
+returned = true
+cycles = 2052
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 00 00 30 08 AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 384
+vram_area = ["page 0: 0,0-47,31"]
+vram_crc = "1215DF4F 00000000"
+
+[case.io]
+34 = "03"
+37 = "07"
+38 = "2F"
+3C = "04"
+
+[case.ram]
+009A = "E4"
+009D = "40"
+
+[[case]]
+name = "up 2"
+returned = true
+cycles = 2710507
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 00 18 30 08 AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 384
+vram_area = ["page 0: 0,0-47,31"]
+vram_crc = "87834209 00000000"
+
+[case.io]
+34 = "03"
+35 = "18"
+37 = "07"
+38 = "2F"
+39 = "18"
+3C = "04"
+
+[case.ram]
+009A = "E4"
+009D = "40"
+
+[[case]]
+name = "cursor on, up 1"
+returned = true
+cycles = 2752
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 00 18 30 08 AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 384
+vram_area = ["page 0: 0,0-47,31"]
+vram_crc = "231FC9FA 00000000"
+
+[case.io]
+34 = "03"
+35 = "18"
+37 = "07"
+38 = "2F"
+39 = "18"
+3C = "04"
+
+[case.ram]
+009A = "E4"
+009D = "40"

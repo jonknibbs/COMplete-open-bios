@@ -1,0 +1,166 @@
+# Service 5F under the console's BIOS, run as a black box by `obios record 5f`.
+# Do not edit; record again.
+probe = "5f"
+service = "5F"
+
+[[case]]
+name = "A mode 2"
+returned = true
+cycles = 200
+regs = "A0 A1 0A A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+
+[[case]]
+name = "a mode 2"
+returned = true
+cycles = 196
+regs = "A0 A1 24 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+
+[[case]]
+name = "space"
+returned = true
+cycles = 176
+regs = "A0 A1 3E A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+
+[[case]]
+name = "5 mode 2"
+returned = true
+cycles = 180
+regs = "A0 A1 05 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+
+[[case]]
+name = "colon"
+returned = true
+cycles = 200
+regs = "A0 A1 03 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+
+[[case]]
+name = "bracket"
+returned = true
+cycles = 196
+regs = "A0 A1 1E A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+
+[[case]]
+name = "tilde"
+returned = true
+cycles = 196
+regs = "A0 A1 41 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+
+[[case]]
+name = "A mode 0"
+returned = true
+cycles = 146
+regs = "A0 A1 41 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+
+[[case]]
+name = "bang"
+returned = true
+cycles = 180
+regs = "A0 A1 F1 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]

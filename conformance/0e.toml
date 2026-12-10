@@ -1,0 +1,49 @@
+# Service 0E under the console's BIOS, run as a black box by `obios record 0e`.
+# Do not edit; record again.
+probe = "0e"
+service = "0E"
+
+[[case]]
+name = "on"
+returned = true
+cycles = 783
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 16
+vram_area = ["page 0: 24,16-31,23"]
+vram_crc = "4D6A2527 00000000"
+
+[case.io]
+34 = "01"
+35 = "80"
+36 = "A8"
+37 = "07"
+38 = "07"
+39 = "10"
+3A = "18"
+3D = "01"
+
+[case.ram]
+009D = "00"
+
+[[case]]
+name = "off"
+returned = true
+cycles = 146
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]

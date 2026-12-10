@@ -1,0 +1,83 @@
+# Service 3C under the console's BIOS, run as a black box by `obios record 3c`.
+# Do not edit; record again.
+probe = "3c"
+service = "3C"
+
+[[case]]
+name = "index 5, no parity"
+returned = true
+cycles = 277
+regs = "04 A1 00 0B A4 A5 A6 25 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+2E = "04"
+50 = "80"
+
+[case.ram]
+
+[[case]]
+name = "index 0"
+returned = true
+cycles = 277
+regs = "00 A1 00 01 A4 A5 A6 00 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+50 = "80"
+
+[case.ram]
+
+[[case]]
+name = "index 3, odd parity, two stop bits"
+returned = true
+cycles = 277
+regs = "03 A1 00 07 A4 A5 A6 1B A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+2E = "03"
+50 = "80"
+
+[case.ram]
+
+[[case]]
+name = "index 7, high bits"
+returned = true
+cycles = 277
+regs = "07 A1 00 0F A4 A5 A6 FF A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+2E = "07"
+50 = "81"
+
+[case.ram]

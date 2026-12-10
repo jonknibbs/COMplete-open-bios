@@ -1,0 +1,31 @@
+service = 0x1D
+note = "Draw image: pattern B, from the probe cart's image bank 12"
+watch = ["0089", "0093", "0096", "009D"]
+
+[[case]]
+name = "opaque page 0"
+regs = { r8 = 10, r9 = 20, r10 = 5, r11 = 8, r12 = 16, r13 = 12, r14 = 0x12, r15 = 0x00 }
+[[case]]
+name = "transparent page 1"
+regs = { r8 = 30, r9 = 4, r10 = 40, r11 = 0, r12 = 33, r13 = 17, r14 = 0x12, r15 = 0x03 }
+[[case]]
+name = "shown page"
+regs = { r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 8, r13 = 8, r14 = 0x12, r15 = 0x06 }
+[[case]]
+name = "mirror"
+regs = { r8 = 100, r9 = 50, r10 = 7, r11 = 3, r12 = 20, r13 = 10, r14 = 0x12, r15 = 0x40 }
+[[case]]
+name = "flip"
+regs = { r8 = 100, r9 = 50, r10 = 7, r11 = 3, r12 = 20, r13 = 10, r14 = 0x12, r15 = 0x80 }
+[[case]]
+name = "mirror and flip, transparent"
+regs = { r8 = 150, r9 = 100, r10 = 60, r11 = 30, r12 = 40, r13 = 50, r14 = 0x12, r15 = 0xC1 }
+[[case]]
+name = "silhouette"
+regs = { r8 = 12, r9 = 12, r10 = 12, r11 = 12, r12 = 30, r13 = 30, r14 = 0x12, r15 = 0x08 }
+[[case]]
+name = "palette rotation 1"
+regs = { r8 = 60, r9 = 60, r10 = 1, r11 = 2, r12 = 25, r13 = 25, r14 = 0x12, r15 = 0x10 }
+[[case]]
+name = "palette rotation 3, page 1"
+regs = { r8 = 60, r9 = 60, r10 = 1, r11 = 2, r12 = 25, r13 = 25, r14 = 0x12, r15 = 0x32 }

@@ -1,0 +1,15 @@
+service = 0x47
+note = "Far copy"
+ignore_carry = true
+[[case]]
+name = "9 bytes, 6000 window"
+regs = { r10 = 0x20, rr8 = 0x6005, r11 = 9, rr2 = 0xE100 }
+[[case]]
+name = "across the 6000 window's end"
+regs = { r10 = 0x24, rr8 = 0x7FFC, r11 = 8, rr2 = 0xE100 }
+[[case]]
+name = "256 across the 8000 window's end"
+regs = { r10 = 0x24, rr8 = 0x9F80, r11 = 0, rr2 = 0xE200 }
+[[case]]
+name = "one byte"
+regs = { r10 = 0x25, rr8 = 0x8000, r11 = 1, rr2 = 0xE300 }

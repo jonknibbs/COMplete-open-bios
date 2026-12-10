@@ -1,0 +1,15 @@
+service = 0x76
+note = "Read VRAM byte"
+watch = ["FC00-FC01"]
+[[case]]
+name = "page 0"
+regs = { rr8 = 0xA123 }
+ram = { "A123" = [0x5A, 0xC3] }
+[[case]]
+name = "page 1"
+regs = { rr8 = 0xC200 }
+ram = { "C200" = [0x12, 0x34] }
+[[case]]
+name = "end of a column"
+regs = { rr8 = 0xA027 }
+ram = { "A027" = [0x81, 0x7E] }

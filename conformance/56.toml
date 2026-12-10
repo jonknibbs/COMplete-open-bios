@@ -1,0 +1,219 @@
+# Service 56 under the console's BIOS, run as a black box by `obios record 56`.
+# Do not edit; record again.
+probe = "56"
+service = "56"
+
+[[case]]
+name = "compressed, 160 x 3"
+returned = true
+cycles = 7831
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 0D 0D 00 0D A0 00 0A 00"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 119
+vram_area = ["page 0: 10,0-12,159"]
+vram_crc = "6B3ABB2C 00000000"
+
+[case.io]
+34 = "05"
+36 = "F0"
+37 = "9F"
+3A = "0C"
+
+[case.ram]
+FC00 = "AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA"
+
+[[case]]
+name = "compressed, 37 rows x 5, transparent, page 1"
+returned = true
+cycles = 4563
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 69 69 03 69 25 00 64 32"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 49
+vram_area = ["page 1: 100,48-104,87"]
+vram_crc = "00000000 34C566AF"
+
+[case.io]
+34 = "04"
+36 = "F0"
+37 = "24"
+39 = "32"
+3A = "68"
+3D = "03"
+
+[case.ram]
+FC00 = "AA AA AA AA AA AA AA AA AA AA"
+
+[[case]]
+name = "raw, 160 x 4"
+returned = true
+cycles = 11632
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 04 04 08 04 A0 00 00 00"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 158
+vram_area = ["page 0: 0,0-3,159"]
+vram_crc = "A868DA65 00000000"
+
+[case.io]
+34 = "05"
+36 = "F0"
+37 = "9F"
+3A = "03"
+
+[case.ram]
+FC00 = "4D 56 5B AC B1 BA 8F 90 4A 41 5C 6B 66 7D 08 07 12 29 24 33 CE C5 D0 EF FA F1 8C 9B 96 AD B8 B7 42 59 54 63 7E 75"
+FC27 = "1F"
+
+[[case]]
+name = "raw from 8000 (second bank), 10 x 7"
+returned = true
+cycles = 3432
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 C5 C5 09 C5 0A 23 BE 96"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 20
+vram_area = ["page 1: 190,148-196,159"]
+vram_crc = "00000000 08D2F27D"
+
+[case.io]
+34 = "05"
+36 = "F0"
+37 = "09"
+39 = "96"
+3A = "C4"
+3D = "03"
+
+[case.ram]
+FC00 = "43 56 59"
+
+[[case]]
+name = "silhouette"
+returned = true
+cycles = 3525
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 24 24 04 24 14 00 1E 1E"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 31
+vram_area = ["page 0: 30,28-35,51"]
+vram_crc = "64EAC120 00000000"
+
+[case.io]
+34 = "04"
+36 = "F0"
+37 = "13"
+39 = "1E"
+3A = "23"
+
+[case.ram]
+FC00 = "C5 C5 C5 C5 C5"
+
+[[case]]
+name = "palette shift 1"
+returned = true
+cycles = 5296
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 24 24 10 24 28 00 1E 1E"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 59
+vram_area = ["page 0: 30,28-35,71"]
+vram_crc = "04427E2D 00000000"
+
+[case.io]
+34 = "05"
+36 = "F0"
+37 = "27"
+39 = "1E"
+3A = "23"
+
+[case.ram]
+FC00 = "AA AA AA AA AA AA AA AA AA AA"
+
+[[case]]
+name = "palette shift 5"
+returned = true
+cycles = 5416
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 24 24 50 24 28 00 1E 1E"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 66
+vram_area = ["page 0: 30,28-35,71"]
+vram_crc = "ABAC356D 00000000"
+
+[case.io]
+34 = "05"
+36 = "F0"
+37 = "27"
+39 = "1E"
+3A = "23"
+
+[case.ram]
+FC00 = "AA AA AA AA AA AA AA AA AA AA"
+
+[[case]]
+name = "pattern as codes, full screen"
+returned = true
+cycles = 468469
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 C8 C8 00 C8 A0 00 00 00"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 7997
+vram_area = ["page 0: 0,0-199,159"]
+vram_crc = "A7E26032 00000000"
+
+[case.io]
+34 = "05"
+36 = "F0"
+37 = "9F"
+3A = "C7"
+
+[case.ram]
+FC00 = "E1 E1 E1 E1 E1 E1 E1 E1 E1 E1 E1 E1 E1 E1 E1 E1 E1 E1 E1 E1 E1 E1 E1 E1 E1 E1 E1 E1 E1 E1 E1 E1 E1 E1 E1 E1 E1 E1 E1 E1"
+
+[[case]]
+name = "width 0 is 256, 4 rows"
+returned = true
+cycles = 62903
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 00 00 00 00 04 00 00 00"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 255
+vram_area = ["page 0: 0,0-204,35"]
+vram_crc = "2A386423 00000000"
+
+[case.io]
+34 = "05"
+36 = "F0"
+37 = "03"
+3A = "FF"
+
+[case.ram]
+FC00 = "27"

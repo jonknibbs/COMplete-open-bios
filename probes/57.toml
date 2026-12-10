@@ -1,0 +1,10 @@
+service = 0x57
+note = "Flip page"
+watch = ["0094", "0206"]
+
+[[case]]
+name = "page 0 to 1"
+ram = { "0030" = [0xB0], "0094" = [0x00] }
+[[case]]
+name = "page 1 to 0"
+ram = { "0030" = [0xF0], "0094" = [0x01] }

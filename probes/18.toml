@@ -1,0 +1,12 @@
+service = 0x18
+note = "Font mode 0-2"
+watch = ["0087-008A", "009E", "0200"]
+[[case]]
+name = "mode 0"
+regs = { r8 = 0 }
+[[case]]
+name = "mode 1"
+regs = { r8 = 1 }
+[[case]]
+name = "mode 2"
+regs = { r8 = 2 }

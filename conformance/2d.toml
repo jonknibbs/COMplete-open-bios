@@ -1,0 +1,42 @@
+# Service 2D under the console's BIOS, run as a black box by `obios record 2d`.
+# Do not edit; record again.
+probe = "2d"
+service = "2D"
+
+[[case]]
+name = "1"
+returned = true
+cycles = 144
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 01 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+009C = "C1"
+
+[[case]]
+name = "3 over 2"
+returned = true
+cycles = 144
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 03 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+009C = "43"

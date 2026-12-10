@@ -1,0 +1,10 @@
+service = 0x23
+note = "Clear rectangle on the shown page"
+[[case]]
+name = "page 0"
+regs = { r8 = 10, r9 = 10, r10 = 30, r11 = 20 }
+ram = { "A000" = [0xFF, 0xFF], "A190" = [0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF] , "0094" = [0], "0030" = [0xB0] }
+[[case]]
+name = "zero width"
+regs = { r8 = 10, r9 = 10, r10 = 0, r11 = 20 }
+ram = { "A190" = [0xFF, 0xFF] }

@@ -1,0 +1,9 @@
+service = 0x6F
+note = "Set vector"
+watch = ["0100-010F", "00A5-00AB"]
+[[case]]
+name = "vector 2"
+regs = { r0 = 2, rr2 = 0x4567 }
+[[case]]
+name = "vector 6 ignored"
+regs = { r0 = 6, rr2 = 0x4567 }

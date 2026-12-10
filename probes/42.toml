@@ -1,0 +1,16 @@
+service = 0x42
+note = "Read status lines: r0 bits 0-1 from P3 bits 2-3, r0 bits 2-7 kept"
+# Each case sets the P3 latch first: the cart-time value of P3 bits 2-3 differs
+# (docs/bios-spec.md section 7).
+[[case]]
+name = "r0 00"
+regs = { r0 = 0 }
+ram = { "0017" = [0x7F] }
+[[case]]
+name = "r0 FF"
+regs = { r0 = 0xFF }
+ram = { "0017" = [0x73] }
+[[case]]
+name = "r0 5A"
+regs = { r0 = 0x5A }
+ram = { "0017" = [0x77] }

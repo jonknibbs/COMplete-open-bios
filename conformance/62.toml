@@ -1,0 +1,30 @@
+# Service 62 under the console's BIOS, run as a black box by `obios record 62`.
+# Do not edit; record again.
+probe = "62"
+service = "62"
+
+[[case]]
+name = "saved tiles"
+returned = true
+cycles = 81909
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 1810
+vram_area = ["page 1: 0,0-176,159"]
+vram_crc = "00000000 2209970F"
+
+[case.io]
+34 = "05"
+35 = "F8"
+36 = "E8"
+37 = "07"
+38 = "07"
+39 = "38"
+3A = "B0"
+3D = "03"
+
+[case.ram]

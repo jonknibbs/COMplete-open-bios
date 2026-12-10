@@ -1,0 +1,85 @@
+# Service 3F under the console's BIOS, run as a black box by `obios record 3f`.
+# Do not edit; record again.
+probe = "3f"
+service = "3F"
+
+[[case]]
+name = "idle: straight out"
+returned = true
+cycles = 264
+regs = "5A A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+2B = "5A"
+
+[case.ram]
+
+[[case]]
+name = "queued behind two"
+returned = true
+cycles = 775
+regs = "11 A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+2B = "11"
+
+[case.ram]
+00AF = "81"
+011F = "83"
+0182 = "33"
+
+[[case]]
+name = "full"
+returned = true
+cycles = 442
+regs = "44 A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+
+[[case]]
+name = "wraps"
+returned = true
+cycles = 795
+regs = "77 A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+2B = "77"
+
+[case.ram]
+00AF = "84"
+011F = "80"
+0187 = "66"

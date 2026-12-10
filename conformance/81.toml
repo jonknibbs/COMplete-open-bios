@@ -1,0 +1,80 @@
+# Service 81 under the console's BIOS, run as a black box by `obios record 81`.
+# Do not edit; record again.
+probe = "81"
+service = "81"
+
+[[case]]
+name = "draw"
+returned = true
+cycles = 11454
+regs = "00 -- -- -- -- -- -- -- -- -- -- -- -- -- -- --"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 108
+vram_area = ["page 0: 65,48-142,71"]
+vram_crc = "A18A2A2D 00000000"
+
+[case.io]
+
+[case.ram]
+0150 = "01"
+0152 = "0A"
+0179 = "20"
+
+[[case]]
+name = "r2 = 2"
+returned = true
+cycles = 217
+regs = "00 -- -- -- -- -- -- -- -- -- -- -- -- -- -- --"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+
+[[case]]
+name = "run, A on yes"
+returned = true
+cycles = 499871
+regs = "00 -- -- -- -- -- -- -- -- -- -- -- -- -- -- --"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "0C"
+
+[[case]]
+name = "run, B passed back"
+returned = true
+cycles = 52947
+regs = "8C -- -- -- -- -- -- -- -- -- -- -- -- -- -- --"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]

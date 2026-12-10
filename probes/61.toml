@@ -1,0 +1,15 @@
+service = 0x61
+note = "Raw blit with the DMA registers as set"
+
+[[case]]
+name = "opaque from bank 12"
+regs = { r0 = 0x14, r1 = 0x1E }
+ram = { "0035" = [0x04], "0036" = [0x03], "0037" = [0x0F], "0038" = [0x09], "003D" = [0x00], "0089" = [0x12], "0093" = [0x83] }
+[[case]]
+name = "transparent, page 1 by DMVP"
+regs = { r0 = 0x05, r1 = 0x06 }
+ram = { "0035" = [0x04], "0036" = [0x03], "0037" = [0x0F], "0038" = [0x09], "003D" = [0x03], "0089" = [0x12], "0093" = [0x82] }
+[[case]]
+name = "page 1 shown"
+regs = { r0 = 0x32, r1 = 0x3C }
+ram = { "0035" = [0x04], "0036" = [0x03], "0037" = [0x0F], "0038" = [0x09], "003D" = [0x00], "0089" = [0x12], "0093" = [0x83], "0094" = [0x01] }

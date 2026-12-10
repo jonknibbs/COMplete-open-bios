@@ -1,0 +1,14 @@
+[package]
+name = "obios"
+description = "Builds the open BIOS and tests it against the console's BIOS as a black box (conformance probes)"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+gc-core.workspace = true
+gc-asm.workspace = true
+gc-pack.workspace = true
+serde.workspace = true
+toml.workspace = true

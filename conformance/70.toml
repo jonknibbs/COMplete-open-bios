@@ -1,0 +1,53 @@
+# Service 70 under the console's BIOS, run as a black box by `obios record 70`.
+# Do not edit; record again.
+probe = "70"
+service = "70"
+
+[[case]]
+name = "compressed, 8 x 2"
+returned = true
+cycles = 1716
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 0C 0C 00 0C 08 00 0A 0A"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 26 24"
+vram_changed = 6
+vram_area = ["page 0: 10,8-11,19"]
+vram_crc = "91E90A75 00000000"
+
+[case.io]
+34 = "05"
+36 = "F0"
+37 = "07"
+39 = "0A"
+3A = "0B"
+
+[case.ram]
+FC00 = "C5 C5"
+
+[[case]]
+name = "raw, 16 x 3, page 1"
+returned = true
+cycles = 2370
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 2B 2B 09 2B 10 00 28 28"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 26 24"
+vram_changed = 11
+vram_area = ["page 1: 40,40-42,55"]
+vram_crc = "00000000 F6A76E12"
+
+[case.io]
+34 = "05"
+36 = "F0"
+37 = "0F"
+39 = "28"
+3A = "2A"
+3D = "03"
+
+[case.ram]
+FC00 = "58 63 6E 79"

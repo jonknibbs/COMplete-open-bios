@@ -1,0 +1,182 @@
+# Service 1C under the console's BIOS, run as a black box by `obios record 1c`.
+# Do not edit; record again.
+probe = "1c"
+service = "1C"
+
+[[case]]
+name = "4 x 3 tiles, cut at the window"
+returned = true
+cycles = 7482
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 00 A9 05 08 1E 14 12 AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 1284
+vram_area = ["page 0: 10,20-109,71"]
+vram_crc = "140F618C 00000000"
+
+[case.io]
+34 = "03"
+35 = "08"
+36 = "05"
+37 = "09"
+38 = "09"
+39 = "3C"
+3A = "64"
+3C = "12"
+
+[case.ram]
+0091 = "06 E4"
+009A = "1E"
+009D = "40"
+
+[[case]]
+name = "9 tiles of 80 x 66, whole screen"
+returned = true
+cycles = 5751
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 00 A9 00 00 50 42 12 AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 7956
+vram_area = ["page 0: 0,0-199,159"]
+vram_crc = "BA79843D 00000000"
+
+[case.io]
+34 = "03"
+37 = "1B"
+38 = "27"
+39 = "84"
+3A = "A0"
+3C = "12"
+
+[case.ram]
+0091 = "06 E4"
+009A = "50"
+009D = "40"
+
+[[case]]
+name = "transparent, page 1"
+returned = true
+cycles = 9859
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 03 A9 28 03 40 30 12 AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 7936
+vram_area = ["page 1: 0,0-199,159"]
+vram_crc = "00000000 D8E35B34"
+
+[case.io]
+34 = "02"
+35 = "03"
+36 = "28"
+37 = "0F"
+38 = "07"
+39 = "90"
+3A = "C0"
+3C = "12"
+3D = "03"
+
+[case.ram]
+0091 = "06 E4"
+0095 = "03"
+009A = "40"
+009D = "40"
+
+[[case]]
+name = "tile bigger than the window, shown page"
+returned = true
+cycles = 1075
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 04 A9 01 02 64 64 12 AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 315
+vram_area = ["page 1: 50,48-89,79"]
+vram_crc = "00000000 135AAE61"
+
+[case.io]
+34 = "03"
+35 = "02"
+36 = "01"
+37 = "1D"
+38 = "27"
+39 = "32"
+3A = "32"
+3C = "12"
+3D = "03"
+
+[case.ram]
+0091 = "06 E4"
+0095 = "04"
+009A = "28"
+009D = "40"
+
+[[case]]
+name = "silhouette and palette rotation"
+returned = true
+cycles = 5940
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 18 A9 09 09 19 19 12 AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+34 = "02"
+35 = "09"
+36 = "09"
+37 = "09"
+38 = "09"
+39 = "46"
+3A = "46"
+3C = "12"
+
+[case.ram]
+0091 = "06 E4"
+0095 = "18"
+009A = "19"
+009D = "40"
+
+[[case]]
+name = "mirror (source moves on per tile)"
+returned = true
+cycles = 5976
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 40 A9 0A 04 14 10 12 AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 495
+vram_area = ["page 0: 0,0-49,39"]
+vram_crc = "E56A6506 00000000"
+
+[case.io]
+34 = "13"
+35 = "04"
+36 = "97"
+37 = "07"
+38 = "09"
+39 = "20"
+3A = "28"
+3C = "12"
+
+[case.ram]
+0091 = "06 E4"
+0095 = "40"
+009A = "14"
+009D = "40"

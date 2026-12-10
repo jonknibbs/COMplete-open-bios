@@ -1,0 +1,11 @@
+service = 0x2C
+note = "Transparency"
+watch = ["0093"]
+[[case]]
+name = "r8 0"
+regs = { r8 = 0 }
+ram = { "0093" = [0x82] }
+[[case]]
+name = "r8 1"
+regs = { r8 = 1 }
+ram = { "0093" = [0x83] }

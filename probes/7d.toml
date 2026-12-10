@@ -1,0 +1,6 @@
+service = 0x7D
+note = "Auto-off off"
+watch = ["00A8", "012F"]
+[[case]]
+name = "off"
+ram = { "00A8" = [0] }

@@ -1,0 +1,22 @@
+# Service 4E under the console's BIOS, run as a black box by `obios record 4e`.
+# Do not edit; record again.
+probe = "4e"
+service = "4E"
+
+[[case]]
+name = "click"
+returned = true
+cycles = 447243
+regs = "12 34 56 78 1F A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]

@@ -1,0 +1,20 @@
+service = 0x41
+note = "Write control lines: P3 bits 0-1 from r0 bits 0-1"
+# Each case sets the P3 latch first: the cart-time value of P3 bits 2-3 differs
+# (docs/bios-spec.md section 7).
+[[case]]
+name = "both off"
+regs = { r0 = 0 }
+ram = { "0017" = [0x7F] }
+[[case]]
+name = "DTR"
+regs = { r0 = 1 }
+ram = { "0017" = [0x7C] }
+[[case]]
+name = "RTS"
+regs = { r0 = 2 }
+ram = { "0017" = [0x73] }
+[[case]]
+name = "all bits"
+regs = { r0 = 0xFF }
+ram = { "0017" = [0x70] }

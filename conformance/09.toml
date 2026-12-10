@@ -1,0 +1,83 @@
+# Service 09 under the console's BIOS, run as a black box by `obios record 09`.
+# Do not edit; record again.
+probe = "09"
+service = "09"
+
+[[case]]
+name = "three"
+returned = true
+cycles = 3299
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 02 03 AA AB E2 00 E2 04"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 48
+vram_area = ["page 0: 16,24-39,31"]
+vram_crc = "B3E42DF6 00000000"
+
+[case.io]
+34 = "03"
+35 = "D8"
+36 = "30"
+37 = "07"
+38 = "07"
+39 = "18"
+3A = "20"
+3C = "06"
+
+[case.ram]
+008B = "08 08 40 40 01 01"
+009A = "05 03"
+009F = "FF"
+
+[[case]]
+name = "wraps at the screen edge"
+returned = true
+cycles = 4363
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 17 03 AA AB E2 00 E2 05"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 64
+vram_area = ["page 0: 0,24-199,39"]
+vram_crc = "154AF802 00000000"
+
+[case.io]
+34 = "03"
+35 = "D8"
+36 = "30"
+37 = "07"
+38 = "07"
+39 = "20"
+3A = "08"
+3C = "06"
+
+[case.ram]
+008D = "C8 A0 01 01"
+009A = "02 04"
+009F = "FF"
+
+[[case]]
+name = "empty"
+returned = true
+cycles = 338
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 02 03 AA AB E2 00 E2 01"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+009A = "02 03"
+009D = "40"
+009F = "FF"

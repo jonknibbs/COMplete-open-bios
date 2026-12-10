@@ -1,0 +1,60 @@
+# Service 16 under the console's BIOS, run as a black box by `obios record 16`.
+# Do not edit; record again.
+probe = "16"
+service = "16"
+
+[[case]]
+name = "cursor 2,1"
+returned = true
+cycles = 2265
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 08 18 30 10 AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 256
+vram_area = ["page 0: 8,16-55,39"]
+vram_crc = "ED0E5912 00000000"
+
+[case.io]
+34 = "03"
+35 = "18"
+36 = "08"
+37 = "0F"
+38 = "2F"
+39 = "18"
+3A = "08"
+3C = "04"
+
+[case.ram]
+009A = "E4"
+009D = "40"
+
+[[case]]
+name = "last row"
+returned = true
+cycles = 1691
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 08 28 30 00 AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 48
+vram_area = ["page 0: 32,32-55,39"]
+vram_crc = "9BDA0AE0 00000000"
+
+[case.io]
+34 = "03"
+35 = "20"
+36 = "20"
+37 = "07"
+38 = "17"
+39 = "20"
+3A = "20"
+3C = "04"
+
+[case.ram]
+009A = "E4"
+009D = "40"

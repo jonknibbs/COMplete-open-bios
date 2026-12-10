@@ -1,0 +1,6 @@
+service = 0x11
+note = "Text window"
+watch = ["0080-0085"]
+[[case]]
+name = "set"
+regs = { r8 = 8, r9 = 16, r10 = 100, r11 = 64 }

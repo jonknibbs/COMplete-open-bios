@@ -1,0 +1,25 @@
+# Service 78 under the console's BIOS, run as a black box by `obios record 78p`.
+# Do not edit; record again.
+probe = "78p"
+service = "78"
+
+[[case]]
+name = "Pause pop-up, closed by Pause"
+returned = true
+cycles = 931427
+regs = "-- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 5191
+vram_area = ["page 1: 0,0-199,159"]
+vram_crc = "00000000 3F6D29EF"
+
+[case.io]
+
+[case.ram]
+0087 = "08 10 06 40"
+00BD = "0C"
+012F = "5A"

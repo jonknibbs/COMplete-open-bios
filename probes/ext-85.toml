@@ -1,0 +1,6 @@
+service = 0x85
+note = "Identify the open BIOS (docs/extensions.md)"
+[[case]]
+name = "identify"
+expect = { r0 = 0x4F, r1 = 0x42, r2 = 0x01, r3 = 0x89, r4 = 0xA4 }
+expect_carry = false

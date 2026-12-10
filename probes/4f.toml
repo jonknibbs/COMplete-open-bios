@@ -1,0 +1,12 @@
+service = 0x4F
+note = "Sample done?"
+watch = ["00A8", "0130-014F", "00B8-00BB"]
+[[case]]
+name = "playing"
+ram = { "00A8" = [0x01], "0130" = [0xA0, 1], "00B8" = [0x01, 0x30, 0x01, 0x32] }
+[[case]]
+name = "oldest A0 removed"
+ram = { "0130" = [0x83, 0, 0xA0, 1, 0x84, 0, 0xA0, 2], "00B8" = [0x01, 0x30, 0x01, 0x38] }
+[[case]]
+name = "none queued"
+ram = { "0130" = [0x83, 0], "00B8" = [0x01, 0x30, 0x01, 0x32] }

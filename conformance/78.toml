@@ -1,0 +1,97 @@
+# Service 78 under the console's BIOS, run as a black box by `obios record 78`.
+# Do not edit; record again.
+probe = "78"
+service = "78"
+
+[[case]]
+name = "other code"
+returned = true
+cycles = 231
+regs = "8B A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+
+[[case]]
+name = "Pause, pop-up not allowed"
+returned = true
+cycles = 306
+regs = "8A A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+
+[[case]]
+name = "warning, countdown 2"
+returned = true
+cycles = 315
+regs = "A8 A1 02 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+
+[[case]]
+name = "Sound pop-up, closed by A"
+returned = true
+cycles = 925643
+regs = "89 A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 5214
+vram_area = ["page 1: 0,0-199,159"]
+vram_crc = "00000000 7FD2AC08"
+
+[case.io]
+
+[case.ram]
+0087 = "08 10 06 40"
+00BD = "1C"
+012F = "5A"
+
+[[case]]
+name = "Sound pop-up, dialog active"
+returned = true
+cycles = 274
+regs = "89 A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]

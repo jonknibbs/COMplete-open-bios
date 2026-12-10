@@ -1,0 +1,23 @@
+service = 0x4C
+note = "Save record: find or make the record for the id in rr0"
+watch = []
+ignore_regs = []
+
+[[case]]
+name = "new id into empty battery RAM"
+regs = { rr0 = 0x1234, r2 = 0x05 }
+
+[[case]]
+name = "existing id is found and moved to the front"
+regs = { rr0 = 0xBEEF, r2 = 0x07 }
+ram = { "FC60" = [0x11, 0x11, 0x01, 0xAA], "FCA0" = [0xBE, 0xEF, 0x02, 0x55, 0x66] }
+
+[[case]]
+name = "all ten taken: the last is pushed out"
+regs = { rr0 = 0x7777, r2 = 0x00 }
+ram = { "FC60" = [0x00, 0x01], "FCA0" = [0x00, 0x02], "FCE0" = [0x00, 0x03], "FD20" = [0x00, 0x04], "FD60" = [0x00, 0x05], "FDA0" = [0x00, 0x06], "FDE0" = [0x00, 0x07], "FE20" = [0x00, 0x08], "FE60" = [0x00, 0x09], "FEA0" = [0x00, 0x0A] }
+
+[[case]]
+name = "id FFFF slot counts as free"
+regs = { rr0 = 0x4242, r2 = 0x01 }
+ram = { "FC60" = [0x00, 0x01], "FCA0" = [0xFF, 0xFF] }

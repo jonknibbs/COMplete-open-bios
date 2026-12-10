@@ -1,0 +1,35 @@
+service = 0x36
+note = "Clock roll-over at midnight (spec 3.3): set the clock to 23:59:59, wait about a second, read the date"
+ignore_carry = true
+[[case]]
+name = "January 29"
+ram = { "0124" = [0x10, 1, 29, 23, 59, 59] }
+frames_before = 75
+[[case]]
+name = "January 30"
+ram = { "0124" = [0x10, 1, 30, 23, 59, 59] }
+frames_before = 75
+[[case]]
+name = "February 27 1996"
+ram = { "0124" = [0x10, 2, 27, 23, 59, 59] }
+frames_before = 75
+[[case]]
+name = "February 27 1997"
+ram = { "0124" = [0x11, 2, 27, 23, 59, 59] }
+frames_before = 75
+[[case]]
+name = "April 29"
+ram = { "0124" = [0x10, 4, 29, 23, 59, 59] }
+frames_before = 75
+[[case]]
+name = "December 30"
+ram = { "0124" = [0x10, 12, 30, 23, 59, 59] }
+frames_before = 75
+[[case]]
+name = "day past the month"
+ram = { "0124" = [0x10, 6, 31, 23, 59, 59] }
+frames_before = 75
+[[case]]
+name = "mid month"
+ram = { "0124" = [0x10, 7, 15, 23, 59, 59] }
+frames_before = 75

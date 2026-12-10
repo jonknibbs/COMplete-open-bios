@@ -1,0 +1,32 @@
+# Service 15 under the console's BIOS, run as a black box by `obios record 15`.
+# Do not edit; record again.
+probe = "15"
+service = "15"
+
+[[case]]
+name = "window"
+returned = true
+cycles = 1110
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 08 08 30 20 AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 384
+vram_area = ["page 0: 8,8-55,39"]
+vram_crc = "0B4E2034 00000000"
+
+[case.io]
+34 = "03"
+35 = "08"
+36 = "08"
+37 = "1F"
+38 = "2F"
+39 = "08"
+3A = "08"
+3C = "04"
+
+[case.ram]
+009A = "E4"
+009D = "40"

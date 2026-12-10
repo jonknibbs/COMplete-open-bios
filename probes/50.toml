@@ -1,0 +1,11 @@
+service = 0x50
+note = "Timer expired?"
+watch = ["0150-0167", "0130-014F", "00B8-00BB"]
+[[case]]
+name = "running"
+regs = { r1 = 1 }
+ram = { "0153" = [1, 0, 50], "00B8" = [0x01,0x30,0x01,0x30] }
+[[case]]
+name = "expired, event queued"
+regs = { r1 = 1 }
+ram = { "0153" = [0, 0, 0], "0130" = [0x84, 0, 0x91, 0, 0x85, 0], "00B8" = [0x01,0x30,0x01,0x36] }

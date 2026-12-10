@@ -1,0 +1,41 @@
+# Service 37 under the console's BIOS, run as a black box by `obios record 37`.
+# Do not edit; record again.
+probe = "37"
+service = "37"
+
+[[case]]
+name = "valid"
+returned = true
+cycles = 209
+regs = "17 3B 3A A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+0127 = "17 3B"
+
+[[case]]
+name = "bad hour"
+returned = true
+cycles = 148
+regs = "18 00 00 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]

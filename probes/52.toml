@@ -1,0 +1,6 @@
+service = 0x52
+note = "Restart system timer"
+watch = ["0165-0167", "0201", "012F"]
+[[case]]
+name = "restart"
+ram = { "0165" = [1, 0, 3], "0201" = [1], "012F" = [7] }

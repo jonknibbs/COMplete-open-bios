@@ -1,0 +1,336 @@
+# Service 2F under the console's BIOS, run as a black box by `obios record 2f`.
+# Do not edit; record again.
+probe = "2f"
+service = "2F"
+
+[[case]]
+name = "empty queue, no wait"
+returned = true
+cycles = 286
+regs = "00 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+
+[[case]]
+name = "one event queued"
+returned = true
+cycles = 312
+regs = "8B 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B9 = "32"
+
+[[case]]
+name = "two queued, wrapping"
+returned = true
+cycles = 333
+regs = "91 05 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B9 = "30"
+
+[[case]]
+name = "A held, scan due"
+returned = true
+cycles = 8416
+regs = "8B 00 A2 A3 7F FF 00 07 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B7 = "8B"
+00B9 = "32"
+00BB = "32"
+00BD = "04"
+0130 = "8B"
+
+[[case]]
+name = "Up held, same as last scan"
+returned = true
+cycles = 7989
+regs = "00 00 00 82 7F FF 00 00 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "04"
+
+[[case]]
+name = "Power new"
+returned = true
+cycles = 8822
+regs = "88 00 A2 A3 7F FF 00 00 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B7 = "88"
+00B9 = "32"
+00BB = "32"
+00BD = "04"
+0130 = "88"
+
+[[case]]
+name = "D new"
+returned = true
+cycles = 8842
+regs = "8E 00 A2 A3 7F FF 00 01 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B7 = "8E"
+00B9 = "32"
+00BB = "32"
+00BD = "04"
+0130 = "8E"
+
+[[case]]
+name = "C held, same"
+returned = true
+cycles = 8029
+regs = "00 00 00 8B FF 7F 00 09 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "04"
+
+[[case]]
+name = "Pause new"
+returned = true
+cycles = 8376
+regs = "8A 00 A2 A3 7F FF 00 05 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B7 = "8A"
+00B9 = "32"
+00BB = "32"
+00BD = "04"
+0130 = "8A"
+
+[[case]]
+name = "Sound new"
+returned = true
+cycles = 8396
+regs = "89 00 A2 A3 7F FF 00 06 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B7 = "89"
+00B9 = "32"
+00BB = "32"
+00BD = "04"
+0130 = "89"
+
+[[case]]
+name = "nothing, scan due"
+returned = true
+cycles = 8518
+regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B7 = "00"
+00BD = "04"
+
+[[case]]
+name = "nothing, buttons off"
+returned = true
+cycles = 7418
+regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "06"
+
+[[case]]
+name = "nothing, touch off"
+returned = true
+cycles = 1460
+regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "05"
+
+[[case]]
+name = "nothing, both off"
+returned = true
+cycles = 360
+regs = "00 00 A2 0D A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "07"
+
+[[case]]
+name = "B new, touch off"
+returned = true
+cycles = 1238
+regs = "8C 00 A2 A3 FF 7F 00 08 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B7 = "8C"
+00B9 = "32"
+00BB = "32"
+00BD = "05"
+0130 = "8C"
+
+[[case]]
+name = "Right new, queued event"
+returned = true
+cycles = 8336
+regs = "91 00 A2 A3 7F FF 00 03 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B7 = "86"
+00B9 = "32"
+00BB = "34"
+00BD = "04"
+0132 = "86"

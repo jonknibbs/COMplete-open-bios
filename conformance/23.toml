@@ -1,0 +1,48 @@
+# Service 23 under the console's BIOS, run as a black box by `obios record 23`.
+# Do not edit; record again.
+probe = "23"
+service = "23"
+
+[[case]]
+name = "page 0"
+returned = true
+cycles = 906
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 0A 0A 1E 14 AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 6
+vram_area = ["page 0: 10,8-10,31"]
+vram_crc = "EA7FC2AF 00000000"
+
+[case.io]
+34 = "03"
+35 = "0A"
+36 = "0A"
+37 = "13"
+38 = "1D"
+39 = "0A"
+3A = "0A"
+3C = "04"
+
+[case.ram]
+
+[[case]]
+name = "zero width"
+returned = true
+cycles = 322
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 0A 0A 00 14 AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]

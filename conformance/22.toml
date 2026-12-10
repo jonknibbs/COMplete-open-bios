@@ -1,0 +1,108 @@
+# Service 22 under the console's BIOS, run as a black box by `obios record 22`.
+# Do not edit; record again.
+probe = "22"
+service = "22"
+
+[[case]]
+name = "48 x 32 at 0,0, page 0 shown"
+returned = true
+cycles = 772
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 00 00 30 20 AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 759
+vram_area = ["page 0: 0,0-46,31", "page 1: 0,0-47,31"]
+vram_crc = "2C0FFE3A 440440D9"
+
+[case.io]
+34 = "01"
+37 = "1E"
+38 = "2E"
+3D = "01"
+
+[case.ram]
+0091 = "E4"
+009D = "40"
+
+[[case]]
+name = "page 1 shown"
+returned = true
+cycles = 772
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 04 08 0A 14 AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 95
+vram_area = ["page 0: 4,8-13,27", "page 1: 4,8-12,27"]
+vram_crc = "B5A1F024 C447B962"
+
+[case.io]
+34 = "01"
+35 = "08"
+36 = "04"
+37 = "12"
+38 = "08"
+39 = "08"
+3A = "04"
+3D = "02"
+
+[case.ram]
+0091 = "E4"
+009D = "40"
+
+[[case]]
+name = "other palette"
+returned = true
+cycles = 772
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 02 05 09 07 AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 32
+vram_area = ["page 0: 2,4-9,11", "page 1: 2,4-9,11"]
+vram_crc = "03D60879 D2BA4388"
+
+[case.io]
+34 = "01"
+35 = "05"
+36 = "02"
+37 = "05"
+38 = "07"
+39 = "05"
+3A = "02"
+3D = "01"
+
+[case.ram]
+0091 = "1B"
+009D = "40"
+
+[[case]]
+name = "hidden page already drawn"
+returned = true
+cycles = 772
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 00 00 08 08 AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 30
+vram_area = ["page 0: 0,0-6,7", "page 1: 0,0-7,7"]
+vram_crc = "547C2562 3D479D4E"
+
+[case.io]
+34 = "01"
+37 = "06"
+38 = "06"
+3D = "01"
+
+[case.ram]
+0091 = "E4"
+009D = "40"

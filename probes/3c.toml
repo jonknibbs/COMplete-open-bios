@@ -1,0 +1,14 @@
+service = 0x3C
+note = "UART init: Timer0 from the rate index, URTC from the frame format, link left off"
+[[case]]
+name = "index 5, no parity"
+regs = { r0 = 0x25 }
+[[case]]
+name = "index 0"
+regs = { r0 = 0x00 }
+[[case]]
+name = "index 3, odd parity, two stop bits"
+regs = { r0 = 0x1B }
+[[case]]
+name = "index 7, high bits"
+regs = { r0 = 0xFF }

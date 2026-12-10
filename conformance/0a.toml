@@ -1,0 +1,32 @@
+# Service 0A under the console's BIOS, run as a black box by `obios record 0a`.
+# Do not edit; record again.
+probe = "0a"
+service = "0A"
+
+[[case]]
+name = "limit 2"
+returned = true
+cycles = 2303
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 02 03 AA AB E2 00 E2 02"
+carry = true
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 32
+vram_area = ["page 0: 16,24-31,31"]
+vram_crc = "0BD8286B 00000000"
+
+[case.io]
+34 = "03"
+35 = "D8"
+36 = "30"
+37 = "07"
+38 = "07"
+39 = "18"
+3A = "18"
+3C = "06"
+
+[case.ram]
+008D = "C8 A0 01 01"
+009A = "04 03"

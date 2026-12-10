@@ -1,0 +1,49 @@
+# Service 1B under the console's BIOS, run as a black box by `obios record 1b`.
+# Do not edit; record again.
+probe = "1b"
+service = "1B"
+
+[[case]]
+name = "colour 2 page 0"
+returned = true
+cycles = 1072
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 02 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 8000
+vram_area = ["page 0: 0,0-199,159"]
+vram_crc = "33ABC63A 00000000"
+
+[case.io]
+34 = "03"
+37 = "9F"
+38 = "C7"
+3C = "04"
+
+[case.ram]
+
+[[case]]
+name = "colour 3 page 1"
+returned = true
+cycles = 1070
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 13 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 8000
+vram_area = ["page 1: 0,0-199,159"]
+vram_crc = "00000000 B48BBFED"
+
+[case.io]
+34 = "03"
+37 = "9F"
+38 = "C7"
+3C = "04"
+3D = "03"
+
+[case.ram]

@@ -1,0 +1,36 @@
+service = 0x49
+note = "Tone control (the entry is read from cart RAM, which MMU2 doesn't map)"
+watch = ["0169-0176", "01A8-01AB", "00BC"]
+ignore_carry = true
+[[case]]
+name = "play A4 on channel 0"
+regs = { r0 = 0, r1 = 1 }
+ram = { "016A" = [0xE1, 0x00], "016E" = [0x20], "0169" = [0x06], "E100" = [0x3A, 0x40, 0x04], "01A8" = [5, 6, 1, 1], "0171" = [9, 9] }
+[[case]]
+name = "play note 30 on channel 1, channel 0 on"
+regs = { r0 = 1, r1 = 1 }
+ram = { "016C" = [0xE1, 0x00], "016F" = [0x20], "0169" = [0x09], "0175" = [2], "E100" = [0x30, 0x40, 0x00], "0040" = [0x89], "0042" = [0x10] }
+[[case]]
+name = "rest"
+regs = { r0 = 0, r1 = 1 }
+ram = { "016A" = [0xE1, 0x03], "0169" = [0x09], "E100" = [0, 0, 0, 0x80, 0x20, 0x02], "0040" = [0x89] }
+[[case]]
+name = "end of sequence"
+regs = { r0 = 0, r1 = 1 }
+ram = { "016A" = [0xE1, 0x00], "0169" = [0x0F], "E100" = [0x00, 0x20, 0x02], "0040" = [0x89] }
+[[case]]
+name = "stop channel 1"
+regs = { r0 = 1, r1 = 0 }
+ram = { "0169" = [0xFF], "0040" = [0x8B] }
+[[case]]
+name = "mute"
+regs = { r0 = 0, r1 = 3 }
+ram = { "0040" = [0x89] }
+[[case]]
+name = "unmute"
+regs = { r0 = 0, r1 = 4 }
+ram = { "00BC" = [0x20], "0040" = [0x09] }
+[[case]]
+name = "refresh"
+regs = { r0 = 0, r1 = 7 }
+ram = { "0040" = [0x08] }

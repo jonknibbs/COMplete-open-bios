@@ -1,0 +1,11 @@
+service = 0x45
+note = "Map bank"
+[[case]]
+name = "MMU3"
+regs = { r0 = 3, r2 = 0x21 }
+[[case]]
+name = "MMU4"
+regs = { r0 = 4, r2 = 0x22 }
+[[case]]
+name = "other"
+regs = { r0 = 1, r2 = 0x22 }

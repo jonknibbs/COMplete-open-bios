@@ -1,0 +1,60 @@
+# Service 71 under the console's BIOS, run as a black box by `obios record 71`.
+# Do not edit; record again.
+probe = "71"
+service = "71"
+
+[[case]]
+name = "opaque page 0"
+returned = true
+cycles = 1069
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 0A 14 05 08 10 0C 12 00"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+34 = "03"
+35 = "08"
+36 = "05"
+37 = "0B"
+38 = "0F"
+39 = "14"
+3A = "0A"
+3C = "12"
+
+[case.ram]
+0096 = "01"
+009D = "40"
+
+[[case]]
+name = "transparent page 1"
+returned = true
+cycles = 1071
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 1E 04 28 00 21 11 12 00"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+34 = "02"
+36 = "28"
+37 = "10"
+38 = "20"
+39 = "04"
+3A = "1E"
+3C = "12"
+3D = "03"
+
+[case.ram]
+0096 = "01"
+009D = "40"

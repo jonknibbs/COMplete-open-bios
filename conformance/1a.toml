@@ -1,0 +1,44 @@
+# Service 1A under the console's BIOS, run as a black box by `obios record 1a`.
+# Do not edit; record again.
+probe = "1a"
+service = "1A"
+
+[[case]]
+name = "mode 3"
+returned = true
+cycles = 350
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 03 A9 12 34 AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+009D = "40"
+01E8 = "12 34 20"
+
+[[case]]
+name = "mode 10"
+returned = true
+cycles = 350
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 0A A9 56 78 AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+009D = "40"
+01FD = "56 78 20"

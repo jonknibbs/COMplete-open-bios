@@ -1,0 +1,12 @@
+service = 0x70
+note = "56 from the other (empty) slot. Mapping a bank with no cart selected does nothing, so the stream comes from whatever MMU3/MMU4 held: the probe maps 26 and 24 there first"
+watch = ["FC00-FC1F", "0207"]
+
+[[case]]
+name = "compressed, 8 x 2"
+regs = { r8 = 0x08, r9 = 0x02, r10 = 0x00, r11 = 0x26, rr12 = 0x6000, r14 = 0x0A, r15 = 0x0A }
+ram = { "0027" = [0x26], "0028" = [0x24] }
+[[case]]
+name = "raw, 16 x 3, page 1"
+regs = { r8 = 0x10, r9 = 0x03, r10 = 0x09, r11 = 0x24, rr12 = 0x8000, r14 = 0x28, r15 = 0x28 }
+ram = { "0027" = [0x26], "0028" = [0x24] }

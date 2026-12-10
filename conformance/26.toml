@@ -1,0 +1,141 @@
+# Service 26 under the console's BIOS, run as a black box by `obios record 26`.
+# Do not edit; record again.
+probe = "26"
+service = "26"
+
+[[case]]
+name = "9 x 1 line, colour 1, page 0"
+returned = true
+cycles = 1063
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 14 1E 01 01 09 00 AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 9
+vram_area = ["page 0: 20,28-28,31"]
+vram_crc = "E5D435CA 00000000"
+
+[case.io]
+34 = "03"
+35 = "1E"
+36 = "14"
+38 = "08"
+39 = "1E"
+3A = "14"
+3C = "04"
+
+[case.ram]
+0091 = "06 55"
+009D = "40"
+
+[[case]]
+name = "box, colour 2, page 1"
+returned = true
+cycles = 1079
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 32 28 21 02 11 05 AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 153
+vram_area = ["page 1: 50,40-66,75"]
+vram_crc = "00000000 BDD39486"
+
+[case.io]
+34 = "03"
+35 = "28"
+36 = "32"
+37 = "20"
+38 = "10"
+39 = "28"
+3A = "32"
+3C = "04"
+3D = "03"
+
+[case.ram]
+0091 = "06 AA"
+009D = "40"
+
+[[case]]
+name = "colour 7 is 3"
+returned = true
+cycles = 1073
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 00 00 08 07 0C 00 AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 24
+vram_area = ["page 0: 0,0-11,7"]
+vram_crc = "66AE6654 00000000"
+
+[case.io]
+34 = "03"
+37 = "07"
+38 = "0B"
+3C = "04"
+
+[case.ram]
+0091 = "06 FF"
+009D = "40"
+
+[[case]]
+name = "colour 0 over a picture"
+returned = true
+cycles = 1045
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 01 02 06 00 05 00 AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 9
+vram_area = ["page 0: 1,0-5,7"]
+vram_crc = "965EAEDD 00000000"
+
+[case.io]
+34 = "03"
+35 = "02"
+36 = "01"
+37 = "05"
+38 = "04"
+39 = "02"
+3A = "01"
+3C = "04"
+
+[case.ram]
+0091 = "06"
+009D = "40"
+
+[[case]]
+name = "other palette kept"
+returned = true
+cycles = 1065
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 64 64 03 01 03 01 AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 3
+vram_area = ["page 1: 100,100-102,103"]
+vram_crc = "00000000 26FC92CC"
+
+[case.io]
+34 = "03"
+35 = "64"
+36 = "64"
+37 = "02"
+38 = "02"
+39 = "64"
+3A = "64"
+3C = "04"
+3D = "03"
+
+[case.ram]
+0091 = "06 55"
+009D = "40"

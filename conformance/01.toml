@@ -1,0 +1,290 @@
+# Service 01 under the console's BIOS, run as a black box by `obios record 01`.
+# Do not edit; record again.
+probe = "01"
+service = "01"
+
+[[case]]
+name = "origin"
+returned = true
+cycles = 1024
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 DB AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 16
+vram_area = ["page 0: 0,0-7,7"]
+vram_crc = "E2F18FD0 00000000"
+
+[case.io]
+34 = "03"
+35 = "D8"
+36 = "30"
+37 = "07"
+38 = "07"
+3C = "06"
+
+[case.ram]
+0080 = "01"
+0095 = "01 01"
+009A = "08"
+
+[[case]]
+name = "window offset, cursor 3,2"
+returned = true
+cycles = 1024
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 DB AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 24
+vram_area = ["page 0: 37,20-44,31"]
+vram_crc = "AA6832D3 00000000"
+
+[case.io]
+34 = "03"
+35 = "D8"
+36 = "30"
+37 = "07"
+38 = "07"
+39 = "17"
+3A = "25"
+3C = "06"
+
+[case.ram]
+0080 = "04"
+0095 = "01 01"
+009A = "08"
+
+[[case]]
+name = "wrap at right edge"
+returned = true
+cycles = 1101
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 DB AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 16
+vram_area = ["page 0: 32,8-39,15"]
+vram_crc = "D69B0562 00000000"
+
+[case.io]
+34 = "03"
+35 = "D8"
+36 = "30"
+37 = "07"
+38 = "07"
+39 = "08"
+3A = "20"
+3C = "06"
+
+[case.ram]
+0080 = "00 02"
+0095 = "01 01"
+009A = "08"
+
+[[case]]
+name = "stays on the last row"
+returned = true
+cycles = 1101
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 DB AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 16
+vram_area = ["page 0: 32,32-39,39"]
+vram_crc = "0AD81AB8 00000000"
+
+[case.io]
+34 = "03"
+35 = "D8"
+36 = "30"
+37 = "07"
+38 = "07"
+39 = "20"
+3A = "20"
+3C = "06"
+
+[case.ram]
+0080 = "00"
+0095 = "01 01"
+009A = "08"
+
+[[case]]
+name = "cursor beyond the window"
+returned = true
+cycles = 1024
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 DB AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 16
+vram_area = ["page 0: 56,8-63,15"]
+vram_crc = "65C183BE 00000000"
+
+[case.io]
+34 = "03"
+35 = "D8"
+36 = "30"
+37 = "07"
+38 = "07"
+39 = "08"
+3A = "38"
+3C = "06"
+
+[case.ram]
+0080 = "08"
+0095 = "01 01"
+009A = "08"
+
+[[case]]
+name = "colours F1 B2"
+returned = true
+cycles = 1024
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 DB AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 16
+vram_area = ["page 0: 8,8-15,15"]
+vram_crc = "3E03819A 00000000"
+
+[case.io]
+34 = "03"
+35 = "D8"
+36 = "30"
+37 = "07"
+38 = "07"
+39 = "08"
+3A = "08"
+3C = "06"
+
+[case.ram]
+0080 = "02"
+0095 = "01 01"
+009A = "08"
+
+[[case]]
+name = "transparent"
+returned = true
+cycles = 1044
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 DB AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 16
+vram_area = ["page 0: 8,8-15,15"]
+vram_crc = "34CCCC6C 00000000"
+
+[case.io]
+34 = "02"
+35 = "D8"
+36 = "30"
+37 = "07"
+38 = "07"
+39 = "08"
+3A = "08"
+3C = "06"
+
+[case.ram]
+0080 = "02"
+0095 = "01 01"
+009A = "08"
+
+[[case]]
+name = "page 1 by 0206"
+returned = true
+cycles = 1026
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 DB AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 16
+vram_area = ["page 1: 16,16-23,23"]
+vram_crc = "00000000 C5D1096C"
+
+[case.io]
+34 = "03"
+35 = "D8"
+36 = "30"
+37 = "07"
+38 = "07"
+39 = "10"
+3A = "10"
+3C = "06"
+3D = "03"
+
+[case.ram]
+0080 = "03"
+0095 = "01 01"
+009A = "08"
+
+[[case]]
+name = "mode 1"
+returned = true
+cycles = 1030
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 00 AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 32
+vram_area = ["page 0: 16,48-23,63"]
+vram_crc = "CB651AB9 00000000"
+
+[case.io]
+34 = "03"
+36 = "40"
+37 = "0F"
+38 = "07"
+39 = "30"
+3A = "10"
+3C = "06"
+
+[case.ram]
+0080 = "03"
+0095 = "01 01"
+009A = "10"
+
+[[case]]
+name = "code 00"
+returned = true
+cycles = 1024
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 00 AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 16
+vram_area = ["page 0: 16,16-23,23"]
+vram_crc = "C5D1096C 00000000"
+
+[case.io]
+34 = "03"
+37 = "07"
+38 = "07"
+39 = "10"
+3A = "10"
+3C = "06"
+
+[case.ram]
+0080 = "03"
+0095 = "01 01"
+009A = "08"

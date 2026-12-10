@@ -1,0 +1,79 @@
+# Service 2E under the console's BIOS, run as a black box by `obios record 2e`.
+# Do not edit; record again.
+probe = "2e"
+service = "2E"
+
+[[case]]
+name = "colour 1 page 0"
+returned = true
+cycles = 1032
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 0A 0A 1E 14 01 AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 180
+vram_area = ["page 0: 10,8-39,31"]
+vram_crc = "F9D33766 00000000"
+
+[case.io]
+34 = "03"
+35 = "0A"
+36 = "0A"
+37 = "13"
+38 = "1D"
+39 = "0A"
+3A = "0A"
+3C = "04"
+
+[case.ram]
+
+[[case]]
+name = "colour 3 page 1"
+returned = true
+cycles = 1044
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 00 00 C8 A0 13 AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 8000
+vram_area = ["page 1: 0,0-199,159"]
+vram_crc = "00000000 B48BBFED"
+
+[case.io]
+34 = "03"
+37 = "9F"
+38 = "C7"
+3C = "04"
+3D = "03"
+
+[case.ram]
+
+[[case]]
+name = "colour 2, odd rows"
+returned = true
+cycles = 1046
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 05 03 07 09 02 AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 21
+vram_area = ["page 0: 5,0-11,11"]
+vram_crc = "72198DBA 00000000"
+
+[case.io]
+34 = "03"
+35 = "03"
+36 = "05"
+37 = "08"
+38 = "06"
+39 = "03"
+3A = "05"
+3C = "04"
+
+[case.ram]

@@ -1,0 +1,124 @@
+# Service 3D under the console's BIOS, run as a black box by `obios record 3d`.
+# Do not edit; record again.
+probe = "3d"
+service = "3D"
+
+[[case]]
+name = "both rings, own sizes, enabled"
+returned = true
+cycles = 635
+regs = "18 A1 E2 00 E3 00 A6 A7 00 FF 00 FF AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+10 = "08"
+2E = "18"
+
+[case.ram]
+00A0 = "E3"
+00A2 = "E3"
+00AE = "E2"
+00B1 = "3F"
+011E = "E2"
+0190 = "E2"
+0192 = "E3"
+0195 = "FF"
+0197 = "FF"
+
+[[case]]
+name = "default rings, not enabled"
+returned = true
+cycles = 440
+regs = "00 A1 01 88 E3 00 A6 A7 00 08 00 08 AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00A0 = "E3"
+00A2 = "E3"
+00AE = "01 80"
+00B1 = "14"
+011E = "01 80"
+0190 = "01 80 E3"
+0195 = "08"
+0197 = "08"
+
+[[case]]
+name = "enable only"
+returned = true
+cycles = 505
+regs = "18 A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+10 = "08"
+2E = "18"
+
+[case.ram]
+00B1 = "03"
+
+[[case]]
+name = "receive only, transmit ring own"
+returned = true
+cycles = 573
+regs = "08 A1 E2 00 A4 A5 A6 A7 00 10 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+10 = "08"
+2E = "08"
+
+[case.ram]
+00AE = "E2"
+00B1 = "FE"
+011E = "E2"
+0190 = "E2"
+0195 = "10"
+
+[[case]]
+name = "off"
+returned = true
+cycles = 294
+regs = "00 A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B1 = "1C"

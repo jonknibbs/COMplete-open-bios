@@ -1,0 +1,41 @@
+# Service 38 under the console's BIOS, run as a black box by `obios record 38`.
+# Do not edit; record again.
+probe = "38"
+service = "38"
+
+[[case]]
+name = "valid"
+returned = false
+cycles = 27692880
+regs = "-- -- 1F A3 A4 A5 A6 -- A8 A9 AA AB AC AD AE --"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+0124 = "12 0C 1F"
+
+[[case]]
+name = "bad month"
+returned = false
+cycles = 27692878
+regs = "-- -- 01 A3 A4 A5 A6 -- A8 A9 AA AB AC AD AE --"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FB"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]

@@ -1,0 +1,80 @@
+# Service 21 under the console's BIOS, run as a black box by `obios record 21`.
+# Do not edit; record again.
+probe = "21"
+service = "21"
+
+[[case]]
+name = "colour 0"
+returned = true
+cycles = 199
+regs = "A0 A1 A2 00 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+3B = "00"
+
+[case.ram]
+
+[[case]]
+name = "colour 1"
+returned = true
+cycles = 217
+regs = "A0 A1 A2 55 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+3B = "55"
+
+[case.ram]
+
+[[case]]
+name = "colour 2"
+returned = true
+cycles = 231
+regs = "A0 A1 A2 AA A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+3B = "AA"
+
+[case.ram]
+
+[[case]]
+name = "colour 7"
+returned = true
+cycles = 227
+regs = "A0 A1 A2 FF A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+3B = "FF"
+
+[case.ram]

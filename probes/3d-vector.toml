@@ -1,0 +1,10 @@
+service = 0x3D
+note = "Open link: the UART vector (bits 6-7), link not enabled"
+watch = ["0100-0101", "00B1", "0190-0197"]
+ignore_carry = true
+[[case]]
+name = "vector rr2"
+regs = { r0 = 0xC0, rr2 = 0xE100 }
+[[case]]
+name = "vector after the default receive ring"
+regs = { r0 = 0xD0, rr2 = 0xE100, rr4 = 0xE300 }

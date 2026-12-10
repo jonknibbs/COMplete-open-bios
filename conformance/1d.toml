@@ -1,0 +1,253 @@
+# Service 1D under the console's BIOS, run as a black box by `obios record 1d`.
+# Do not edit; record again.
+probe = "1d"
+service = "1D"
+
+[[case]]
+name = "opaque page 0"
+returned = true
+cycles = 824
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 0A 14 05 08 10 0C 12 00"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 48
+vram_area = ["page 0: 10,20-25,31"]
+vram_crc = "5B4EE0E8 00000000"
+
+[case.io]
+34 = "03"
+35 = "08"
+36 = "05"
+37 = "0B"
+38 = "0F"
+39 = "14"
+3A = "0A"
+3C = "12"
+
+[case.ram]
+0096 = "01"
+009D = "40"
+
+[[case]]
+name = "transparent page 1"
+returned = true
+cycles = 826
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 1E 04 28 00 21 11 12 00"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 156
+vram_area = ["page 1: 30,4-62,23"]
+vram_crc = "00000000 6FC2593E"
+
+[case.io]
+34 = "02"
+36 = "28"
+37 = "10"
+38 = "20"
+39 = "04"
+3A = "1E"
+3C = "12"
+3D = "03"
+
+[case.ram]
+0096 = "01"
+009D = "40"
+
+[[case]]
+name = "shown page"
+returned = true
+cycles = 824
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 00 00 00 00 08 08 12 00"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 15
+vram_area = ["page 0: 0,0-7,7"]
+vram_crc = "411B8303 00000000"
+
+[case.io]
+34 = "03"
+37 = "07"
+38 = "07"
+3C = "12"
+
+[case.ram]
+0096 = "01"
+009D = "40"
+
+[[case]]
+name = "mirror"
+returned = true
+cycles = 849
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 64 32 1A 03 14 0A 12 40"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 58
+vram_area = ["page 0: 100,48-119,59"]
+vram_crc = "ADC40634 00000000"
+
+[case.io]
+34 = "13"
+35 = "03"
+36 = "1A"
+37 = "09"
+38 = "13"
+39 = "32"
+3A = "64"
+3C = "12"
+
+[case.ram]
+0096 = "01"
+009D = "40"
+
+[[case]]
+name = "flip"
+returned = true
+cycles = 849
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 64 32 07 0C 14 0A 12 80"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 59
+vram_area = ["page 0: 100,48-119,59"]
+vram_crc = "0485DC18 00000000"
+
+[case.io]
+34 = "0B"
+35 = "0C"
+36 = "07"
+37 = "09"
+38 = "13"
+39 = "32"
+3A = "64"
+3C = "12"
+
+[case.ram]
+0096 = "01"
+009D = "40"
+
+[[case]]
+name = "mirror and flip, transparent"
+returned = true
+cycles = 858
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 96 64 63 4F 28 32 12 C0"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 514
+vram_area = ["page 0: 150,100-189,151"]
+vram_crc = "A60E54E9 00000000"
+
+[case.io]
+34 = "1A"
+35 = "4F"
+36 = "63"
+37 = "31"
+38 = "27"
+39 = "64"
+3A = "96"
+3C = "12"
+
+[case.ram]
+0096 = "01"
+009D = "40"
+
+[[case]]
+name = "silhouette"
+returned = true
+cycles = 828
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 0C 0C 0C 0C 1E 1E 12 00"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+34 = "02"
+35 = "0C"
+36 = "0C"
+37 = "1D"
+38 = "1D"
+39 = "0C"
+3A = "0C"
+3C = "12"
+
+[case.ram]
+0096 = "01"
+009D = "40"
+
+[[case]]
+name = "palette rotation 1"
+returned = true
+cycles = 841
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 3C 3C 01 02 19 19 12 00"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 153
+vram_area = ["page 0: 60,60-84,87"]
+vram_crc = "4579D242 00000000"
+
+[case.io]
+34 = "03"
+35 = "02"
+36 = "01"
+37 = "18"
+38 = "18"
+39 = "3C"
+3A = "3C"
+3C = "12"
+
+[case.ram]
+0096 = "01"
+009D = "40"
+
+[[case]]
+name = "palette rotation 3, page 1"
+returned = true
+cycles = 879
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 3C 3C 01 02 19 19 12 00"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+34 = "03"
+35 = "02"
+36 = "01"
+37 = "18"
+38 = "18"
+39 = "3C"
+3A = "3C"
+3C = "12"
+3D = "03"
+
+[case.ram]
+0096 = "01"
+009D = "40"

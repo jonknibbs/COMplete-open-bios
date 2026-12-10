@@ -1,0 +1,180 @@
+# Service 49 under the console's BIOS, run as a black box by `obios record 49`.
+# Do not edit; record again.
+probe = "49"
+service = "49"
+
+[[case]]
+name = "play A4 on channel 0"
+returned = true
+cycles = 1310
+regs = "00 01 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+40 = "89"
+46 = "01"
+47 = "63"
+4E = "80"
+
+[case.ram]
+0169 = "0F"
+0170 = "01 00"
+0173 = "04"
+0175 = "02"
+01A8 = "00"
+01AA = "00"
+
+[[case]]
+name = "play note 30 on channel 1, channel 0 on"
+returned = true
+cycles = 1462
+regs = "01 01 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+40 = "8B"
+48 = "02"
+49 = "77"
+4E = "80"
+
+[case.ram]
+0169 = "99"
+0170 = "10"
+0175 = "03"
+
+[[case]]
+name = "rest"
+returned = true
+cycles = 708
+regs = "00 01 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+40 = "88"
+
+[case.ram]
+0169 = "01"
+0170 = "01"
+0173 = "02"
+
+[[case]]
+name = "end of sequence"
+returned = true
+cycles = 703
+regs = "00 01 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+40 = "00"
+
+[case.ram]
+0169 = "06"
+0170 = "01"
+0173 = "02"
+
+[[case]]
+name = "stop channel 1"
+returned = true
+cycles = 307
+regs = "01 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+40 = "81"
+
+[case.ram]
+0169 = "6F"
+
+[[case]]
+name = "mute"
+returned = true
+cycles = 246
+regs = "00 03 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+40 = "09"
+
+[case.ram]
+00BC = "20"
+
+[[case]]
+name = "unmute"
+returned = true
+cycles = 270
+regs = "00 04 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+40 = "89"
+
+[case.ram]
+00BC = "00"
+
+[[case]]
+name = "refresh"
+returned = true
+cycles = 258
+regs = "00 07 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+40 = "88"
+
+[case.ram]

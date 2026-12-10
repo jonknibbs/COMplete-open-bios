@@ -1,0 +1,63 @@
+# Service 18 under the console's BIOS, run as a black box by `obios record 18`.
+# Do not edit; record again.
+probe = "18"
+service = "18"
+
+[[case]]
+name = "mode 0"
+returned = true
+cycles = 346
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 00 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+0087 = "08 08 06"
+
+[[case]]
+name = "mode 1"
+returned = true
+cycles = 364
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 01 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+0087 = "08 10 06 40"
+009E = "01"
+
+[[case]]
+name = "mode 2"
+returned = true
+cycles = 360
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 02 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+0087 = "10 10 06 C0"
+009E = "02"

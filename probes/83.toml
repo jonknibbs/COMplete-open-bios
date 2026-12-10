@@ -1,0 +1,9 @@
+service = 0x83
+note = "Pause pop-up off"
+watch = ["00A8"]
+[[case]]
+name = "set"
+ram = { "00A8" = [0x08] }
+[[case]]
+name = "others set"
+ram = { "00A8" = [0x28] }

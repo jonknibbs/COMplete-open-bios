@@ -1,0 +1,6 @@
+service = 0x54
+note = "Show page 1"
+watch = ["0094"]
+[[case]]
+name = "show 1"
+ram = { "0094" = [0], "0030" = [0xB0] }

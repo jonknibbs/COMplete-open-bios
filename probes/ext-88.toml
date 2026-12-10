@@ -1,0 +1,39 @@
+service = 0x88
+note = "Draw number at the text cursor"
+watch = ["0080-0081"]
+vram = "ignore"
+[[case]]
+name = "42 in 4"
+regs = { rr0 = 0x002A, r2 = 4 }
+ram = { "0080" = [0, 0], "0082" = [0, 0, 200, 160], "0087" = [8, 8, 6, 0], "009E" = [0] }
+expect = { rr0 = 0x002A, r2 = 4, r10 = 0xAA }
+expect_carry = false
+expect_ram = { "0080" = [4] }
+[[case]]
+name = "12345 in 0"
+regs = { rr0 = 0x3039, r2 = 0 }
+ram = { "0080" = [0, 0], "0082" = [0, 0, 200, 160], "0087" = [8, 8, 6, 0], "009E" = [0] }
+expect = { rr0 = 0x3039, r2 = 0, r10 = 0xAA }
+expect_carry = false
+expect_ram = { "0080" = [5] }
+[[case]]
+name = "7 in 0"
+regs = { rr0 = 0x0007, r2 = 0 }
+ram = { "0080" = [0, 0], "0082" = [0, 0, 200, 160], "0087" = [8, 8, 6, 0], "009E" = [0] }
+expect = { rr0 = 0x0007, r2 = 0, r10 = 0xAA }
+expect_carry = false
+expect_ram = { "0080" = [1] }
+[[case]]
+name = "12345 in 2"
+regs = { rr0 = 0x3039, r2 = 2 }
+ram = { "0080" = [0, 0], "0082" = [0, 0, 200, 160], "0087" = [8, 8, 6, 0], "009E" = [0] }
+expect = { rr0 = 0x3039, r2 = 2, r10 = 0xAA }
+expect_carry = false
+expect_ram = { "0080" = [5] }
+[[case]]
+name = "0 in 3"
+regs = { rr0 = 0x0000, r2 = 3 }
+ram = { "0080" = [0, 0], "0082" = [0, 0, 200, 160], "0087" = [8, 8, 6, 0], "009E" = [0] }
+expect = { rr0 = 0x0000, r2 = 3, r10 = 0xAA }
+expect_carry = false
+expect_ram = { "0080" = [3] }

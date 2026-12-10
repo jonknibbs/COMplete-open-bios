@@ -1,0 +1,14 @@
+service = 0x21
+note = "Solid palette"
+[[case]]
+name = "colour 0"
+regs = { r3 = 0 }
+[[case]]
+name = "colour 1"
+regs = { r3 = 1 }
+[[case]]
+name = "colour 2"
+regs = { r3 = 2 }
+[[case]]
+name = "colour 7"
+regs = { r3 = 7 }

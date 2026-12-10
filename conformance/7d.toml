@@ -1,0 +1,23 @@
+# Service 7D under the console's BIOS, run as a black box by `obios record 7d`.
+# Do not edit; record again.
+probe = "7d"
+service = "7D"
+
+[[case]]
+name = "off"
+returned = true
+cycles = 136
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00A8 = "20"

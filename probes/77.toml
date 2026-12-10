@@ -1,0 +1,11 @@
+service = 0x77
+note = "Write VRAM byte"
+watch = ["FC00-FC01"]
+[[case]]
+name = "page 0"
+regs = { rr8 = 0xA123, r10 = 0x5A }
+ram = { "FC00" = [0, 0x77] }
+[[case]]
+name = "page 1"
+regs = { rr8 = 0xC456, r10 = 0xA5 }
+ram = { "FC00" = [0, 0x3C] }

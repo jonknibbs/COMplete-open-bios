@@ -1,0 +1,72 @@
+# Service 61 under the console's BIOS, run as a black box by `obios record 61`.
+# Do not edit; record again.
+probe = "61"
+service = "61"
+
+[[case]]
+name = "opaque from bank 12"
+returned = true
+cycles = 255
+regs = "14 1E A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 40
+vram_area = ["page 0: 30,20-39,35"]
+vram_crc = "505A31E1 00000000"
+
+[case.io]
+34 = "03"
+39 = "14"
+3A = "1E"
+3C = "12"
+
+[case.ram]
+
+[[case]]
+name = "transparent, page 1 by DMVP"
+returned = true
+cycles = 255
+regs = "05 06 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 48
+vram_area = ["page 0: 6,4-15,23"]
+vram_crc = "48020F03 00000000"
+
+[case.io]
+34 = "02"
+39 = "05"
+3A = "06"
+3C = "12"
+3D = "00"
+
+[case.ram]
+
+[[case]]
+name = "page 1 shown"
+returned = true
+cycles = 257
+regs = "32 3C A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 48
+vram_area = ["page 1: 60,48-69,67"]
+vram_crc = "00000000 141E7E03"
+
+[case.io]
+34 = "03"
+39 = "32"
+3A = "3C"
+3C = "12"
+3D = "03"
+
+[case.ram]

@@ -1,0 +1,82 @@
+# Service 05 under the console's BIOS, run as a black box by `obios record 05`.
+# Do not edit; record again.
+probe = "05"
+service = "05"
+
+[[case]]
+name = "three"
+returned = true
+cycles = 2715
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB E2 00 E2 04"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 48
+vram_area = ["page 0: 8,8-31,15"]
+vram_crc = "9E9F6F1B 00000000"
+
+[case.io]
+34 = "03"
+35 = "D8"
+36 = "30"
+37 = "07"
+38 = "07"
+39 = "08"
+3A = "18"
+3C = "06"
+
+[case.ram]
+0080 = "04"
+009A = "08"
+009F = "FF"
+
+[[case]]
+name = "empty"
+returned = true
+cycles = 330
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB E2 00 E2 01"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+009D = "40"
+009F = "FF"
+
+[[case]]
+name = "wraps"
+returned = true
+cycles = 3587
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB E2 00 E2 05"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 64
+vram_area = ["page 0: 0,0-39,15"]
+vram_crc = "54967E14 00000000"
+
+[case.io]
+34 = "03"
+35 = "D8"
+36 = "30"
+37 = "07"
+38 = "07"
+39 = "08"
+3A = "08"
+3C = "06"
+
+[case.ram]
+0080 = "02 01"
+009A = "08"
+009F = "FF"

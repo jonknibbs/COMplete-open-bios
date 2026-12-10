@@ -1,0 +1,11 @@
+service = 0x2D
+note = "Background colour"
+watch = ["009C", "009D"]
+[[case]]
+name = "1"
+regs = { r8 = 0x01 }
+ram = { "009C" = [0xC0] }
+[[case]]
+name = "3 over 2"
+regs = { r8 = 0x03 }
+ram = { "009C" = [0x42] }

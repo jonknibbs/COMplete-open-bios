@@ -1,0 +1,24 @@
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[workspace.dependencies]
+# The emulator, COMplete, pinned to a release, as the studio pins it.
+gc-core = { git = "https://github.com/jonknibbs/COMplete", tag = "v0.1.0" }
+# The studio's assembler and cart packer, which build the BIOS and the probe cart.
+gc-asm = { git = "https://github.com/jonknibbs/gamecom-studio", rev = "100f6e796f2db8cb2afc58d43b3f395798212060" }
+gc-pack = { git = "https://github.com/jonknibbs/gamecom-studio", rev = "100f6e796f2db8cb2afc58d43b3f395798212060" }
+serde = { version = "1", features = ["derive"] }
+toml = "1"
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3

@@ -1,0 +1,32 @@
+# Service 07 under the console's BIOS, run as a black box by `obios record 07`.
+# Do not edit; record again.
+probe = "07"
+service = "07"
+
+[[case]]
+name = "spaces"
+returned = true
+cycles = 3420
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB E2 00 E2 04"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 48
+vram_area = ["page 0: 8,8-31,15"]
+vram_crc = "9E9F6F1B 00000000"
+
+[case.io]
+34 = "03"
+36 = "08"
+37 = "07"
+38 = "07"
+39 = "08"
+3A = "18"
+3C = "06"
+
+[case.ram]
+0080 = "04"
+009A = "08"
+009F = "FF"

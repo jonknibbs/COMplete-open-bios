@@ -1,0 +1,83 @@
+; The open BIOS. A clean-room replacement for the console's BIOS, written from
+; docs/bios-spec.md and black-box conformance results (docs/plan.md). No Tiger code or data.
+;
+; It builds two images: the 4 KiB internal ROM (internal.s) and the 256 KiB kernel. Kernel
+; bank 2 stays mapped at 2000-3FFF (MMU1): carts jump to three addresses in it, the gate
+; (20F1), the interrupt tail (2142) and the event post (22FA), and the internal ROM enters it
+; at fixed points (vectors.s). Service code that doesn't fit in bank 2 goes in kernel banks 5-8
+; and runs at MMU2 (4000-5FFF) through a `far2` stub (gate.s); bank 3 holds the BIOS's own
+; screens, run at MMU4.
+
+        .kernel
+        .include "defs.s"
+        .include "internal.s"
+
+        .bank KERNEL_BANK
+        .org $2000
+        .db "Open BIOS", 0
+        .include "vectors.s"    ; 202F-2056 fixed, then the interrupt stubs
+
+        .org $20F0              ; with 2580 and kernel bank 4's first byte, sums to 00
+        .db (0 - hi(svc_uart_receive)) & $FF
+        .include "gate.s"       ; 20F1, 2142, 22FA, then the dispatcher
+
+        .include "table.s"      ; 2500-2609
+        .include "events.s"
+        .include "irq.s"
+        .include "graphics.s"
+        .include "text.s"
+        .include "graphics2.s"
+        .include "timers.s"
+        .include "system.s"
+        .include "boot.s"
+        .include "shell.s"
+        .include "sound.s"
+        .include "uart.s"
+        .include "extras.s"
+
+        .bank 3                 ; at MMU4 while the BIOS itself runs
+        .org $8000
+        .include "menu.s"
+        .include "power.s"
+        .include "carts.s"
+
+        .bank 4
+        .org $4000
+        .db 0                   ; kernel bank 4's first byte (spec 1.8)
+
+        .bank 5                 ; far2 services, at MMU2 while they run (gate.s)
+        .org $4000
+        .include "far2.s"
+
+        .bank 6                 ; system dialogs and pop-ups, at MMU2 (far2 stubs, system.s)
+        .org $4000
+        .include "sysfar.s"
+
+        .bank 7                 ; more far2 code (gate.s): the save records
+        .org $4000
+        .include "save.s"
+
+        .bank $0A               ; our art on sheet DMBR 05: Lights Out blits it (spec 6, Text)
+        .org $4000
+        .incbin "art-sheet-0.bin"
+        .bank $0B
+        .org $4000
+        .incbin "art-sheet-1.bin"
+
+        .bank $0C               ; the built-in font sheet, DMBR 06 (spec section 6, Text)
+        .org $4000
+        .incbin "font-sheet-0.bin"
+        .bank $0D
+        .org $4000
+        .incbin "font-sheet-1.bin"
+
+        .bank SND_BANK          ; the sound tables and the click (sound.rs; spec 6, Sound)
+        .org ADPCM_STEP
+        .incbin "soundtab.bin"
+        .org $8000 + $1DC6      ; kernel 3FDC6: the click 4E plays (and Duke Nukem 3D)
+        .incbin "click.snd"
+        .bank $16               ; the samples Lights Out plays from kernel 2D023 and 2D6D4
+        .org $8000 + $1023
+        .incbin "blip.snd"
+        .org $8000 + $16D4
+        .incbin "chime.snd"

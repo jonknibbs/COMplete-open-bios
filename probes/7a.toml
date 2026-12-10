@@ -1,0 +1,19 @@
+service = 0x7A
+note = "Select key lines (P1 and P2 read as inputs and aren't compared; P3 bit 4 is). P3C and P3 are set first, so P3's input bits read the same under both BIOSes"
+ignore_carry = true
+[[case]]
+name = "line 0"
+regs = { r0 = 0x01, r1 = 0 }
+ram = { "0023" = [0xA2], "0017" = [0x7F] }
+[[case]]
+name = "bit 14"
+regs = { r0 = 0, r1 = 0x40 }
+ram = { "0023" = [0xA2], "0017" = [0x7F] }
+[[case]]
+name = "bit 15"
+regs = { r0 = 0, r1 = 0x80 }
+ram = { "0023" = [0xA2], "0017" = [0x7F] }
+[[case]]
+name = "mixed"
+regs = { r0 = 0x34, r1 = 0x52 }
+ram = { "0023" = [0xA2], "0017" = [0x7F] }

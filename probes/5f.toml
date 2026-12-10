@@ -1,0 +1,40 @@
+service = 0x5F
+note = "Mode-2 code"
+watch = ["009E"]
+ignore_carry = true
+[[case]]
+name = "A mode 2"
+regs = { r2 = 0x41 }
+ram = { "009E" = [0x02] }
+[[case]]
+name = "a mode 2"
+regs = { r2 = 0x61 }
+ram = { "009E" = [0x02] }
+[[case]]
+name = "space"
+regs = { r2 = 0x20 }
+ram = { "009E" = [0x02] }
+[[case]]
+name = "5 mode 2"
+regs = { r2 = 0x35 }
+ram = { "009E" = [0x02] }
+[[case]]
+name = "colon"
+regs = { r2 = 0x3A }
+ram = { "009E" = [0x02] }
+[[case]]
+name = "bracket"
+regs = { r2 = 0x5B }
+ram = { "009E" = [0x02] }
+[[case]]
+name = "tilde"
+regs = { r2 = 0x7E }
+ram = { "009E" = [0x02] }
+[[case]]
+name = "A mode 0"
+regs = { r2 = 0x41 }
+ram = { "009E" = [0x00] }
+[[case]]
+name = "bang"
+regs = { r2 = 0x21 }
+ram = { "009E" = [0x02] }

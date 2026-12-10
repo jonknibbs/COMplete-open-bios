@@ -1,0 +1,22 @@
+# Service 35 under the console's BIOS, run as a black box by `obios record 35`.
+# Do not edit; record again.
+probe = "35"
+service = "35"
+
+[[case]]
+name = "time"
+returned = true
+cycles = 177
+regs = "0D 2D 1E A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]

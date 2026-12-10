@@ -1,0 +1,76 @@
+# Service 76 under the console's BIOS, run as a black box by `obios record 76`.
+# Do not edit; record again.
+probe = "76"
+service = "76"
+
+[[case]]
+name = "page 0"
+returned = true
+cycles = 560
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 A1 23 AA 5A FC 01 AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+34 = "07"
+35 = "2C"
+36 = "07"
+37 = "07"
+3A = "F0"
+
+[case.ram]
+FC00 = "5A C3"
+
+[[case]]
+name = "page 1"
+returned = true
+cycles = 556
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 C2 00 AA 12 FC 01 AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+34 = "07"
+35 = "80"
+36 = "0C"
+37 = "07"
+3A = "F0"
+3D = "03"
+
+[case.ram]
+FC00 = "12 34"
+
+[[case]]
+name = "end of a column"
+returned = true
+cycles = 560
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 A0 27 AA 81 FC 01 AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+34 = "07"
+35 = "9C"
+37 = "07"
+3A = "F0"
+
+[case.ram]
+FC00 = "81 7E"

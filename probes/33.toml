@@ -1,0 +1,12 @@
+service = 0x33
+note = "Load sample: r4 = the header's bank; the player registers (bank 38) are not visible to a probe"
+ignore_carry = true
+[[case]]
+name = "cart address"
+regs = { r0 = 0x55, r1 = 0x04, rr2 = 0x8000 }
+[[case]]
+name = "kernel click"
+regs = { r1 = 0x03, rr2 = 0xFDC6 }
+[[case]]
+name = "end of a bank"
+regs = { r1 = 0x04, rr2 = 0x9FFE }

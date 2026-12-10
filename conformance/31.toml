@@ -1,0 +1,61 @@
+# Service 31 under the console's BIOS, run as a black box by `obios record 31`.
+# Do not edit; record again.
+probe = "31"
+service = "31"
+
+[[case]]
+name = "first free"
+returned = true
+cycles = 616
+regs = "00 23 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+0150 = "01 01 23"
+
+[[case]]
+name = "skips one whose event is queued"
+returned = true
+cycles = 1010
+regs = "02 07 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+0156 = "01"
+0158 = "07"
+
+[[case]]
+name = "none free"
+returned = true
+cycles = 552
+regs = "FF 07 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]

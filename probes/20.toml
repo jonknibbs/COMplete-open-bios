@@ -1,0 +1,6 @@
+service = 0x20
+note = "Copy within the shown page"
+[[case]]
+name = "copy"
+regs = { r8 = 0, r9 = 0, r10 = 4, r11 = 8, r12 = 50, r13 = 40 }
+ram = { "A000" = [0x1B, 0xE4], "A028" = [0x93, 0x39], "A050" = [0xFF, 0x00], "A078" = [0x55, 0xAA], "0094" = [0], "0030" = [0xB0] }

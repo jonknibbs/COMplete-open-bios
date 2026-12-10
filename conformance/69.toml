@@ -1,0 +1,131 @@
+# Service 69 under the console's BIOS, run as a black box by `obios record 69`.
+# Do not edit; record again.
+probe = "69"
+service = "69"
+
+[[case]]
+name = "window at 0,0, cursor 3,2"
+returned = true
+cycles = 2320
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 00 00 C8 10 AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 840
+vram_area = ["page 0: 0,0-193,23"]
+vram_crc = "8396B69A 00000000"
+
+[case.io]
+34 = "03"
+37 = "0F"
+38 = "C7"
+3C = "04"
+
+[case.ram]
+0091 = "06"
+009A = "E4"
+009D = "40"
+
+[[case]]
+name = "window at 16,24, cursor 5,4"
+returned = true
+cycles = 2320
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 10 18 78 20 AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 960
+vram_area = ["page 0: 16,24-135,55"]
+vram_crc = "51063C2F 00000000"
+
+[case.io]
+34 = "03"
+35 = "18"
+36 = "10"
+37 = "1F"
+38 = "77"
+39 = "18"
+3A = "10"
+3C = "04"
+
+[case.ram]
+0091 = "06"
+009A = "E4"
+009D = "40"
+
+[[case]]
+name = "cursor at row 0"
+returned = true
+cycles = 1746
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 0A 0A 64 00 AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 90
+vram_area = ["page 0: 10,0-39,11"]
+vram_crc = "C0200CAC 00000000"
+
+[case.io]
+34 = "03"
+36 = "0A"
+37 = "09"
+38 = "1D"
+3A = "0A"
+3C = "04"
+
+[case.ram]
+0091 = "06"
+009A = "E4"
+009D = "40"
+
+[[case]]
+name = "cell height 0"
+returned = true
+cycles = 892
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 00 00 18 00 AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+009A = "E4"
+009D = "40"
+
+[[case]]
+name = "page 1 shown"
+returned = true
+cycles = 2340
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 00 00 A0 10 AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 896
+vram_area = ["page 1: 0,0-159,31"]
+vram_crc = "00000000 852BA4B8"
+
+[case.io]
+34 = "03"
+37 = "0F"
+38 = "9F"
+3C = "04"
+3D = "03"
+
+[case.ram]
+0091 = "06"
+009A = "E4"
+009D = "40"

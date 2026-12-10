@@ -1,0 +1,76 @@
+# Service 46 under the console's BIOS, run as a black box by `obios record 46`.
+# Do not edit; record again.
+probe = "46"
+service = "46"
+
+[[case]]
+name = "6000 window"
+returned = true
+cycles = 263
+regs = "54 A1 A2 A3 A4 A5 A6 A7 60 05 20 AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+
+[[case]]
+name = "8000 window"
+returned = true
+cycles = 267
+regs = "15 A1 A2 A3 A4 A5 A6 A7 81 23 24 AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+
+[[case]]
+name = "RAM"
+returned = true
+cycles = 267
+regs = "11 A1 A2 A3 A4 A5 A6 A7 01 24 24 AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+
+[[case]]
+name = "cart RAM"
+returned = true
+cycles = 267
+regs = "9C A1 A2 A3 A4 A5 A6 A7 E1 05 25 AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]

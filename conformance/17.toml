@@ -1,0 +1,28 @@
+# Service 17 under the console's BIOS, run as a black box by `obios record 17`.
+# Do not edit; record again.
+probe = "17"
+service = "17"
+
+[[case]]
+name = "page 0"
+returned = true
+cycles = 912
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 1008
+vram_area = ["page 0: 0,0-71,55"]
+vram_crc = "733474C8 00000000"
+
+[case.io]
+34 = "03"
+37 = "9F"
+38 = "C7"
+3C = "04"
+
+[case.ram]
+009A = "E4"
+009D = "40"

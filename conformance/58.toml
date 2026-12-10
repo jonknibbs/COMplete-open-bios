@@ -1,0 +1,103 @@
+# Service 58 under the console's BIOS, run as a black box by `obios record 58`.
+# Do not edit; record again.
+probe = "58"
+service = "58"
+
+[[case]]
+name = "full screen page 1 to page 0"
+returned = true
+cycles = 567
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 00 00 C8 A0 00 00 00 01"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 1493
+vram_area = ["page 0: 0,0-109,159"]
+vram_crc = "56F15083 00000000"
+
+[case.io]
+34 = "01"
+37 = "9F"
+38 = "C7"
+3D = "01"
+
+[case.ram]
+009D = "40"
+
+[[case]]
+name = "page 0 to page 1, moved"
+returned = true
+cycles = 567
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 00 00 1E 28 3C 14 00 02"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 299
+vram_area = ["page 1: 60,20-89,59"]
+vram_crc = "00000000 C6579EEC"
+
+[case.io]
+34 = "01"
+37 = "27"
+38 = "1D"
+39 = "14"
+3A = "3C"
+3D = "02"
+
+[case.ram]
+009D = "40"
+
+[[case]]
+name = "mirror and flip, palette rotation"
+returned = true
+cycles = 605
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 02 03 14 19 64 5A 01 0C"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 125
+vram_area = ["page 0: 100,88-119,115"]
+vram_crc = "E2329639 00000000"
+
+[case.io]
+34 = "19"
+35 = "1B"
+36 = "15"
+37 = "18"
+38 = "13"
+39 = "5A"
+3A = "64"
+
+[case.ram]
+009D = "40"
+
+[[case]]
+name = "page 1 to page 1, mirror"
+returned = true
+cycles = 592
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 00 00 0C 0C 96 00 00 07"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 36
+vram_area = ["page 1: 150,0-161,11"]
+vram_crc = "00000000 A32AFBA4"
+
+[case.io]
+34 = "11"
+36 = "0B"
+37 = "0B"
+38 = "0B"
+3A = "96"
+3D = "03"
+
+[case.ram]
+009D = "40"

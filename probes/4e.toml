@@ -1,0 +1,8 @@
+service = 0x4E
+note = "Click: plays the kernel click and waits; the click's A0 is removed (its parameter is undefined, so the ring itself is not compared)"
+watch = ["00A8", "00B8-00BB"]
+ignore_carry = true
+[[case]]
+name = "click"
+regs = { rr0 = 0x1234, rr2 = 0x5678 }
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30] }

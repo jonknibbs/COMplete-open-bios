@@ -1,0 +1,22 @@
+service = 0x86
+note = "Random: 16-bit xorshift 7, 9, 8"
+[[case]]
+name = "from 0001"
+regs = { rr0 = 0x0001 }
+expect = { rr0 = 0x8181, r2 = 0xA2, r3 = 0xA3, r4 = 0xA4 }
+expect_carry = false
+[[case]]
+name = "from 0000"
+regs = { rr0 = 0x0000 }
+expect = { rr0 = 0xD30F, r2 = 0xA2, r3 = 0xA3, r4 = 0xA4 }
+expect_carry = false
+[[case]]
+name = "from 1234"
+regs = { rr0 = 0x1234 }
+expect = { rr0 = 0x3830, r2 = 0xA2, r3 = 0xA3, r4 = 0xA4 }
+expect_carry = false
+[[case]]
+name = "from FFFF"
+regs = { rr0 = 0xFFFF }
+expect = { rr0 = 0x7F7F, r2 = 0xA2, r3 = 0xA3, r4 = 0xA4 }
+expect_carry = false

@@ -1,0 +1,10 @@
+service = 0x71
+note = "1D from the other (empty) slot"
+watch = ["0089", "0093", "0096", "009D", "0207"]
+
+[[case]]
+name = "opaque page 0"
+regs = { r8 = 0x0A, r9 = 0x14, r10 = 0x05, r11 = 0x08, r12 = 0x10, r13 = 0x0C, r14 = 0x12, r15 = 0x00 }
+[[case]]
+name = "transparent page 1"
+regs = { r8 = 0x1E, r9 = 0x04, r10 = 0x28, r11 = 0x00, r12 = 0x21, r13 = 0x11, r14 = 0x12, r15 = 0x03 }

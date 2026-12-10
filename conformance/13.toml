@@ -1,0 +1,60 @@
+# Service 13 under the console's BIOS, run as a black box by `obios record 13`.
+# Do not edit; record again.
+probe = "13"
+service = "13"
+
+[[case]]
+name = "row 1"
+returned = true
+cycles = 1167
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 08 10 30 08 AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 96
+vram_area = ["page 0: 8,16-55,23"]
+vram_crc = "4ACAB83B 00000000"
+
+[case.io]
+34 = "03"
+35 = "10"
+36 = "08"
+37 = "07"
+38 = "2F"
+39 = "10"
+3A = "08"
+3C = "04"
+
+[case.ram]
+009A = "E4"
+009D = "40"
+
+[[case]]
+name = "row 1, colours 3/3"
+returned = true
+cycles = 1167
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 08 10 30 08 AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 96
+vram_area = ["page 0: 8,16-55,23"]
+vram_crc = "4ACAB83B 00000000"
+
+[case.io]
+34 = "03"
+35 = "10"
+36 = "08"
+37 = "07"
+38 = "2F"
+39 = "10"
+3A = "08"
+3C = "04"
+
+[case.ram]
+009A = "E4"
+009D = "40"

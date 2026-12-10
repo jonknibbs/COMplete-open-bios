@@ -1,0 +1,150 @@
+; Constants: the RAM, ports and numbers the cart interface fixes (docs/bios-spec.md 1.6, 1.7),
+; and the open BIOS's own.
+
+; ---------------------------------------------------------------- kernel RAM (spec 1.6)
+TEXT_COL = $0080                ; text cursor column, row
+TEXT_ROW = $0081
+TEXT_WIN = $0082                ; text window x, y, width, height
+CELL_W = $0087                  ; font mode metrics: cell width, height, sheet bank, layout
+CELL_H = $0088
+FONT_BANK = $0089
+FONT_LAYOUT = $008A
+BLIT_DMC = $0093                ; default DMA control for blits (bit 0: transparent)
+SHOWN_PAGE = $0094              ; 0 or 1, kept equal to LCDC bit 6
+BLIT_SAVE = $0096               ; left 01 by a blit
+TEXT_SAVE = $008B               ; window and cursor kept by the at-cell services
+TEXT_SCRATCH = $0095            ; flags the character services leave set
+NEXT_CELL = $009A               ; the cell after the last one drawn at a cell
+TEXT_LEFT = $009F               ; characters left in a string (FF = to the 00)
+TEXT_ATTR = $009C
+TEXT_FLAGS = $009D              ; bit 7 (0F), bit 6 in a graphics call, bit 5 cursor shown
+FONT_MODE = $009E
+FONT_TABLE = $01E8               ; 1A: 8 x (descriptor address, bank), modes 3-10
+FONT_FIRST = $0200              ; first code of a cart font
+SCROLLING = $0204               ; 1 while 12 scrolls
+SAVED_PS0 = $A4                 ; PS0 of the code Timer1 interrupted
+BANK_UART = $A5                 ; the bank each vector's handler runs with at MMU2
+BANK_TIMER1 = $A6
+BANK_PIO = $A7
+SYS_FLAGS = $A8                 ; 0 sample playing, 1 sample control, 3 (82/83), 4/7 timers
+                                ; stopped, 5 auto-off disabled
+BANK_TIMER0 = $A9
+BANK_CLOCK = $AA
+BANK_EXT = $AB
+BANK_WDT = $B2
+BANK_NMI = $B3
+TIMER_DIV = $B4                 ; ticks to the next software-timer count (10)
+SCAN_DIV = $B5                  ; ticks to the next key scan (4)
+REPEAT_COUNT = $B6              ; scans of the same held key
+LAST_KEY = $B7                  ; key or cell at the last scan, 0 none
+QUEUE_READ = $B8                ; event queue pointers (words)
+QUEUE_WRITE = $BA
+SYS_FLAGS2 = $BC                ; 2 long auto-off, 3 second toggle, 4 hook always, 6 sample tick
+INPUT_FLAGS = $BD               ; 0 no touch, 1 no buttons, 2 no wait, 3 scan due, 4 repeat,
+                                ; 5 repeat hold-off, 6 touch lock-out, 7 last was a repeat
+VEC_UART = $0100                ; interrupt vectors, one word each
+VEC_TIMER1 = $0102
+VEC_PIO = $0104
+VEC_TIMER0 = $0106
+VEC_CLOCK = $0108
+VEC_EXT = $010A
+VEC_NMI = $010C
+VEC_WDT = $010E
+POWER_ON_0110 = $0110           ; FF F0 at power-on (meaning not known)
+TICKS = $0112                   ; +1 every system tick
+WARM = $0120                    ; warm-start marker (4 bytes)
+CLOCK = $0124                   ; year, month, day, hours, minutes, seconds
+GATE_SCRATCH = $012A            ; the gate's word
+LAUNCH_BANK = $012D
+AUTO_OFF = $012F                ; auto-off countdown
+QUEUE = $0130                   ; 16 entries of code, parameter
+QUEUE_END = $0150
+TIMERS = $0150                  ; 8 x (state, count word)
+ACTIVE_APP = $0168              ; 4: the cartridge
+SEQ_FLAGS = $0169               ; bits 0/4: call the tick hook
+CART_ENTRY = $017A              ; entry address of the cart being launched
+CART_PRESENT = $017C            ; bit 0 slot 1, bit 1 slot 2, bit 2 slot 2 only, 3/4 flag bit 2
+SLOT1_BANK = $017D
+SLOT2_BANK = $017E
+HOLD_COUNT = $017F              ; touch lock-out and repeat hold-off, in scans
+TICK_HOOK = $01AC
+DELAY_WAIT = $0201              ; set while 5E waits
+DISPLAY_STATE = $0202           ; 0202-0203
+PAGE_BOOK = $0206
+CROSS_SLOT = $0207
+RECORDS = $FC60                 ; battery RAM: ten 64-byte save records
+RECORD_SCRATCH = $FC20
+RECORD_COUNT = 10
+RECORD_SIZE = 64
+
+; ---------------------------------------------------------------- events
+EV_UP = $83
+EV_POWER = $88
+EV_TIMER = $90                  ; + timer number
+EV_SAMPLE = $A0
+EV_UART = $A5
+EV_OFF_WARN = $A8
+
+; ---------------------------------------------------------------- the open BIOS's own
+TICK_PS0 = $38                  ; the Timer1 handler's entry bank
+SYSTICK_PS0 = $48               ; the system tick's own bank
+CLOCK_PS0 = $18                 ; the clock handler's bank
+BLIT_PS0 = $08                  ; pattern-B services' bank
+KERNEL_BANK = 2                 ; at MMU1 (2000-3FFF) always
+HEADER_BANK = $20               ; a cart's header bank
+MSG_RUN = 0
+MSG_STEP = 1
+MSG_EXIT = 2
+MSG_INIT = 3
+SERVICE_COUNT = $8A             ; services 00-84, and our own 85-89
+AUTO_OFF_SHORT = 90
+AUTO_OFF_LONG = 150
+
+; ---------------------------------------------------------------- sound and link (spec 3.5, 6)
+PLAY_DIV = $AC                  ; sample player: Timer1 interrupts to the next sample (3)
+PLAY_TICK = $AD                 ;   samples to the next system tick (118, then 40)
+PLAY_LEVEL = $B0                ;   the decoder's level V
+LINK_FLAGS = $B1                ; link configuration (3D)
+RX_READ = $A0                   ; receive ring read and write pointers (words)
+RX_WRITE = $A2
+TX_READ = $AE                   ; transmit ring read pointer (word)
+TX_WRITE = $011E                ;   and write pointer
+TX_RING = $0180                 ; the default rings, 8 bytes each
+RX_RING = $0188
+TX_BASE = $0190                 ; ring bases and sizes (words); +2 for the receive ring's
+RX_BASE = $0192
+TX_SIZE = $0194
+RX_SIZE = $0196
+SEQ_ADDR = $016A                ; tone sequencer: entry address, channel 0 and 1 (words)
+SEQ_BANK = $016E                ;   bank byte per channel
+ENV_FLAGS = $0170
+ENV_LEVEL = $0171               ;   envelope level e per channel
+SEQ_STEPS = $0173               ;   steps left in the entry per channel
+SEQ_K = $0175                   ;   SGC bits 0-3 set
+SEQ_TICK = $0176                ;   ticks into the step (5)
+ENV_POS = $01A8                 ;   envelope position per channel
+ENV_DONE = $01AA                ;   envelope finished per channel
+UART_PS0 = $28                  ; the UART handler's bank
+SND_BANK = $1F                  ; the sound tables (crates/obios/src/sound.rs), at MMU4
+ADPCM_STEP = $8000
+ADPCM_NEXT = $8050
+WAVE_TABLE = $80A0
+NOTE_TABLE = $8100
+ENV_BASE = $8300                ; instrument n's envelope at ENV_BASE + n * 100
+
+; ---------------------------------------------------------------- graphics (spec 6, Graphics)
+; Register-file (zero-page) names for kernel RAM 0080-00FF, usable with any register.
+ZP_FONT_BANK = $89              ; 0089
+ZP_BLIT_BANK = $91              ; blit core: 0089 at the blit
+ZP_BLIT_PAL = $92               ; blit core: DMPL the blit started from
+ZP_BLIT_DMC = $93               ; 0093
+ZP_SHOWN = $94                  ; 0094
+ZP_TILE_FLAGS = $95             ; 1C: its flags
+ZP_BLIT_SAVE = $96              ; blit core: 00 (1D: 01)
+ZP_CELL_STEP = $9A              ; 1C: tile width; 23-style clears: the DMPL
+ZP_TEXT_FLAGS = $9D             ; 009D
+
+; ---------------------------------------------------------------- system services (spec 6, System)
+ZP_TEXT_ATTR = $9C              ; 009C
+ZP_FONT_MODE = $9E              ; 009E
+DLG_STATE = $0179               ; 79/81: blink timer (bits 0-3), blink phase (4), "yes" (5)

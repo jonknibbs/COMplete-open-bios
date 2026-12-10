@@ -1,0 +1,46 @@
+# Service 3D under the console's BIOS, run as a black box by `obios record 3d-vector`.
+# Do not edit; record again.
+probe = "3d-vector"
+service = "3D"
+
+[[case]]
+name = "vector rr2"
+returned = true
+cycles = 322
+regs = "00 A1 E1 00 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B1 = "C4"
+0100 = "E1"
+
+[[case]]
+name = "vector after the default receive ring"
+returned = true
+cycles = 392
+regs = "00 A1 01 88 E3 00 A6 A7 A8 A9 00 08 AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B1 = "D4"
+0100 = "01 88"
+0192 = "E3"
+0197 = "08"
