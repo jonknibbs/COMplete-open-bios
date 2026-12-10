@@ -6,7 +6,7 @@
 ; (20F1), the interrupt tail (2142) and the event post (22FA), and the internal ROM enters it
 ; at fixed points (vectors.s). Service code that doesn't fit in bank 2 goes in kernel banks 5-8
 ; and runs at MMU2 (4000-5FFF) through a `far2` stub (gate.s); bank 3 holds the BIOS's own
-; screens, run at MMU4.
+; screens, run at MMU4, and banks from 9 up the apps (apps.s), run at MMU3 (6000-7FFF).
 
         .kernel
         .include "defs.s"
@@ -40,6 +40,7 @@
         .include "menu.s"
         .include "power.s"
         .include "carts.s"
+        .include "apps.s"
 
         .bank 4
         .org $4000
@@ -56,6 +57,10 @@
         .bank 7                 ; more far2 code (gate.s): the save records
         .org $4000
         .include "save.s"
+
+        .bank MINES_BANK        ; apps, at MMU3 (6000-7FFF) while they run (apps.s)
+        .org $6000
+        .include "mines.s"
 
         .bank $0A               ; our art on sheet DMBR 05: Lights Out blits it (spec 6, Text)
         .org $4000

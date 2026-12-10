@@ -7,7 +7,7 @@ SH = $0300                      ; the shell's RAM while it runs (no cart is runn
 SH_SEL = SH + 0                 ; selected slot (0, 1) or list row
 SH_TIMER = SH + 1               ; the software timer the screen refreshes on
 SH_CONFIRM = SH + 2             ; 1: the next A deletes
-SH_ITEM = SH + 3                ; settings row
+SH_ITEM = SH + 3                ; settings or apps row
 SH_VIEW = SH + 4                ; test screen: 0 input, else battery RAM page + 1
 SH_TMP = SH + 8                 ; 8 bytes of number text
 
@@ -23,12 +23,8 @@ PAPER = 0
 ; Draw character r0 at pixel column r4, row r5 (a multiple of 4), ink r6, paper r7, on page 0:
 ; 6 columns of the 8 x 8 glyph. Keeps every register.
 draw_char:
-        pushw rr0
         pushw rr2
-        pushw rr4
-        pushw rr8
-        pushw rr10
-        pushw rr12
+        push r0
         sub r0, #$20
         cmp r0, #95
         br c, .in
@@ -37,6 +33,20 @@ draw_char:
         mov r3, r0
         mult rr2, #8
         addw rr2, #font8
+        pop r0
+        call draw_glyph
+        popw rr2
+        ret
+
+; Draw the 8 x 8 glyph at rr2 (a byte a row, bit 7 at the left; 6 columns drawn) at pixel
+; column r4, row r5 (a multiple of 4), ink r6, paper r7, on page 0. Keeps every register.
+draw_glyph:
+        pushw rr0
+        pushw rr2
+        pushw rr4
+        pushw rr8
+        pushw rr10
+        pushw rr12
         clr r8                  ; rr8: its VRAM byte
         mov r9, r4
         mult rr8, #40
@@ -179,8 +189,10 @@ help:   mov r9, #144
 ; ---------------------------------------------------------------- events
 ; Wait for the next event: r0 = code. Buttons and touch, with auto-repeat.
 next_event:
-        push r1
         mov r0, #$10
+; The same with the input flags r0 (spec 1.6, 00BD): 00 for no auto-repeat.
+next_event_with:
+        push r1
         mov INPUT_FLAGS, r0
         call svc_get_event
         cmp r0, #$8F            ; a key or touch: click, if that's set
@@ -255,6 +267,8 @@ menu:   mov MMU4, #3
         jmp z, settings
         cmp r0, #$8E            ; D: test
         jmp z, test
+        cmp r0, #$87            ; Menu: apps
+        jmp z, apps
         cmp r0, #EV_POWER
         br z, .power
         cmp r0, #$83            ; a touch: a slot's half of the screen, or the help line
@@ -277,13 +291,15 @@ menu:   mov MMU4, #3
 .pick:  mov SH_SEL, r2
         br .start
 .helpline:
-        cmp r1, #3              ; START, SAVES, SET, TEST under the help line
+        cmp r1, #2              ; GO, SAVES, SET, TEST, APPS under the help line
         br c, .start
-        cmp r1, #6
+        cmp r1, #5
         jmp c, saves
-        cmp r1, #9
+        cmp r1, #8
         jmp c, settings
-        jmp test
+        cmp r1, #10
+        jmp c, test
+        jmp apps
 .other: mov r0, SH_SEL
         xor r0, #1
         mov SH_SEL, r0
@@ -1008,7 +1024,7 @@ draw_battery:
 
 ; ---------------------------------------------------------------- strings
 str_title:      .db "OPEN BIOS", 0
-str_menu_help:  .db "A START B SAVES C SET D TEST", 0
+str_menu_help:  .db "A GO B SAVES C SET D TEST M APPS", 0
 str_empty:      .db "(EMPTY)", 0
 str_cart:       .db "CART", 0
 str_saves:      .db "SAVED GAMES", 0

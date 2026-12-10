@@ -97,6 +97,7 @@ MSG_STEP = 1
 MSG_EXIT = 2
 MSG_INIT = 3
 SERVICE_COUNT = $8A             ; services 00-84, and our own 85-89
+MINES_BANK = 9                  ; the Mines app (apps.s, mines.s)
 AUTO_OFF_SHORT = 90
 AUTO_OFF_LONG = 150
 
