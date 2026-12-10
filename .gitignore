@@ -1,0 +1,5 @@
+target/
+out/
+# No console dumps or cart images in this repo
+*.bin
+*.tgc

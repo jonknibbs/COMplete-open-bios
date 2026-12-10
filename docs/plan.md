@@ -1,0 +1,202 @@
+# A full open BIOS: plan
+
+Status: plan (2026-12-10). Nothing is built yet. Moved out of the emulator repo (COMplete) so
+the BIOS work stays separate from it.
+
+Goal: an MIT-licensed BIOS that runs **commercial carts** as well as studio games, without
+the console's BIOS dumps. It should do what the console's BIOS does, and do some of it better:
+a quicker, cleaner shell, a save manager, settings, and new services for homebrew. It must
+contain no Tiger code, art or sound.
+
+## 1. Where we are
+
+The studio repo already has a small open BIOS (`bios/bios.s`, its `docs/bios.md`, about 400
+lines, shipped in the emulator's `demo/`). It boots straight into slot 1 and has no menu. It provides the
+gate at `20F1`, the IRQ tail at `2142`, the event post at `22FA`, the interrupt stubs, the
+clock, and two services: `4C` (save record) and `6E` (exit). Studio games drive the hardware
+themselves, so that is enough for them. Commercial carts call up to 67 of the 133 services
+in the coverage runs, so they need the real BIOS today.
+
+The emulator repo's `emulator/docs/bios-map.md` already describes the interface: the 133 services (most marked ✓), kernel RAM,
+interrupts, the shell's message protocol and the data banks. Section 7 lists what a
+replacement must provide. About 25 services do most of the work.
+
+## 2. The law
+
+This is not legal advice. It is a summary of the well-known cases. If the BIOS is ever sold,
+or Hasbro (which owns Tiger) objects, talk to a lawyer.
+
+**What copyright protects, and what it doesn't**
+
+| Not protected: free to reproduce | Protected: must be our own |
+|---|---|
+| What the BIOS *does*: its services, their numbers and arguments, results, side effects, timing | Its code: the instruction bytes and the structure of its routines |
+| The fixed addresses carts jump to (`20F1`, `2142`, `22FA`, `4020`), RAM layouts (`0100` vectors, `0130` queue, `FC60` save records), the header check | Its images: the intro, menus, icons, the calculator and Solitaire art |
+| Data formats needed to interoperate: the RLE and ADPCM formats, the font sheet's *layout* (where each glyph sits) | Its sounds: boot jingle, cart-start jingle, key click, speech |
+| Facts about the hardware | The glyph shapes of its two fonts (draw our own) |
+| | The look of its screens, closely copied |
+
+The cases behind this:
+
+- **Sega v. Accolade** (US, 1992): disassembling a console's code to learn its interface is
+  fair use when that is the only way to get at the unprotected ideas, for interoperability.
+  It also held that a lock-out check (Sega's trademark string) can't be used to stop a
+  compatible product from carrying the string the check needs.
+- **Sony v. Connectix** (US, 2000): Connectix disassembled the PlayStation BIOS while building
+  an emulator. That was fair use, and the BIOS they shipped was their own code. This is the
+  closest case to ours.
+- **Google v. Oracle** (US, 2021): reimplementing an interface so existing programs keep
+  working was fair use.
+- **EU**: the Software Directive (2009/24/EC) lets a lawful user observe, study and test a
+  program (Art. 5(3)) and decompile it for interoperability (Art. 6). *SAS Institute v WPL*
+  (2012): a program's functionality, its language and its data formats are not protected.
+- **UK**: the same rules, in CDPA sections 50A-50C, survive Brexit.
+- **Anti-circumvention** (DMCA 1201, EU Art. 6 of 2001/29): the Game.com has no encryption or
+  access control, so nothing is circumvented. The header check (`TigerDMGC`) is a plain
+  comparison.
+- **Trademarks**: "Tiger", "Game.com" and the Tiger logo are marks. The BIOS must not show
+  them or look like Tiger's product. Saying "runs Game.com cartridges" is fine (nominative
+  use). Checking a cart for `TigerDMGC` is fine (Accolade). The BIOS never displays it.
+
+**Does it have to be clean room?** No. The law forbids copying protected expression; it
+doesn't require a particular process. Connectix's engineers read Sony's code and still won.
+But clean room is the strongest **evidence** that nothing was copied: Phoenix used it for the
+IBM PC BIOS in 1984. It costs us little, because `bios-map.md` already is most of the spec.
+So we keep a light clean room (section 3), and we never touch Tiger's assets.
+
+What is ours already: the reverse-engineering itself (`bios-map.md`, `gc-cli disasm` and
+`coverage`) is lawful study for interoperability under all of the above. The current open BIOS
+was written from `bios-map.md`, not from the disassembly.
+
+## 3. Process: two rooms
+
+| Room | May read | Writes |
+|---|---|---|
+| **Spec** (sessions in the emulator repo) | The Tiger kernel: `disasm`, `coverage`, traces, the emulator running the real BIOS | `docs/bios-spec.md` in this repo: behaviour only. Answers to questions |
+| **Build** (sessions in this repo) | `docs/bios-spec.md`, conformance results, hardware docs, our own emulator source | `bios/*.s` and our own assets |
+
+Rules:
+
+- The spec says what a service does, never how. It gives no Tiger addresses inside the kernel,
+  no instruction sequences, no "the BIOS loops over ...". `bios-map.md` stays as the spec
+  room's notes; `bios-spec.md` is the cleaned copy the build room reads. A paragraph
+  that is hard to write without saying "how" is a sign the fact is not needed.
+- A build session never runs `disasm`, `coverage --watch` or a trace on the Tiger kernel, and
+  never opens `bios-map.md`. It sees the real BIOS only as a black box: conformance results
+  (section 4), screenshots and timings.
+- Build-room work runs in sessions in this repo. Its `CLAUDE.md` states the rules, and a
+  `bios-builder` agent definition with no access to the emulator repo's `Roms/` or
+  `bios-map.md` enforces them for subagents.
+- Questions go from build to spec in writing (a "Questions" section in `bios-spec.md`), and
+  answers come back as behaviour.
+- `docs/provenance.md` here records each session: which room, what it read.
+  It is what we would show if anyone asked.
+- Assets are drawn and recorded from scratch. No tracing over Tiger screens; nobody in the
+  build room looks at the intro or the menu while drawing.
+
+## 4. Conformance: the real BIOS as a black box
+
+Black-box testing is both the safest and the most useful source of truth. A `conform` tool in
+this repo (a small Rust crate on `gc-core`, pinned to a tag through git as the studio does; if
+it needs more of `gc-core` than is public, that is a narrow API addition and a new tag there):
+
+1. Boots a small **probe cart** (assembled with the studio) under a given BIOS. The probe calls
+   one service with a list of argument sets, and after each call records the registers, carry,
+   the RAM and VRAM it wrote, the hardware registers it set, and the cycles it took.
+2. Writes the results as TOML. Recorded once under the real BIOS, they are committed in a
+   cleaned form (no kernel addresses, no kernel bytes), so the build room can test without
+   the dumps.
+3. Runs the same probe under the open BIOS and diffs.
+
+Some services have state (timers, the event queue, UART, sound), so a probe can also be a
+script: call, wait N frames, call, press a key, call. The scenario format may do for those.
+
+Beyond the per-service probes, the end-to-end test is the 24 carts: every scenario and every
+smoke run passes under both BIOSes, with the same frames where the BIOS is not on screen.
+The emulator's `--roms DIR` already picks BIOS images by size, so pointing `check` and `smoke`
+at a folder holding our images needs no emulator change; a script here does it in one command.
+
+## 5. Phases
+
+Each phase ends with a "done when".
+
+| # | What | Done when |
+|---|---|---|
+| 0 | **Groundwork.** `bios-spec.md` (the cleaned spec, sections 5-7 of `bios-map.md` restated as behaviour). The provenance log, the `bios-builder` agent. The `conform` tool and the probe cart | Probes for `00`, `1D`, `2F`, `4C`, `57` record under the real BIOS and diff against the open one |
+| 1 | **Spec gaps.** The `?` rows, the exact r2 messages, which services carts read the kernel through directly (font sheet, samples by kernel address in service `33`) and what layout that pins down. Per-service cycle costs from the profiler | Every service any cart references has a behaviour entry and a probe |
+| 2 | **Core services**: graphics init, the main blits (`1D`, `28/29`, `2C`, `23/2E`, `56`), page flip (`54/55/57`), fills, get event and the event queue (`2F`, `30`, `22FA`), software timers and delay (`31/32/50/51`), the system tick, auto-off (`52`) | The first commercial carts that use only these reach gameplay under the open BIOS (pick them from the coverage table) |
+| 3 | **Text and fonts**: our own two fonts on a sheet laid out as carts expect; the text services `05-19` | Carts' text screens draw, in our font |
+| 4 | **Sound and link**: ADPCM player (`33/34`, `4E`), with our own click and samples at the addresses carts use; tone helper `49`; UART services `3C-42` | Sonic Jam's speech plays (with our sample data where it is the BIOS's); two consoles link through BIOS services in `gc-cli link` |
+| 5 | **Timing parity**: blit and service cycle costs, interrupt masking during blits, the tick phase. Batman's pacing depends on them | `smoke` with our images matches `smoke` with the dumps on every cart outside BIOS screens; profiles of Batman and Sonic Jam match within a stated margin |
+| 6 | **The rest**: far memory and banks, dialogs `79/81`, the cross-slot services `70-75`, slot 2, the `F800`/`FC00` battery stores | Every scenario passes under both BIOSes |
+| 7 | **Shell**: section 6 | The menu launches either slot and comes back on exit |
+| 8 | **Extras**: apps, homebrew services | Each feature has a scenario |
+
+Phases 2-6 are most of the work: about 40 KiB of SM85 assembly in the real BIOS, so expect
+somewhat less in ours (no apps yet). Order inside a phase follows how many carts each service
+unlocks.
+
+## 6. Better than the original
+
+What can change and what can't:
+
+- **Can't change**: anything a cart can see. Service behaviour, timing where carts depend on
+  it, RAM layout, the save-record format and its ten slots at `FC60`. "Better" for services
+  means correct and documented, not faster: a faster blit changes game speed. A "fast"
+  option can come later, off by default, per game, like the emulator's enhancements.
+- **Can change**: everything the BIOS shows and does on its own, and new services numbered
+  after the last one (`85` up), which no commercial cart calls.
+
+Ideas, in rough order of value:
+
+1. **Quick start**: no intro, or a one-second one. Straight to the menu, or straight to the
+   cart in slot 1 (the current open BIOS's behaviour, as a setting).
+2. **A clean menu**: both slots with each cart's 64 × 64 icon (the header pointer at `600F`)
+   and title; the clock; our own art in the four shades.
+3. **Save manager**: the ten records at `FC60` by game, with how recently each was used.
+   Delete one; see which game will lose its record next. Back up and restore a record over the
+   link port.
+4. **Settings**, kept in battery RAM: auto-off time or off, key click on or off, start
+   behaviour, date and time.
+5. **Diagnostics**: button and touch test, a battery RAM viewer, a link-port loopback test.
+   Useful on real hardware too.
+6. **Homebrew services** (`85` up), documented in the studio: the UART ring-buffer service the
+   online plan wants (`online-plan.md` section 7), a sound mixer, sprite helpers, a text
+   window. Studio games use them only when they declare they need the open BIOS, so they
+   still run on a stock console.
+7. **Apps**, later and optional: a clock and alarm, a calculator, notes, a small game. New
+   designs, not copies of Tiger's apps.
+
+It should run on real hardware too: no emulator-only hooks. Few people will reflash a
+console's kernel ROM, but a hardware-honest BIOS keeps the emulator honest.
+
+## 7. Where it lives
+
+| Repo | Holds |
+|---|---|
+| **This one** (`Game.com open BIOS`) | The plan, `bios-spec.md`, the provenance log, the probe carts, the `conform` tool and its cleaned results, and the full BIOS source and assets as it is built. No Tiger material |
+| Emulator (COMplete) | `bios-map.md`, the spec room's notes. Nothing of this project until the BIOS is ready to ship in its `demo/` |
+| Studio (`gamecom-studio`) | `gc-asm`, which builds the BIOS, and today's small open BIOS (`bios/bios.s`), which its Play uses |
+
+The small open BIOS keeps working in the studio while this one grows. Once the full BIOS
+passes phase 6 it replaces it: the studio and the emulator's `demo/` take the built images
+from here. Whether the source of the small one moves here now (and the studio fetches the
+images) or later is open. Splitting the source into one file per service group (gate and
+interrupts, graphics, text, input and timers, sound, link, shell) comes first in phase 2.
+
+## 8. Risks and open questions
+
+- **Carts that read kernel data directly.** If a cart blits the font sheet itself or passes a
+  kernel sample address to `33`, our kernel must put *something* at that address. The layout
+  is interoperability; the content is ours. Phase 1 lists every such case.
+- **A string carts check for.** If any cart checks the kernel for `Tiger` text, we carry the
+  bytes it needs (Accolade) and never display them. None is known.
+- **Timing.** The hardest part. Phase 5 may show that some games depend on the exact cycle cost
+  of a blit; then that cost is part of the spec, measured black-box.
+- **Clean-room discipline with one developer.** The two rooms are sessions, not people. The
+  provenance log and the agent's restricted access are what make that credible.
+- **Hasbro.** Unlikely to care about a 1997 handheld, but no Tiger marks, art or sound, and a
+  name of our own (not "Game.com BIOS"), keep it well clear.
+- **Open**: the BIOS's name. Whether the open-BIOS `check` runs in CI here (it can: no dumps needed
+  once probe results are committed). Whether the studio should switch Play to the full open
+  BIOS by default once phase 6 is done.
