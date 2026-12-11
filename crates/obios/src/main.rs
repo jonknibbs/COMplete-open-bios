@@ -14,6 +14,7 @@
 mod art;
 mod build;
 mod font;
+mod port;
 mod probe;
 mod sound;
 
@@ -30,7 +31,9 @@ fn main() -> ExitCode {
         Some("conform") => cmd_conform(&args[1..]),
         Some("show") => cmd_show(&args[1..]).map(|()| true),
         Some("check") => cmd_check(&args[1..]),
-        _ => Err("usage: obios build | record [PROBE...] | conform [PROBE...] | check [PROBE...] | show PROBE".into()),
+        Some("cycles") => cmd_cycles(&args[1..]),
+        Some("port") => port::cmd_port(&args[1..]),
+        _ => Err("usage: obios build | record [PROBE...] | conform [PROBE...] | check [PROBE...] | cycles [--over PCT] [PROBE...] | port [--write] [SCENARIO...] | show PROBE".into()),
     };
     match result {
         Ok(true) => ExitCode::SUCCESS,
@@ -163,6 +166,60 @@ fn cmd_conform(args: &[String]) -> Result<bool, String> {
     }
     println!("{pass} passed, {fail} failed");
     Ok(ok)
+}
+
+/// Plan phase 5: every recorded case's call length under the console's BIOS (from
+/// `conformance/`) and under ours, with the difference. Prints the cases off by more than
+/// `--over` percent (default 0: every case), then the worst per probe. Exit 1 if a case is off
+/// by more than `--over` when it is given.
+fn cmd_cycles(args: &[String]) -> Result<bool, String> {
+    let mut over: Option<f64> = None;
+    let mut names = Vec::new();
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        if a == "--over" {
+            let v = it.next().ok_or("--over needs a percentage")?;
+            over = Some(v.parse().map_err(|_| format!("--over {v}: not a number"))?);
+        } else {
+            names.push(a.clone());
+        }
+    }
+    let cart = build::probe_cart()?;
+    let (mut n, mut off) = (0, 0);
+    for name in probe_names(&names)? {
+        let def = load_def(&name)?;
+        let Ok(text) = std::fs::read_to_string(results_path(&name)) else {
+            println!("{name:<12} no recorded results");
+            continue;
+        };
+        let want: probe::Results = toml::from_str(&text).map_err(|e| format!("conformance/{name}.toml: {e}"))?;
+        let got = probe::run(&name, &def, open_bios()?, &cart)?;
+        let budget = def.cycles_within.map_or("  -".to_owned(), |p| format!("{p:3.0}"));
+        for w in &want.cases {
+            let Some(g) = got.cases.iter().find(|g| g.name == w.name) else {
+                println!("{name:<12} case {} recorded but no longer in the probe", w.name);
+                continue;
+            };
+            let (a, b) = (w.cycles as f64, g.cycles as f64);
+            let pct = if a == 0.0 { 0.0 } else { 100.0 * (b - a) / a };
+            n += 1;
+            let flag = over.is_some_and(|o| pct.abs() > o);
+            if flag {
+                off += 1;
+            }
+            if over.is_none() || flag {
+                println!("{name:<12} {budget}%  {:>9} {:>9}  {pct:+6.1}%  {}", w.cycles, g.cycles, w.name);
+            }
+        }
+        for g in got.cases.iter().filter(|g| !want.cases.iter().any(|w| w.name == g.name)) {
+            println!("{name:<12} case {} not recorded", g.name);
+        }
+    }
+    match over {
+        Some(o) => println!("{off} of {n} cases off by more than {o}% (console, ours)"),
+        None => println!("{n} cases (budget, console, ours, difference)"),
+    }
+    Ok(over.is_none() || off == 0)
 }
 
 fn cmd_show(args: &[String]) -> Result<(), String> {

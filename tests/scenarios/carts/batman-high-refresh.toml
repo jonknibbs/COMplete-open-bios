@@ -1,0 +1,20 @@
+description = "Batman and Robin high refresh: walking and fighting in level 1 draws a new picture on (almost) every vblank between the game's ~21 updates/s. Boots from power-on through batman-hr-level1. Ported from the emulator's scenario batman-high-refresh (obios port); runs under either BIOS (no hashes)."
+cart = 'Batman and Robin (1997) (71-709).tgc'
+dma_timing = true
+patches = ['batman-and-robin/high-refresh']
+slow = true
+press = ['2100:a:60', '2800:a:60', '3000:a:60', '3700:right:120', '3830:b:4', '3860:b:4', '3890:b:4', '3920:b:4', '3950:right:200', '4000:b:4', '4040:b:4', '4080:a:4', '4160:left:60']
+tap = ['1200:30:40:60', '3300:82:135:60']
+
+[[check]]
+frame = 3800
+not_blank = true
+moving = 2
+
+[[check]]
+frame = 4100
+moving = 2
+
+[[check]]
+frame = 4300
+not_blank = true

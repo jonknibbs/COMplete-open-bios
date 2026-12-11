@@ -11,5 +11,5 @@ hash = "6BB92353"
 [[check]]
 frame = 800  # Lights Out, from slot 2
 not_blank = true
-hash = "1782ED76"
+hash = "CE98AC79"
 ram = ["017C=07"]

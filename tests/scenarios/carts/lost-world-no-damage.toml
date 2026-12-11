@@ -1,0 +1,11 @@
+description = "The Lost World no-damage cheat: walking right among the dinosaurs, the meter stays NORMAL with two lives (without it, a life is lost by frame 950). Boots from power-on through lost-world-level1. Ported from the emulator's scenario lost-world-no-damage (obios port); runs under either BIOS (no hashes)."
+cart = 'Lost World, The - Jurassic Park (1997) (71-704).tgc'
+cheats = ['lost-world/no-damage']
+slow = true
+press = ['3300:a:10', '3600:a:10', '3900:a:10', '4100:a:10:150:2', '4450:right:1500']
+tap = ['1200:30:40:60']
+
+[[check]]
+frame = 5950
+ram = ['0214=00']
+not_blank = true

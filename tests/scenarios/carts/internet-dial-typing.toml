@@ -1,0 +1,9 @@
+description = "Game.com Internet: a local access number typed on the Connect To Delphi keypad through the keyboard profile, with a Backspace. Ported from the emulator's scenario internet-dial-typing (obios port); runs under either BIOS (no hashes)."
+cart = 'Game.com Internet (1997) (71-529).tgc'
+press = ['1700:a:5']
+tap = ['1200:30:40:60']
+type = ['2400:9\b12']
+
+[[check]]
+frame = 2500
+not_blank = true

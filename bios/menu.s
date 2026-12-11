@@ -340,10 +340,12 @@ menu:   mov MMU4, #3
         bbs r1, #0, .go1
         jmp .loop
 .go1:   call stop_refresh
+        call launch_blink
         jmp shell_slot1
 .s2:    bbs r1, #1, .go2
         jmp .loop
 .go2:   call stop_refresh
+        call launch_blink
         jmp shell_slot2
 
 draw_menu:
@@ -593,10 +595,109 @@ title_for:
         dbnz r3, .t
 .no:    ret
 
-; The cartridge-start screen, between the launch init and the start message: about 239
-; frames (spec 2.4, 2.6), as 814 system ticks. The title of the cart whose header is mapped at
-; MMU2, and a bar that fills.
+; Before a launch from the menu, on the console's schedule from the touch (spec 2.5, 2.6): a
+; click LAUNCH_CLICK ticks after the touch is taken (our 4E click, as long as the console's),
+; then LAUNCH_AFTER ticks from the click's start and LAUNCH_X cycles to the launch's tick
+; restart (launch_tick). Input timed for the console's launch (test scripts, fixtures) then
+; lands on the same frames of the cart's life under ours. Meanwhile the chosen slot's frame
+; blinks (its four edges, so the icon inside is kept): our own design; the console's screen
+; stays still here (spec 2.5). LAUNCH_CLICK ticks and LAUNCH_CLICK_X cycles from our touch
+; put the click's start on the spec's standard run (stylus down at frame 1200, click at
+; 112,428,259: the 7 frames before the touch is taken plus 682,282 cycles).
+LAUNCH_CLICK = 46
+LAUNCH_CLICK_X = 13342
+LAUNCH_AFTER = 173
+LAUNCH_X = 6535
+BLINK = SH + 8                  ; the frame's colour now
+launch_blink:
+        mov r0, #INK
+        mov BLINK, r0
+        mov r6, TICKS
+        movw rr4, #0
+        mov r7, #1
+        movw rr2, #LAUNCH_CLICK
+        call blink_to
+        stall LAUNCH_CLICK_X
+        mov r6, TICKS
+        call svc_click
+        movw rr4, #0
+        movw rr2, #LAUNCH_AFTER
+        call blink_to
+        stall LAUNCH_X
+        ret
+
+; Wait until rr4 (ticks counted from TICKS through r6) reaches rr2; every 27 ticks (r7 counts
+; them) the chosen slot's frame changes colour.
+blink_to:
+.more:  mov r0, TICKS
+        mov r1, r0
+        sub r1, r6
+        mov r6, r0
+        add r5, r1
+        adc r4, #0
+.each:  cmp r1, #0
+        br z, .cmp
+        dec r1
+        dbnz r7, .each
+        mov r7, #27
+        call blink_frame
+        br .each
+.cmp:   cmp r4, r2
+        br c, .more
+        br nz, .done
+        cmp r5, r3
+        br c, .more
+.done:  ret
+
+blink_frame:
+        pushw rr8
+        pushw rr10
+        push r12
+        mov r0, BLINK
+        xor r0, #INK ^ 1        ; the light shade of an unselected slot, or ink
+        mov BLINK, r0
+        mov r12, r0
+        mov r8, #12             ; the slot's frame: x 12 or 108, y 24, 80 x 80, 4 wide
+        mov r0, SH_SEL
+        cmp r0, #0
+        br z, .x
+        mov r8, #108
+.x:     mov r9, #24             ; top
+        mov r10, #80
+        mov r11, #4
+        call box
+        mov r9, #100            ; bottom
+        call box
+        mov r9, #28             ; left
+        mov r10, #4
+        mov r11, #72
+        call box
+        add r8, #76             ; right
+        call box
+        pop r12
+        popw rr10
+        popw rr8
+        ret
+
+; The cartridge-start screen, between the launch init and the start message, on the
+; console's schedule from the tick restart before the init (spec 2.5, "The tick at the start
+; message"; 2.6): 263 ticks; then Timer1 paced as a sample of START_N1 samples (231 ticks);
+; its end's early tick and 86 regular ones, up to tick 581 (the standard run's 803, not 802);
+; paced as START_N2 samples (172 ticks), whose end restarts the tick; up to
+; tick 803; then START_X3 cycles to the start. A cart then finds the tick counter and the
+; tick's phase as it would under the console's BIOS. The title of the cart whose header is
+; mapped at MMU2, and a bar that fills (a pixel every 5 ticks). In: r3 = TICKS at the restart.
+; The figures are the spec's (263 P + 9,483; 6,448,071 long; 86 P + 449 after the first's end;
+; 4,821,974 long; 49 P + 10,047), less our own measured overheads; the paced stretches run
+; about 691.3 cycles a sample after a 2,360-cycle start, so their counts differ from the
+; console's N by a few.
+START_X1 = 9083                 ; cycles from tick 263 to the first paced stretch
+START_N1 = 9324                 ; its samples
+START_X2 = 0                    ; cycles from tick 581 to the second
+START_N2 = 6972
+START_X3 = 9950                 ; cycles from tick 803 to the start message
 start_screen:
+        push r3
         movw rr12, #str_title
         call screen
         movw rr12, #$4011       ; the title, 9 characters, centred
@@ -620,15 +721,119 @@ start_screen:
         clr r12
         call box
         mov r12, #INK
-        mov r10, #1             ; one pixel more every 5 ticks: 800 ticks
-.grow:  mov r3, #5
-        call wait_ticks
+        mov r10, #1
+        pop r6                  ; r6 = the last count seen, rr4 = ticks since the restart
+        movw rr4, #0
+        mov r7, #5
+        movw rr2, #263
+        call ticks_to
+        stall START_X1
+        movw rr0, #START_N1
+        call pace_start
+        movw rr2, #581
+        call ticks_to
+        stall START_X2
+        movw rr0, #START_N2
+        call pace_start
+        movw rr2, #803
+        call ticks_to
+        stall START_X3
+        ret
+
+; At power-on: the tick's history as the console's BIOS gives it while its intro and menu
+; samples play (spec 2.5, "The tick at the start message"): its last menu sample ends at
+; cycle 41,286,372 (frame 445) with the tick restarted and 0112 = CA, and a tick follows about
+; 4,900 cycles later. After that the tick runs regularly under both BIOSes, so a cart launched
+; later finds the same count and phase. boot_irq (bank 5) counts BOOT_TICKS regular ticks,
+; waits BOOT_WAIT cycles, then does the restart.
+BOOT_TICKS = 1517
+BOOT_WAIT = 25104
+; The ticks left are kept in rr10 of the system tick's register bank (48, spec 1.5), which the
+; tick, the timers and the tone hook never use.
+boot_tick:
+        push PS1
+        di
+        push PS0
+        mov PS0, #SYSTICK_PS0
+        movw rr10, #BOOT_TICKS
+        pop PS0
+        movw rr0, #boot_irq
+        movw VEC_TIMER1, rr0
+        mov BANK_TIMER1, #PACE_BANK
+        pop PS1
+        ret
+
+; The tick restarted just before the launch init, as the console's Cartridge application does
+; (spec 2.5): Timer1 back to the system tick's rate from 0, the dividers reloaded (and the
+; power-on handler, if it still runs, replaced by the system tick). Out: r2 = TICKS then, for the start screen.
+LAUNCH_INIT = 2000
+launch_tick:
+        push PS1
+        di
+        call timer1_normal
+        movw rr2, VEC_TIMER1    ; a launch before frame 446: the power-on count stops here
+        cmpw rr2, #boot_irq
+        br nz, .own
+        movw rr2, #systick
+        movw VEC_TIMER1, rr2
+        mov BANK_TIMER1, #KERNEL_BANK
+.own:
+        mov r2, TICKS
+        stall LAUNCH_INIT       ; the init about 2,200 cycles after the restart (spec 2.5)
+        pop PS1
+        ret
+
+; Pace Timer1 as a sample of rr0 samples does, without playing anything: the player's rate,
+; the system tick every 40 samples (the first after 118), and at the end the player's stop
+; (the tick restarted). The start screen runs its time this way, so a cart finds the tick
+; counter and phase it would after the console's start-screen samples. pace_irq is in bank 5.
+pace_start:
+        push PS1
+        di
+        bbs SYS_FLAGS, #1, .strm  ; a sample or stream the cart's init started: stopped first,
+        bbc SYS_FLAGS, #0, .idle  ;   as 33 does, so the pace saves the system tick to put back
+        br .stop
+.strm:  and SGC, #$FC
+.stop:  call sample_stop
+.idle:  pushw rr0
+        call sample_start
+        push PS0
+        mov PS0, #TICK_PS0
+        pop r0                  ; bank 38: r0 = the caller's PS0; rr2 = samples left
+        popw rr2
+        push r0
+        movw rr12, #pace_irq
+        movw VEC_TIMER1, rr12
+        mov BANK_TIMER1, #PACE_BANK
+        pop PS0
+        pop PS1
+        ret
+
+; Wait until rr4 (ticks since the restart, counted from TICKS through r6) reaches rr2, the bar
+; at r8-r12 growing a pixel every 5 ticks (r7 counts them).
+ticks_to:
+.more:  mov r0, TICKS
+        mov r1, r0
+        sub r1, r6              ; ticks since the last look
+        mov r6, r0
+        add r5, r1
+        adc r4, #0
+.grow:  cmp r1, #0
+        br z, .cmp
+        dec r1
+        dbnz r7, .grow
+        mov r7, #5
+        cmp r10, #161
+        br z, .grow
         call box
         inc r10
-        cmp r10, #161
-        br nz, .grow
-        mov r3, #14
-        jmp wait_ticks
+        br .grow
+.cmp:   cmp r4, r2
+        br c, .more
+        br nz, .done
+        cmp r5, r3
+        br c, .more
+.done:  ret
 
 ; Wait r3 system ticks.
 wait_ticks:

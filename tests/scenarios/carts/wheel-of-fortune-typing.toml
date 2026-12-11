@@ -1,0 +1,9 @@
+description = "Wheel of Fortune: an answer typed on the puzzle keyboard through the keyboard profile after SOLVE; lower case folds to capitals and the board skips the word gap. Boots from power-on through wheel-of-fortune-menu, wheel-of-fortune-board. Ported from the emulator's scenario wheel-of-fortune-typing (obios port); runs under either BIOS (no hashes)."
+cart = 'Wheel of Fortune (1997) (71-523).tgc'
+slow = true
+tap = ['700:30:40:30', '1520:30:112:10', '1700:95:125:10', '2110:150:104:6']
+type = ['2160:new york']
+
+[[check]]
+frame = 2400
+not_blank = true

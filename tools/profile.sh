@@ -25,7 +25,7 @@ roms="${GC_ROM_DIR:-$here/../Game.com Recomp/Roms}"
 cd "$here"
 images="out/bios"
 margin=10
-offset=64
+offset=0
 frames=1200
 args=()
 while [ $# -gt 0 ]; do

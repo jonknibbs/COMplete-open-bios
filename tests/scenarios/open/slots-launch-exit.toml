@@ -7,14 +7,14 @@ tap = ["1500:105:122:20", "1700:97:104:20"]   # EXIT, then ENTER on YES
 [[check]]
 frame = 1400  # Lights Out's title
 not_blank = true
-hash = "0C9FDB37"
+hash = "110C65DD"
 
 [[check]]
 frame = 2100  # back in the menu
 not_blank = true
-hash = "2157BCD8"
+hash = "53F7B01C"
 
 [[check]]
 frame = 3000  # Mortal Kombat Trilogy, from slot 2
 not_blank = true
-hash = "123FF1FE"
+hash = "034873DF"

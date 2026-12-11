@@ -1,0 +1,9 @@
+description = "Quiz Wiz: an answer picked with a typed letter (lower case folds to the C key) and confirmed with Enter. Boots from power-on through quiz-wiz-menu, quiz-wiz-question. Ported from the emulator's scenario quiz-wiz-typing (obios port); runs under either BIOS (no hashes)."
+cart = 'Quiz Wiz - Cyber Trivia (1997) (71-524).tgc'
+slow = true
+tap = ['700:30:40:30', '2620:165:140:6', '2900:38:95:6', '3000:170:145:6', '3400:100:80:6', '3700:170:145:6']
+type = ['4110:c\n']
+
+[[check]]
+frame = 4360
+not_blank = true

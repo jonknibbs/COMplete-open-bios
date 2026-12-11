@@ -1,0 +1,22 @@
+description = "Williams Arcade Classics, Robotron timed walk: at 3x CPU the player walks one cell per shot tick (about 14 a second) and the robots keep moving while it walks. Boots from power-on through williams-robotron-walk-play. Ported from the emulator's scenario williams-robotron-timed-walk (obios port); runs under either BIOS (no hashes)."
+cart = 'Williams Arcade Classics (1997) (71-722).tgc'
+patches = ['williams-arcade-classics/robotron-timed-walk']
+slow = true
+press = ['2350:right:10', '2600:right:10', '2900:a:20', '3250:a:20', '3950:up:120', '4070:right:120', '4190:a:3:9:20', '4230:down:60']
+tap = ['1200:30:40:60']
+
+[[check]]
+frame = 3950
+not_blank = true
+
+[[check]]
+frame = 4070
+ram = ['DA=0B', 'DB=00']
+
+[[check]]
+frame = 4150
+moving = 6
+
+[[check]]
+frame = 4290
+not_blank = true

@@ -1,0 +1,22 @@
+description = "Williams Arcade Classics, Robotron high refresh: the player, shots and robots glide between grid cells (a new picture on almost every vblank while walking) and the player walks a cell per shot tick (4x CPU). Boots from power-on through williams-robotron-hr-play. Ported from the emulator's scenario williams-robotron-high-refresh (obios port); runs under either BIOS (no hashes)."
+cart = 'Williams Arcade Classics (1997) (71-722).tgc'
+patches = ['williams-arcade-classics/robotron-high-refresh']
+slow = true
+press = ['2350:right:10', '2600:right:10', '2900:a:20', '3250:a:20', '3935:up:90', '3940:a:3:9:20']
+tap = ['1200:30:40:60']
+
+[[check]]
+frame = 3935
+not_blank = true
+
+[[check]]
+frame = 3954
+moving = 1
+
+[[check]]
+frame = 3957
+moving = 1
+
+[[check]]
+frame = 3990
+not_blank = true

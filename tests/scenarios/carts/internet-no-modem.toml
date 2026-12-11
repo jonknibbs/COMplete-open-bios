@@ -1,0 +1,10 @@
+description = "Game.com Internet with nothing on the link port: Connect shows 'modem no response'. The cart reads P3.2 (CTS), which floats high with no cable; a modem holds it low. Boots from power-on through internet-menu. Ported from the emulator's scenario internet-no-modem (obios port); runs under either BIOS (no hashes)."
+cart = 'Game.com Internet (1997) (71-529).tgc'
+slow = true
+press = ['1700:a:5', '2700:a:5', '2920:a:5']
+tap = ['1200:30:40:60', '2410:8:150:6', '2440:22:150:6', '3100:126:54:4']
+
+[[check]]
+frame = 3200
+not_blank = true
+link_sent = ''

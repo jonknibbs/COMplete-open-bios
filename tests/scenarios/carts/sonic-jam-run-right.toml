@@ -1,0 +1,10 @@
+description = "From level 1 start, hold Right; must match the same frame of a power-on run. Boots from power-on through sonic-jam-level1. Ported from the emulator's scenario sonic-jam-run-right (obios port); runs under either BIOS (no hashes)."
+cart = 'Sonic Jam (1998) (71-734).tgc'
+slow = true
+press = ['2150:a:10', '2450:a:10', '2650:a:10', '3100:right:300']
+tap = ['1200:30:40:60']
+
+[[check]]
+frame = 3400
+not_blank = true
+moving = 10

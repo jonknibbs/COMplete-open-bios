@@ -1,0 +1,19 @@
+description = "Williams Arcade Classics, Joust high refresh: flapping and riding draws the riders on every vblank between the game's ~11.5 updates/s (3x CPU). Boots from power-on through williams-joust-hr-play. Ported from the emulator's scenario williams-joust-high-refresh (obios port); runs under either BIOS (no hashes)."
+cart = 'Williams Arcade Classics (1997) (71-722).tgc'
+patches = ['williams-arcade-classics/joust-high-refresh']
+slow = true
+press = ['2700:a:20', '3000:a:3:8:40', '3000:right:150', '3160:left:150', '3320:a:3:10:20']
+tap = ['1200:30:40:60', '2350:25:50:20']
+
+[[check]]
+frame = 3090
+not_blank = true
+moving = 1
+
+[[check]]
+frame = 3240
+moving = 1
+
+[[check]]
+frame = 3440
+not_blank = true

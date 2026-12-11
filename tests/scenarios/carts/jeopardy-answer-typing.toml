@@ -1,0 +1,9 @@
+description = "Jeopardy!: typing during a clue buzzes in, then the answer is typed in capitals with the numbers page and Backspace, and Enter submits it. Boots from power-on through jeopardy-menu, jeopardy-board. Ported from the emulator's scenario jeopardy-answer-typing (obios port); runs under either BIOS (no hashes)."
+cart = 'Jeopardy! (1998) (71-726).tgc'
+slow = true
+tap = ['700:30:40:30', '2230:100:105:6', '2400:100:150:6', '2700:12:40:6', '2900:120:137:6', '4620:15:36:6', '4720:100:150:6']
+type = ['4840:the ganges 12-3\b\b\b\b\b, "x" & it.\n']
+
+[[check]]
+frame = 6500
+not_blank = true

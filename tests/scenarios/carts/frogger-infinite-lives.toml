@@ -1,0 +1,13 @@
+description = "Frogger infinite-lives cheat: the frog hops into the traffic again and again and play goes on (without it, the game is over by frame 1500). Boots from power-on through frogger-gate-play. Ported from the emulator's scenario frogger-infinite-lives (obios port); runs under either BIOS (no hashes)."
+cart = 'Frogger (1999) (71-756).tgc'
+dma_timing = true
+patches = ['frogger/vblank-gate']
+cheats = ['frogger/infinite-lives']
+slow = true
+press = ['1400:a:5', '1800:a:5', '2200:a:5', '2600:a:5', '3200:a:5', '3420:up:3:40:75']
+tap = ['700:30:40:30']
+
+[[check]]
+frame = 6420
+ram = ['020B=03']
+not_blank = true

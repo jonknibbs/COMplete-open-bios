@@ -1,0 +1,11 @@
+description = "Resident Evil 2 no-damage cheat: the street zombie holds Leon but his health stays 100 (without it, he dies at frame 1143). Boots from power-on through re2-title. Ported from the emulator's scenario re2-no-damage (obios port); runs under either BIOS (no hashes)."
+cart = 'Resident Evil 2 (1998) (71-745).tgc'
+cheats = ['resident-evil-2/no-damage']
+slow = true
+press = ['4450:a:5']
+tap = ['1200:30:40:60']
+
+[[check]]
+frame = 5950
+ram = ['0238=64']
+not_blank = true

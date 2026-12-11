@@ -1,0 +1,11 @@
+description = "Mortal Kombat Trilogy no-damage cheat: Reptile stands still and keeps a full bar (without it, Rayden wins round 1 by frame 700). Boots from power-on through mkt-select, mkt-street. Ported from the emulator's scenario mkt-no-damage (obios port); runs under either BIOS (no hashes)."
+cart = 'Mortal Kombat Trilogy (1997) (71-711).tgc'
+cheats = ['mortal-kombat-trilogy/no-damage']
+slow = true
+press = ['2200:a:5', '2600:a:5', '3000:a:5', '3400:a:5']
+tap = ['1200:30:40:60']
+
+[[check]]
+frame = 4950
+ram = ['0272=3F']
+not_blank = true

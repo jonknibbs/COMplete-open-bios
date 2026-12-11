@@ -70,6 +70,7 @@ cart_message:
 
 ; ---------------------------------------------------------------- run a cart
 shell:  mov MMU4, #3
+        call boot_tick          ; bank 3: the tick's power-on history (spec 2.5)
         call hs_init
         call apply_settings
         call welcome            ; bank 3: the greeting, if a name is set
@@ -101,8 +102,11 @@ launch: push r0
         bbc r1, #7, .pick
         bset r2, #2
 .pick:  mov CART_PRESENT, r2
+        call launch_tick        ; bank 3: the tick restarted just before the init; r2 = TICKS
+        push r2
         mov r2, #MSG_INIT
         call init_carts
+        pop r3
         pop r1                  ; the launched slot back: bits 6-7 only, the rest of P3 as
         and r1, #$C0            ;   it reads (a cart's init may have changed its lines)
         mov r2, P3
@@ -111,7 +115,7 @@ launch: push r0
         mov P3, r2
         pop r0
         mov MMU2, r0
-        call start_screen       ; bank 3, at MMU4 still
+        call start_screen       ; bank 3, at MMU4 still; r3 = the tick count at the restart
         movw rr2, $4002
         movw CART_ENTRY, rr2
         mov r1, $4001

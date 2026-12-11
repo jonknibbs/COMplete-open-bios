@@ -1,0 +1,9 @@
+description = "Wheel of Fortune 2: a letter typed while the wheel spins waits for the keyboard to come back, then guesses. Boots from power-on through wheel-of-fortune-2-menu, wheel-of-fortune-2-board. Ported from the emulator's scenario wheel-of-fortune-2-typing (obios port); runs under either BIOS (no hashes)."
+cart = 'Wheel of Fortune 2 (1998) (71-527) [!].tgc'
+slow = true
+tap = ['700:30:40:30', '2400:100:80:10', '2720:30:112:10', '2900:100:125:10', '3610:25:104:6']
+type = ['3630:t']
+
+[[check]]
+frame = 4020
+not_blank = true

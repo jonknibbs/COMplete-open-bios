@@ -494,8 +494,13 @@ clear_cursor_rect:              ; the rectangle is left in r8-r11, as the consol
 ; Height r8, columns r9 (0: 256), flags r10, bank r11 (at MMU3, r11 + 1 at MMU4), data at
 ; rr12, destination column r14, row r15. Each column is decoded into FC00 and copied from
 ; there. Out: r8 = r9 = r11 = the column after the image, r12 = the height; others kept.
+RLE_RAW_BYTE = 11               ; nops a raw byte, after a 5-cycle cmp: 27 cycles of padding
+RLE_RAW_CALL = 86               ; cycles a raw call
+RLE_RAW_COL = 9                 ; cycles a raw column
+RLE_CODE = 6                    ; nops a code byte (compressed)
+RLE_COL = 6                     ; cycles a compressed column
 rle:
-        cyc 120                 ; timing parity (conformance/56)
+        cyc 34                  ; timing parity (conformance/56; raw adds RLE_RAW_CALL)
         pushw rr0
         pushw rr2
         pushw rr4
@@ -546,18 +551,25 @@ rle:
         inc r11
 .n:     mov r5, r9              ; columns left (0: 256)
         movw rr8, #0            ; bytes left in the current run
+        push r10                ; r10 = DMVP for every column (page 0: 00, page 1: 03)
+        clr r0
+        bbc r10, #0, .pg
+        mov r0, #3
+.pg:    bbs r10, #3, .raw       ; raw: its own loop (every byte is data, no runs)
+        mov r10, r0
 .col:   movw rr2, #$FC00
         mov r4, r11
 .byte:  mov r0, r8
         or r0, r9
         br z, .code
         decw rr8                ; the run goes on (across columns too)
-        nops 3                  ; timing parity (conformance/56)
+        cmp r0, r0              ; timing parity (conformance/56): 7 cycles a run byte
+        nop
         mov (rr2)+, r6
         dbnz r4, .byte
         br .colend
 .code:  mov r0, (rr12)+
-        bbs r10, #3, .put       ; raw: every byte is data
+        nops RLE_CODE           ; timing parity (conformance/56)
         cmp r0, #$C0
         br ult, .put            ; 00-BF: itself
         br z, .long
@@ -581,14 +593,37 @@ rle:
         mov DMY2, r7
         mov DMDX, r1
         mov DMDY, #0
-        clr r0
-        bbc r10, #0, .p0
-        mov r0, #3
-.p0:    mov DMVP, r0
+        mov DMVP, r10
+        cyc RLE_COL             ; timing parity (conformance/56)
         mov r0, r14
         call dma_run
         inc r7
         dbnz r5, .col
+        br .end
+; Raw columns: each byte copied as it is. Padded per byte and per column to the console's
+; recorded costs (conformance/56, the two raw cases).
+.raw:   mov r10, r0
+        cyc RLE_RAW_CALL
+.rcol:  movw rr2, #$FC00
+        mov r4, r11
+.rbyte: mov r0, (rr12)+
+        mov (rr2)+, r0
+        cmp r0, r0              ; 5 cycles (flags only): the odd part of the byte's padding
+        nops RLE_RAW_BYTE
+        dbnz r4, .rbyte
+        cyc RLE_RAW_COL
+        mov DMX1, #0            ; extended-RAM line F0 (FC00)
+        mov DMY1, #$F0
+        mov DMX2, r15
+        mov DMY2, r7
+        mov DMDX, r1
+        mov DMDY, #0
+        mov DMVP, r10
+        mov r0, r14
+        call dma_run
+        inc r7
+        dbnz r5, .rcol
+.end:   pop r10
         mov r8, r7
         mov r9, r7
         mov r11, r7
@@ -797,3 +832,42 @@ blit_other:
         call svc_blit
         xor P3, #$C0
         ret
+
+; ---------------------------------------------------------------- start-screen pacing
+; The Timer1 handler while the start screen paces Timer1 as a sample would (menu.s,
+; pace_start): bank 38's rr2 counts the samples left. Entered at MMU2 = PACE_BANK.
+pace_irq:
+        dec PLAY_DIV
+        br z, .smp
+        jmp irq_tail
+.smp:   mov PLAY_DIV, #3
+        decw rr2
+        br nz, .tick
+        call sample_stop
+        or IR1, #$40            ; the tick that follows a sample's end (spec 2.5): a request
+        jmp irq_tail            ;   the player raised just before it stopped
+.tick:  dec PLAY_TICK
+        br z, .sys
+        jmp irq_tail
+.sys:   mov PLAY_TICK, #40
+        jmp systick
+
+; At power-on, the system tick until the console's last menu sample would end (menu.s,
+; boot_tick): counts bank 48's rr10 down on each tick, then restarts the tick as that sample's
+; end does, sets 0112 = CA and raises the tick that follows it, and hands Timer1 back.
+boot_irq:
+        mov PS0, #SYSTICK_PS0   ; the count is bank 48's rr10 (boot_tick)
+        decw rr10
+        br z, .now
+        jmp systick             ; which takes bank 48 itself
+.now:   mov PS0, #TICK_PS0      ; back on bank 38 for irq_tail's r14
+        stall BOOT_WAIT
+        call timer1_normal
+        mov r0, #$CA
+        mov TICKS, r0
+        movw rr0, #systick
+        movw VEC_TIMER1, rr0
+        mov BANK_TIMER1, #KERNEL_BANK
+        stall 4900
+        or IR1, #$40            ; the tick that follows a sample's end
+        jmp irq_tail

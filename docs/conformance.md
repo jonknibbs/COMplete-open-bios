@@ -88,7 +88,33 @@ run under either BIOS; `--console` runs them under the console's) and `tests/sce
 (the shell and apps under ours, with hashes; `--bless` rewrites only these files). Failure
 images go to `out/check/`. `profile.sh` compares every cart's pacing (flips per second, irq
 time, late flips) under the two BIOSes from gc-cli's `profile --all-carts` summary rows, keeping
-only aggregates; our run is moved by the 64-frame launch offset (`--offset`).
+only aggregates. Both BIOSes start a cart on the same frame after the same tap (the open BIOS
+keeps the console's launch schedule, spec 2.5-2.6), so no offset is needed (`--offset N` moves
+our run's input and window N frames earlier if it ever is).
+
+```sh
+bash tools/smoke-compare.sh [--sheet FILE]    # smoke's final frames under both BIOSes
+./target/release/obios cycles [--over PCT] [PROBE...]   # every probed call's cycles, both BIOSes
+./target/release/obios port [--write] [SCENARIO...]     # the emulator's scenarios, ported here
+```
+
+`smoke-compare.sh` runs smoke's default input under the console's BIOS and under ours and
+prints each cart as `same` (the final frames' hashes are equal) or `differs`, with the share of
+the screen's pixels that differ. Carts that draw text with the BIOS's text services differ by a
+few percent at most, because the text is in our font (plan section 5, phase 5). Its `--sheet`
+is a contact sheet of our run only. The percentage is a parity measure only: never tune our font or art to
+make it smaller.
+
+`obios cycles` lists, for each recorded probe case, the call's length under the console's BIOS
+(from `conformance/`) and under ours, with the difference and the probe's budget; `--over PCT`
+lists only the cases off by more than PCT percent and exits 1 if there are any.
+
+`obios port` turns the emulator's scenarios into scenarios either BIOS can pass, in
+`tests/scenarios/carts/`: each fixture chain becomes one boot script from power-on (the
+fixtures' cached states were made under the console's BIOS), and only checks that do not pin
+pixels are kept (`ram`, `not_blank`, `moving`, `link_sent`). It leaves out the console BIOS's
+own screens (`bios-*`), colour packs, the studio demo, patch definitions and scenarios that
+check only hashes, and keeps scenarios already here unless they are named.
 
 The script builds the images and makes `out/roms-PID/` (one per run, removed after) holding
 them and links to the carts (never the BIOS dumps), then runs the emulator's gc-cli through its

@@ -1,0 +1,19 @@
+description = "Williams Arcade Classics, Defender II high refresh: the same engine as Defender, drawn on every vblank between updates (4x CPU). Boots from power-on through williams-defender2-hr-play. Ported from the emulator's scenario williams-defender2-high-refresh (obios port); runs under either BIOS (no hashes)."
+cart = 'Williams Arcade Classics (1997) (71-722).tgc'
+patches = ['williams-arcade-classics/defender-high-refresh']
+slow = true
+press = ['2350:a:20', '2700:a:20', '2940:right:300', '3030:a:3:15:10', '3240:left:200']
+tap = ['1200:30:40:60']
+
+[[check]]
+frame = 3140
+not_blank = true
+moving = 1
+
+[[check]]
+frame = 3390
+moving = 1
+
+[[check]]
+frame = 3440
+not_blank = true

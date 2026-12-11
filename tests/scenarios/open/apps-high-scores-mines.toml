@@ -14,4 +14,4 @@ hash = "1D2FC743"
 [[check]]
 frame = 1000  # Mines after the first dig
 not_blank = true
-hash = "6214448E"
+hash = "D7B362E6"

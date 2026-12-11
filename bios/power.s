@@ -85,7 +85,12 @@ wake:   mov SPH, #$03
         br nz, .c2
         call queue_clear
         call sound_init         ; the default link rings
-        mov TM1D, #$18          ; the system tick, dividers reloaded
+        movw rr0, VEC_TIMER1    ; off before the power-on count ended: its handler is in bank 5,
+        cmpw rr0, #boot_irq     ;   whose bank byte was just cleared; the system tick instead
+        br nz, .vec
+        movw rr0, #systick
+        movw VEC_TIMER1, rr0
+.vec:   mov TM1D, #$18          ; the system tick, dividers reloaded
         mov TM1C, #$81
         mov r0, #4
         mov SCAN_DIV, r0
@@ -124,6 +129,13 @@ start:  call queue_clear
         bset SYS_FLAGS2, #0     ; 00BC = 01 at the power-on init (spec 2.3)
         mov r2, #MSG_INIT       ; power-on init, slot 1 first, interrupts still off
         call init_carts
+        movw rr0, #$0000        ; 01B8-01BF after the carts' power-on init (spec 1.6): 00 00
+        movw $01B8, rr0         ;   00 00, 01 01 01, 00; their launch init and start see them
+        movw $01BA, rr0
+        movw rr0, #$0101
+        movw $01BC, rr0
+        movw rr0, #$0100
+        movw $01BE, rr0
         mov TM1D, #$18          ; the system tick, about 203 Hz
         mov TM1C, #$81
         mov IE0, #0

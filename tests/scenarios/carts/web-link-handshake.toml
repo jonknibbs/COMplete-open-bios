@@ -1,0 +1,16 @@
+description = "Tiger Web Link: the link-port host sends the hello command (01, FE); the cart answers 02, FD over the UART and shows LINKING... ESTABLISHED. Boots from power-on through web-link-linking. Ported from the emulator's scenario web-link-handshake (obios port); runs under either BIOS (no hashes)."
+cart = 'Tiger Web Link (1997) (71-747).tgc'
+slow = true
+press = ['1700:a:5']
+tap = ['1200:30:40:60']
+link_send = ['1960:01 FE']
+
+[[check]]
+frame = 1959
+not_blank = true
+link_sent = ''
+
+[[check]]
+frame = 2100
+not_blank = true
+link_sent = '02 FD'

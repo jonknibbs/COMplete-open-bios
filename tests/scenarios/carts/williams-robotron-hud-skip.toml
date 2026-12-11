@@ -1,0 +1,14 @@
+description = "Williams Arcade Classics, Robotron HUD skip (with the timed walk, 3x CPU): the HUD is drawn only when lives or score change, and still shows each new score while firing in all four directions. Boots from power-on through williams-robotron-hud-play. Ported from the emulator's scenario williams-robotron-hud-skip (obios port); runs under either BIOS (no hashes)."
+cart = 'Williams Arcade Classics (1997) (71-722).tgc'
+patches = ['williams-arcade-classics/robotron-timed-walk', 'williams-arcade-classics/robotron-hud-skip']
+slow = true
+press = ['2350:right:10', '2600:right:10', '2900:a:20', '3250:a:20', '3940:a:3:16:30', '3944:b:3:16:30', '3948:c:3:16:30', '3952:d:3:16:30']
+tap = ['1200:30:40:60']
+
+[[check]]
+frame = 3935
+not_blank = true
+
+[[check]]
+frame = 4410
+not_blank = true

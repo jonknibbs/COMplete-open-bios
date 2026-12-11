@@ -1,0 +1,9 @@
+description = "Jeopardy!: a name typed on the sign-in keyboard through the keyboard profile, with a Backspace and END. Boots from power-on through jeopardy-menu. Ported from the emulator's scenario jeopardy-sign-in-typing (obios port); runs under either BIOS (no hashes)."
+cart = 'Jeopardy! (1998) (71-726).tgc'
+slow = true
+tap = ['700:30:40:30', '2230:100:105:6', '2400:100:150:6']
+type = ['2620:Jox\bn\n']
+
+[[check]]
+frame = 3200
+not_blank = true

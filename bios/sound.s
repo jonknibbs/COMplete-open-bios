@@ -108,9 +108,8 @@ sample_start:
 ; the next code into V; at the end stop and post A0; every 40 samples, the system tick.
 sample_irq:
         dec PLAY_DIV
-        br z, .play
-        jmp irq_tail
-.play:  mov PLAY_DIV, #3
+        br nz, .tail            ; two interrupts in three: only the divider
+        mov PLAY_DIV, #3
         mov SGDA, PLAY_LEVEL
         mov r15, MMU3
         mov MMU3, r4
@@ -151,7 +150,9 @@ sample_irq:
         call sample_stop
         mov r0, #EV_SAMPLE      ; the parameter (r1) is the decoder state
         call event_post
-.tail:  jmp irq_tail
+.tail:  mov MMU2, r14             ; irq_tail in place (2142): a jump less on every interrupt
+        mov PS0, SAVED_PS0
+        iret
 .tick:  dec PLAY_TICK
         br nz, .tail
         mov PLAY_TICK, #40

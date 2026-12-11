@@ -1,0 +1,11 @@
+description = "Williams Arcade Classics Sinistar with the Sinistar lives cheat: the idle ship keeps three lives (without it, the game is over by frame 3380). Boots from power-on through williams-select, williams-sinistar-play. Ported from the emulator's scenario williams-sinistar-infinite-lives (obios port); runs under either BIOS (no hashes)."
+cart = 'Williams Arcade Classics (1997) (71-722).tgc'
+cheats = ['williams-arcade-classics/sinistar-lives']
+slow = true
+press = ['2700:a:20', '2990:a:20', '3190:left:2:600:8']
+tap = ['1200:30:40:60', '2350:170:50:20']
+
+[[check]]
+frame = 7190
+ram = ['00D5=03']
+not_blank = true

@@ -107,10 +107,36 @@ case "$cmd" in
     if [ "$console" = 1 ]; then
       bash "$emu/tools/agent-cli.sh" check --out "$here/out/check" --dir "$here/tests/scenarios/carts" "${cargs[@]}"
     else
-      # Both folders run even if the first fails; the exit status is 1 if either failed.
+      # Both folders run even if the first fails; the exit status is 1 if either failed. Named
+      # scenarios run in the folder that holds them (a folder with none named is skipped).
       rc=0
-      cli check --out "$here/out/check" --dir "$here/tests/scenarios/carts" "${cargs[@]}" || rc=1
-      cli check --out "$here/out/check" --dir "$here/tests/scenarios/open" "${args[@]}" || rc=1
+      val=0
+      for x in "${args[@]}"; do
+        if [ "$val" = 1 ]; then val=0; continue; fi
+        case "$x" in
+          --jobs|--out|--dir|-j) val=1 ;;
+          -*) ;;
+          *) [ -f "tests/scenarios/carts/$x.toml" ] || [ -f "tests/scenarios/open/$x.toml" ] \
+               || { echo "carts.sh: no scenario named $x" >&2; exit 2; } ;;
+        esac
+      done
+      for sub in carts open; do
+        a=()
+        named=0
+        found=0
+        if [ "$sub" = carts ]; then src=("${cargs[@]}"); else src=("${args[@]}"); fi
+        val=0
+        for x in "${src[@]}"; do
+          if [ "$val" = 1 ]; then a+=("$x"); val=0; continue; fi
+          case "$x" in
+            --jobs|--out|--dir|-j) a+=("$x"); val=1 ;;
+            -*) a+=("$x") ;;
+            *) named=1; [ -f "tests/scenarios/$sub/$x.toml" ] && { a+=("$x"); found=1; } ;;
+          esac
+        done
+        [ "$named" = 1 ] && [ "$found" = 0 ] && continue
+        cli check --out "$here/out/check" --dir "$here/tests/scenarios/$sub" "${a[@]}" || rc=1
+      done
       exit "$rc"
     fi ;;
   run)

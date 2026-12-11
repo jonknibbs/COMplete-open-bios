@@ -1,0 +1,11 @@
+description = "Williams Arcade Classics Joust with the Joust and Robotron lives cheat: the idle knight keeps three lives (without it, the game is over by frame 3150). Boots from power-on through williams-select, williams-joust-play. Ported from the emulator's scenario williams-joust-infinite-lives (obios port); runs under either BIOS (no hashes)."
+cart = 'Williams Arcade Classics (1997) (71-722).tgc'
+cheats = ['williams-arcade-classics/joust-robotron-lives']
+slow = true
+press = ['2700:a:20', '2940:left:2:600:8']
+tap = ['1200:30:40:60', '2350:25:50:20']
+
+[[check]]
+frame = 6940
+ram = ['00C6=03']
+not_blank = true

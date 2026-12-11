@@ -21,6 +21,21 @@
         nops (\n) / 2
         .endif
         .endm
+; Waste about n cycles for n up to about 65,000: blocks of 1,000 (cyc), then the rest. Keeps
+; every register and flag.
+        .macro stall n
+        .if (\n) >= 1000
+        push r0
+        mov r0, #(\n) / 1000
+.st\@:  cyc 980
+        dbnz r0, .st\@
+        pop r0
+        cyc ((\n) % 1000)
+        .else
+        cyc (\n)
+        .endif
+        .endm
+
         .macro nops k
         .if (\k) >= 1
         nop
@@ -178,6 +193,7 @@ TICK_PS0 = $38                  ; the Timer1 handler's entry bank
 SYSTICK_PS0 = $48               ; the system tick's own bank
 CLOCK_PS0 = $18                 ; the clock handler's bank
 BLIT_PS0 = $08                  ; pattern-B services' bank
+PACE_BANK = 5                   ; far2.s: the start screen's Timer1 pacing handler (menu.s)
 KERNEL_BANK = 2                 ; at MMU1 (2000-3FFF) always
 HEADER_BANK = $20               ; a cart's header bank
 MSG_RUN = 0

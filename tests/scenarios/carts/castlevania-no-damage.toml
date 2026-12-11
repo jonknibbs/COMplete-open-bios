@@ -1,0 +1,11 @@
+description = "CastleVania no-damage cheat: Alucard walks into the skeletons and keeps 100 HP (without it, 91 by frame 2000). Boots from power-on through castlevania-level1. Ported from the emulator's scenario castlevania-no-damage (obios port); runs under either BIOS (no hashes)."
+cart = 'CastleVania - Symphony of the Night (Prototype).tgc'
+cheats = ['castlevania-sotn/no-damage']
+slow = true
+press = ['2900:a:5:80:55', '7400:right:1200']
+tap = ['1200:30:40:60']
+
+[[check]]
+frame = 9400
+ram = ['0273=64']
+not_blank = true

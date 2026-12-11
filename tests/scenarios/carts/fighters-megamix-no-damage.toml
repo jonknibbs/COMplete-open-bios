@@ -1,0 +1,11 @@
+description = "Fighters MegaMix no-damage cheat: Akira stands still and keeps a full bar (without it, he loses round 1 by frame 760). Boots from power-on through fighters-megamix-fight. Ported from the emulator's scenario fighters-megamix-no-damage (obios port); runs under either BIOS (no hashes)."
+cart = 'Fighters MegaMix (1998) (71-739).tgc'
+cheats = ['fighters-megamix/no-damage']
+slow = true
+press = ['4100:a:5', '4220:a:5', '4400:a:5', '4600:a:5']
+tap = ['1200:30:40:60']
+
+[[check]]
+frame = 6000
+ram = ['0233=40', '0234=40']
+not_blank = true

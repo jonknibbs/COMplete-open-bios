@@ -1,0 +1,16 @@
+description = "Frogger vblank gate: the frog hops across the road at one update per vblank (1.5x CPU set by the patch, DMA timing). Boots from power-on through frogger-gate-play. Ported from the emulator's scenario frogger-vblank-gate (obios port); runs under either BIOS (no hashes)."
+cart = 'Frogger (1999) (71-756).tgc'
+dma_timing = true
+patches = ['frogger/vblank-gate']
+slow = true
+press = ['1400:a:5', '1800:a:5', '2200:a:5', '2600:a:5', '3200:a:5', '3440:up:3', '3470:up:3', '3500:up:3']
+tap = ['700:30:40:30']
+
+[[check]]
+frame = 3540
+not_blank = true
+moving = 2
+
+[[check]]
+frame = 3720
+moving = 2

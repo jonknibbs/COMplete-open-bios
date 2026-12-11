@@ -1,7 +1,7 @@
 service = 0x56
 note = "Draw a compressed image: test data in cart bank 26, the pattern in bank 24"
 watch = ["FC00-FC1F", "0207"]
-cycles_within = 15.0
+cycles_within = 1.0
 
 [[case]]
 name = "compressed, 160 x 3"

@@ -1,0 +1,19 @@
+description = "Williams Arcade Classics, Defender high refresh: flying and firing scrolls the landscape on every vblank between the game's ~20 updates/s (4x CPU). Boots from power-on through williams-defender-hr-play. Ported from the emulator's scenario williams-defender-high-refresh (obios port); runs under either BIOS (no hashes)."
+cart = 'Williams Arcade Classics (1997) (71-722).tgc'
+patches = ['williams-arcade-classics/defender-high-refresh']
+slow = true
+press = ['2350:left:10', '2600:left:10', '2900:a:20', '3250:a:20', '3440:right:200', '3500:a:3:15:10', '3640:left:120', '3760:right:280', '3790:up:20', '3860:down:20']
+tap = ['1200:30:40:60']
+
+[[check]]
+frame = 3560
+not_blank = true
+moving = 1
+
+[[check]]
+frame = 3840
+moving = 1
+
+[[check]]
+frame = 4040
+not_blank = true

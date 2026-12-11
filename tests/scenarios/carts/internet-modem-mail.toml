@@ -1,0 +1,15 @@
+description = "Game.com Internet dials the emulated Hayes modem (atz, atdt12), the mock online service answers, and the user logs in and opens mail with the on-screen keyboard. Boots from power-on through internet-menu. Ported from the emulator's scenario internet-modem-mail (obios port); runs under either BIOS (no hashes)."
+cart = 'Game.com Internet (1997) (71-529).tgc'
+modem = true
+slow = true
+press = ['1700:a:5', '2700:a:5', '2920:a:5']
+tap = ['1200:30:40:60', '2410:8:150:6', '2440:22:150:6', '3100:126:54:4', '4010:104:152:4', '4040:10:120:4', '4070:160:152:4', '4120:160:152:4', '4170:104:152:4', '4200:10:88:4', '4230:160:152:4']
+
+[[check]]
+frame = 4000
+not_blank = true
+link_sent = '61 74 7A 0D 61 74 64 74 31 32 0D'
+
+[[check]]
+frame = 4350
+not_blank = true

@@ -213,7 +213,7 @@ it counts carts with three or more references).
 | `00BD` | Input flags. Bit 0: don't scan the touch grid. Bit 1: don't scan the buttons. Bit 2: get-event (`2F`) does not wait. Bit 3: a key scan is due (set every 4 ticks, cleared by the scan). Bit 4: auto-repeat enabled. Bit 5: auto-repeat hold-off running. Bit 6: touch lock-out running. Bit 7: the last event was a repeat | carts with their own tick |
 | `0100-010F` | RAM interrupt vectors (1.4) | 23 |
 | `0110-0111` | Set to `FF`, `F0` at power-on; meaning not identified | 10 |
-| `0112` | Tick counter: +1 every system tick (about 203.4 Hz), wraps at 256 | 19 |
+| `0112` | Tick counter: +1 every system tick (about 203.4 Hz), wraps at 256. `00` from reset; the BIOS never resets it after that, and it keeps counting while the BIOS's own samples play (at their slower tick rate, 3.1). Its value at the start message: 2.5, "The tick at the start message" | 19 |
 | `0120-0123` | BIOS warm-start marker. Not for carts | |
 | `0124-0129` | Real-time clock: year, month, day, hours, minutes, seconds (3.3) | 2-5 |
 | `012A-012B` | Gate scratch (1.1) | |
@@ -233,6 +233,7 @@ it counts carts with three or more references).
 | `0180-0197` | UART ring buffers and their bounds | 6 |
 | `01A8-01AB` | Tone sequencer state | 17 |
 | `01AC-01AD` | Tick hook address (word), called when `0169` bit 0 or 4 is set. Defaults to the BIOS's tone sequencer | |
+| `01B8-01BF` | In the cart area, but written once by the BIOS at power-on, just after the power-on init (3) of the carts returns and before the system tick starts, with or without a cart: `01B8-01BB = 00`, `01BC-01BE = 01`, `01BF = 00`. Not written at the launch, at the start or at the wake. Meaning not identified (Lights Out writes the same `01 01 01` itself at its start). A cart's power-on init therefore sees `00` there, and its launch init and start see `01 01 01` unless it wrote them | |
 | `01E8-01FF` | Font descriptor table (service `1A`): 8 entries of 3 bytes for font modes 3-10; entry *m* at `01E8 + 3(m-3)`: descriptor address (word), then the bank that was in `MMU2` when `1A` registered it. Not cleared by `00` or `6E` | |
 | `0200` | First character code of the current font when its mode is 3 or up (byte 4 of the descriptor, copied by `18`). Modes 0-2 ignore it and do not change it | 6 |
 | `0201` | Set while a `5E` delay waits; cleared when system timer 7 expires | |
@@ -499,10 +500,10 @@ Measured with Lights Out in slot 1: power-on, the Cartridge icon touched at fram
 | Vectors `0100-010F`, tick hook `01AC` | Defaults | As the BIOS left them (defaults) | **Kept** from before power-off: a cart that did not put them back on message 2 still owns them |
 | `00BC` / `00BD` / `00A8` | `01` / `00` / `00` | `01` / as the menu left it (observed `24`) / `00` | Cleared at the wake; `00BC` bit 3 then toggles each second / `00` / `00` |
 | Cart RAM `00C0-00FF` | `00` | As the cart left it | **`00`** (cleared at the wake) |
-| Cart RAM `01B0-01E7`, `0208-03BF` | `00` (`0198-03FF` cleared at reset) | As the cart left it | As it was before power-off |
+| Cart RAM `01B0-01E7`, `0208-03BF` | `00` (`0198-03FF` cleared at reset). Just **after** the power-on init returns (before the tick starts) the BIOS writes `01B8-01BB = 00`, `01BC-01BE = 01`, `01BF = 00` (1.6) | As the cart left it (`01BC-01BE = 01` unless the cart changed them) | As it was before power-off (not rewritten at the wake) |
 | Extended RAM `E000-FFFF` | Battery-backed; kept, except that when the BIOS's own store is unformatted it reformats `E000-F3FF` and clears `FC60-FEE1` (1.7, High scores) | Same, never touched | Same (whether the wake repeats the store check is not known; Questions) |
-| Tick counter `0112` | `00` | Running | Kept, running |
-| Tick dividers `00B4`/`00B5` | `00`/`00` (loaded when the tick starts) | Running | Reloaded (`0A`/`04`) |
+| Tick counter `0112` | `00` | Running, never reset since power-on (standard run: `B1`) | Kept, running |
+| Tick dividers `00B4`/`00B5` | `00`/`00` (loaded when the tick starts) | Just reloaded (`0A`/`04`): the Timer1 tick is restarted about 2,200 cycles before this init (below) | Reloaded (`0A`/`04`) |
 | Clock `0124-0129` | Power-on default (3.3) | Running | Kept; it did **not** advance while the console was off (3.3) |
 | Auto-off `012F` | `5A` | Counting (reloaded by the touch that launched) | Kept; not reloaded by the wake |
 | Event queue | Empty, pointers `0130` | Empty, pointers wherever the menu left them | Empty, pointers `0130` |
@@ -534,6 +535,131 @@ leftovers. `IR0` bit 0 (LCD) is pending (the BIOS never enables it). `0094 = 00`
 6 seconds less than the time since power-on at a launch from frame 1200 (paused during the
 BIOS's samples).
 
+**The tick at the start message.** Carts that seed random choices from `0112` at or after the
+start (Centipede, Mortal Kombat Trilogy) see the values below, so the whole system-tick
+schedule from power-on to the start is given here. Measured with Tiger Casino in slot 1,
+power-on, `--tap 1200:30:40:60` (the smoke input; "standard run") and, for comparison, taps at
+1215, 1230 and 1250 (held 60 frames) and 1300 (held 5); up to the menu going idle also with no
+cart and with Lights Out. Cycles are counted from reset; a frame number is the frame in
+progress (frame *n* ends at vblank *n* + 1, as in 2.4). *P* is one regular tick period,
+**27,179.09 cycles** (24 Timer1 counts of 1,132.46 cycles under the emulator's timer model,
+3.1).
+
+*Rules* (they hold for every segment below):
+
+1. **Restart.** `TM1D = 18`, then `TM1C = 81` (the Timer1 count goes back to 0, so the partial
+   period is lost), then `00B5 = 04`, `00B4 = 0A`. Regular tick requests then come at the
+   restart + *k* × *P* (*k* = 1, 2, ...). Unless interrupts are masked, each is taken at the
+   next instruction boundary, and `0112` is written about 95-110 cycles after the request. There is a restart at the tick's
+   start at power-on, at every sample end, and at the launch.
+2. **`0112`** counts every tick from the first. The BIOS **never resets it**, and it **keeps
+   counting while the BIOS's own samples own Timer1** (intro, menu, the touch click, the
+   start-screen jingle).
+3. **Dividers and `TM1D`.** After *n* ticks since the last restart, `00B5` = 4 - (*n* mod 4)
+   and `00B4` = 10 - (*n* mod 10), where 4 (or 10) means the divider ran out at the last tick
+   and was reloaded (for `00B4`: the software timers counted at that tick). At cycle *C*,
+   `TM1D` = floor((*C* - restart) / 1,132.46) mod 24.
+4. **During a sample** (`TM1D = D0`, `TM1C = 80` written at its start; 3.1) the tick comes
+   from the player: counting the sample's codes from 1, a tick runs after code 118 and after
+   every 40th code from there (158, 198, ...), so a sample of *N* codes has
+   1 + floor((*N* - 119) / 40) ticks before its end. *N* = 2 × *L* for a sample of size *L*
+   (section 6, "Sample data format").
+5. **At a sample's end** the restart is made while the last code is handled. If
+   *N* - 118 is a multiple of 40, the tick due after code *N* runs just after the restart.
+   Then **one more tick** follows as soon as the stop returns (a Timer1 request raised at the
+   player's rate before the restart is still pending). So a sample end is followed by **one
+   early tick**, or **two** (about 190 cycles apart) when *N* - 118 is a multiple of 40,
+   1,500-5,800 cycles after the restart: the delay is the stop's `SGDA` ramp (`34` mode 0).
+   Both count toward the dividers of rule 3. The **launch restart** has no sample and no
+   early tick: its first tick comes one full *P* after it.
+6. **At a sample's start**, interrupts are masked from about 68 cycles before its
+   `TM1C = 80` write. A regular tick whose request comes after that is not taken: the count
+   restarts and that tick is lost.
+7. **Sample lengths in cycles** (from the `TM1C = 80` write to the restart) come to about
+   3,650 cycles (the start's ramp-up, `34` mode 1) plus about 692 cycles a code: the
+   player's nominal period is 690.1 cycles (3 interrupts of 230.04), stretched by passes
+   that overrun (Questions, "the sample player's cost per interrupt"). The tables give the
+   measured lengths.
+
+**Power-on to the menu going idle.** The tick starts (`TM1C = 81`, restart) right after the
+power-on init of the carts and of the BIOS's own applications (2.6): at **206,823** with Tiger
+Casino, 205,681 with no cart and 209,840 with Lights Out. Everything up to the menu going idle
+then comes at fixed offsets from that start (*T*0), whatever the cart. At the start the BIOS
+writes `IE1 = 50` and also `IR1 = 50` (Timer1 and clock-timer requests raised) before enabling
+interrupts, so **one tick is taken at once** (`0112 = 01` 206 cycles after the restart) and the
+clock counts its first second at once too.
+
+| Segment (standard run) | Cycles | From *T*0 | *N* codes | Ticks in it | `0112` at its end |
+|---|---|---|---|---|---|
+| Tick start (restart) to the intro | 206,823-1,540,755 | 0 | | 1 at once + 49 regular | `32` |
+| Intro sample (frames 16-201) | 1,540,755-18,609,600 | +1,333,932 | 24,678 | 614 | `98` |
+| Gap | 18,609,600-24,274,195 | +18,402,777 | | 2 early (+4,548, +4,734) + 208 regular | `6A` |
+| Menu sample 1 (frames 262-323) | 24,274,195-29,903,811 | +24,067,372 | 8,136 | 201 | `33` |
+| Gap | 29,903,811-30,974,353 | +29,696,988 | | 1 early (+4,571) + 39 regular | `5B` |
+| Menu sample 2 (frames 334-363) | 30,974,353-33,645,763 | +30,767,530 | 3,860 | 94 | `B9` |
+| Gap | 33,645,763-33,651,142 | +33,438,940 | | 1 early (+4,571) | `BA` |
+| Menu sample 3 (frames 363-408) | 33,651,142-37,840,770 | +33,444,319 | 6,056 | 149 | `4F` |
+| Gap | 37,840,770-37,847,578 | +37,633,947 | | 1 early (+5,755) | `50` |
+| Menu sample 4, the last (frames 408-445) | 37,847,578-**41,286,372** | +37,640,755 | 4,970 | 122 | **`CA`** |
+
+The early ticks are given in cycles after the restart that precedes them. 1,482 ticks have run
+at the last restart (`0112 = CA`, `00B5 = 04`, `00B4 = 0A`, `TM1D = 00`). Its early tick comes
+4,923 cycles after it (41,291,295: `0112 = CB`, `00B5 = 03`, `00B4 = 09`). From then on, while
+the menu is idle, only regular ticks run, at 41,286,372 + *k* × *P*: with no touch, after *k*
+of them `0112` = `CB` + *k* (mod 256) and the dividers follow rule 3 with *n* = *k* + 1. (Standard
+run: 2,617 regular ticks before the click starts, `0112 = 04`.) The menu takes the
+Cartridge touch from about frame 433 (2.6), before this sample ends; a touch taken before
+frame 445 was not measured.
+
+**The launch** (the Cartridge touch taken, in the five runs; pressing A at frame 1200 started
+nothing):
+
+| Step | Standard run | Range in the five runs |
+|---|---|---|
+| Touch taken: event `1C` posted, software timer 1 started with 20 counts (`0153-0155`) | 111,745,977 (frame 1207; stylus down from frame 1200) | Taken 0-7 frames after the stylus goes down (1200 → 1207, 1215 → 1221, 1230 → 1236, 1300 → 1300) |
+| Click sample starts (`TM1C = 80`) | 112,428,259 (frame 1214), 682,282 after the touch | 681,961-682,282 after the touch |
+| Click: the kernel click (*N* = 638, *L* = 319, as `4E`), 13 ticks | Ends 112,873,434 (frame 1219), 445,175 long | 444,249-445,175 long |
+| Early ticks after the click's end (rule 5: 638 - 118 = 13 × 40) | 2, at +1,572 and +1,758 | Same |
+| Regular ticks after the click's end | 158 | 158 |
+| The 160th tick after the click's end is timer 1's 20th count: it expires and `91` is posted | 117,168,146 | |
+| **Launch restart** (the Cartridge application starts; no sample) | **117,177,337** (frame 1265), 4,303,903 after the click's end (158.35 *P*), `0112 = B1` | 4,296,932-4,304,065 after the click's end (158.10-158.36 *P*); 2,470-9,604 cycles after the 160th tick |
+| Launch init (3) to the cart | 117,179,546, about 2,200 after the launch restart | |
+
+From the touch being taken to the launch restart: 5,430,300-5,431,600 cycles (about 58.7
+frames) in all five runs. On screen, nothing changes between the touch and the click's start;
+in the click's first frame the menu screen is redrawn and in the next frame the touched icon's
+area (about 50 × 30 pixels) changes once; after that the screen is **static** (nothing
+blinks) until the frame after the launch restart, when the cartridge-start screen begins.
+
+**The start message**, in cycles from the launch restart:
+
+| Step | Standard run | Range in the five runs | Ticks | `0112` at its end (standard run) |
+|---|---|---|---|---|
+| Launch restart to the first start-screen sample | 7,157,584 = 263 *P* + 9,483 | 263 *P* + 9,343 to + 9,781 | 263 regular | `B8` |
+| Start-screen sample 1 (frames 1343-1412): *N* = 9,322 (*L* = 4,661) | 6,448,071 long, ends 130,782,992 | 6,448,071-6,448,761 | 231 | `9F` |
+| Gap | 2,337,851 = 86 *P* + 449 | 86 *P* - 35 to + 449 | 1 early (+3,099) + 86 regular (85 in the other four runs) | `F6` |
+| Start-screen sample 2, the last (frames 1438-1490): *N* = 6,970 (*L* = 3,485) | 4,821,974 long, ends **137,942,817** (the **last restart**), 20,765,480 after the launch restart | 4,821,974-4,822,209; last restart 20,764,861-20,765,891 after the launch restart | 172 | `A2` |
+| Last restart to the cart's entry (start message, frame 1504) | **1,341,822** = 49 *P* + 10,047 (139,284,639) | 1,341,726-1,341,822 | 1 early (+3,419; 3,419-3,440) + 49 regular | **`D4`** |
+
+- **Ticks from the launch restart to the entry: 803** in the standard run (`B1` → `D4`), **802**
+  in the four other runs (with the tap at 1230: launch restart at frame 1295, 119,891,557,
+  `0112 = 15`; start at 141,998,603 with `0112 = 37`). The difference is rule 6 in the gap
+  between the two start-screen samples: the 86th period ends 86 *P* = 2,337,402 cycles after
+  the first sample's end, and the second sample's start comes 2,337,367-2,337,454 cycles
+  after it in four runs (tick lost) and 2,337,851 in the standard run (tick taken, 348 cycles
+  before the start). So whether a run gets 802 or 803 depends on a few hundred cycles of
+  drawing time in that gap. With the mask of rule 6, the tick is taken when the second
+  sample's `TM1C = 80` write comes more than about 86 *P* + 68 = 2,337,470 cycles after the
+  first sample's end, and lost when it comes earlier; the open BIOS reproduces the standard
+  run (803) only on the far side of that line, with a margin of tens of cycles at best, and
+  the other four runs (802) only on the near side.
+- The value at the entry is therefore `0112` at the launch restart + 803 (or 802), mod 256;
+  `0112` at the launch restart follows from the menu tables above and the tap time.
+- **Phase at the entry.** 50 ticks have run since the last restart (the early one and 49
+  regular): the last about 9,950 cycles before the entry, the next about 17,200 after it.
+  `TM1D` reads `08`, `00B4 = 0A` (it ran out at the last tick, so the software timers had
+  just counted, and was reloaded) and `00B5 = 02`. This phase is the same in every run.
+
 ### 2.6 Shell timing that carts can see
 
 Frames are counted from power-on, as by the emulator's `--frames`; one frame is about 92,570
@@ -541,10 +667,11 @@ cycles.
 
 | Event | When |
 |---|---|
-| Power-on init (3) to each present cart | About 183,500 cycles after reset (during frame 1), before the intro starts. Without a cart the BIOS reaches its main loop at about 206,300 cycles |
+| Power-on init (3) to each present cart | About 183,500 cycles after reset (during frame 1), before the intro starts. Right after the carts' inits the BIOS sets up its own applications' state (`01BC-01BE = 01`, 1.6), then starts the system tick: at 205,681 cycles with no cart, 206,823 with Tiger Casino, 209,840 with Lights Out (2.5, "The tick at the start message"). The intro and menu samples then follow at fixed offsets from the tick's start |
 | The menu starts accepting the Cartridge touch | About frame 433. Touches before that are ignored, but a touch still held then is taken |
-| Touch taken → Cartridge application starts, init (3) to each present cart | 65-80 frames after the touch is first scanned (the menu's launch animation; it varies with the animation's phase). Earliest observed: frame 511 |
+| Touch taken → Cartridge application starts, init (3) to each present cart | The touch is taken (event `1C`) 0-7 frames after the stylus goes down (observed); the click sample starts about 682,000 cycles later, and the launch restart comes 5,430,300-5,431,600 cycles (about 58.7 frames) after the touch is taken, the launch init about 2,200 cycles after that. The screen does not blink meanwhile. So the launch comes 59-66 frames after the stylus goes down; details in 2.5. Earliest observed: frame 511 |
 | Init → start message (0), one runnable cart | 239 frames (the cartridge-start screen and its jingle, as `6B`). Earliest observed start: **frame 750** (touch held from before frame 433). A touch at frame 1200 gives the start at frame 1504; in general the start comes 297-310 frames after the touch |
+| Timer1 tick restarts before the start | The Cartridge application restarts the tick (`TM1C = 81`, `TM1D = 18`, dividers `04`/`0A`) about 2,200 cycles before the launch init, and the end of the start screen's last sample restarts it again 1,341,726-1,341,822 cycles (about 14.5 frames) before the start message. Every sample end in between is a restart too. `0112` runs through all of them and is never reset; the full schedule, values and phase in 2.5, "The tick at the start message" |
 | Two runnable carts | The chooser (2.7) appears in the frame the init is sent (frame 1266-1270 for a touch at 1200) and waits for the user; the start screen (239 frames) follows the pick |
 | Power pressed under a cart that passes `88` to `78` (or calls `6E`) | Message 2 within about a frame; the LCD goes off about 8 frames after the call, or when Power is released if that is later (`6E` entry) |
 | Power pressed again (wake) | Init (3) in the same frame, then the BIOS's intro and menu again; the cart does not get a start message until the user launches it again |
@@ -621,7 +748,9 @@ slower than normal; the first tick comes 118 samples after the start). The tick 
 software timers, key-scan flag and tick hook therefore keep advancing during samples; only the
 clock and auto-off stop (3.3). When the sample ends or is stopped, `TM1C = 81`, `TM1D = 18`,
 the dividers restart (`00B5 = 4`, `00B4 = 10`) and the Timer1 vector and bank byte are
-restored from where the start saved them (see the `34` entry).
+restored from where the start saved them (see the `34` entry). When a sample **ends by
+itself**, one tick (two when the tick after the last code is due) follows the restart within a
+few thousand cycles; the exact rules are in 2.5, "The tick at the start message".
 
 **While a `84` stream plays**, Timer1 runs at `TM1C = 81`, `TM1D = 15` (about 232.5 interrupts
 per second) and every interrupt runs the system tick after the stream step, so the tick
@@ -3003,12 +3132,12 @@ above and removes them.)
   Menu? a touch?), does the cart get message 2 first when an application starts, and does the
   BIOS return to the step loop afterwards? Does any cart return 1? The open BIOS ignores
   `r1` and calls again with 1 until this is answered.
-- **Launch, time from the menu tap to the cart** (build room): with the same tap on a cart's
-  icon, every cart's first frame comes about 64 frames (1.07 s) later under the console's BIOS
-  than under ours (frame 1505 against 1441 in `profile`/`smoke` runs; the same for all seven
-  carts compared). What does the console do in that time (a launch screen, a sound, a fixed
-  wait, a check of the cart), and should the open BIOS take the same time? Carts don't seem to
-  depend on it; it shifts every fixed-frame test script by that much.
+- **Sound, the sample player's cost per interrupt** (build room, 2026-12-11): section 6 "The
+  BIOS sample player" gives no timing. A black-box average over a title-screen sample
+  (Williams Arcade Classics, frames 1810-2010, about 80,000 Timer1 interrupts) is about 135.5
+  cycles an interrupt on the console against 137.3 under ours. How many cycles does the player
+  take for an interrupt that only counts the divider, for one that outputs a sample (low and
+  high nibble), and for one that also runs the system tick?
 - **System, `78` pop-ups: the length of one polling pass** (build room, 2026-12-11): `78`
   "The two pop-ups" gives what each pass does but not its cost in cycles, and a recorded run
   showed the console making one dropping pass before the first key scan where the open BIOS

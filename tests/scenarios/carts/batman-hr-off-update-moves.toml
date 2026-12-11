@@ -1,0 +1,12 @@
+description = "Batman and Robin high refresh: positions the game moves outside its update passes (here the camera Y during the fight at the car) start a new slide, so the picture does not step back. Without that, frames 1380-1381 went back to frame 1378's picture (A9D81028). Boots from power-on through batman-hr-cheats. Ported from the emulator's scenario batman-hr-off-update-moves (obios port); runs under either BIOS (no hashes)."
+cart = 'Batman and Robin (1997) (71-709).tgc'
+dma_timing = true
+patches = ['batman-and-robin/high-refresh']
+cheats = ['batman-and-robin/no-damage', 'batman-and-robin/infinite-lives']
+slow = true
+press = ['2100:a:60', '2800:a:60', '3000:a:60', '3700:right:1300', '3700:b:4:20:65', '5000:c:4:15:41']
+tap = ['1200:30:40:60', '3300:82:135:60']
+
+[[check]]
+frame = 5078
+not_blank = true

@@ -1,0 +1,19 @@
+description = "Williams Arcade Classics, Sinistar high refresh: flying scrolls the stars, planetoids and enemies on every vblank instead of every sixth (5x CPU). Boots from power-on through williams-sinistar-hr-play. Ported from the emulator's scenario williams-sinistar-high-refresh (obios port); runs under either BIOS (no hashes)."
+cart = 'Williams Arcade Classics (1997) (71-722).tgc'
+patches = ['williams-arcade-classics/sinistar-high-refresh']
+slow = true
+press = ['2700:a:20', '2990:a:20', '3190:right:300', '3490:up:200', '3290:a:3:20:10']
+tap = ['1200:30:40:60', '2350:170:50:20']
+
+[[check]]
+frame = 3390
+not_blank = true
+moving = 1
+
+[[check]]
+frame = 3640
+moving = 1
+
+[[check]]
+frame = 3690
+not_blank = true
