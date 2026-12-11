@@ -4,6 +4,7 @@
 ; The player state is register bank 38 as the spec lays it out (carts run their own players
 ; on it): r1 the decoder's state byte (8 x state; 7F, F7, 80 for the two start-up steps), rr2/r4
 ; the next data byte, r5 L's high byte, rr6/r8 the end, r9-r11 the Timer1 handler to put back.
+; While it plays, r15 also keeps the data byte from its low-nibble code to its high-nibble one.
 ; The ADPCM decode table is at 36D4 in kernel bank 2 (system.s places it; carts' players read
 ; it there, spec 6, "The decode table carts read directly"); the note and envelope tables and
 ; the waveform are in kernel bank SND_BANK, read through MMU4.
@@ -109,34 +110,23 @@ sample_start:
 ; the next code into V; at the end stop and post A0; every 40 samples, the system tick.
 sample_irq:
         dec PLAY_DIV
-        br z, .out              ; two interrupts in three: only the divider, 87 cycles with
-        nops 9                  ;   the Timer1 entry (spec 6, the player's timing per interrupt)
-.tail:  mov MMU2, r14             ; irq_tail in place (2142): a jump less on every interrupt
-        mov PS0, SAVED_PS0
-        iret
-.out:   mov PLAY_DIV, #3
+        br nz, .div             ; two interrupts in three: only the divider, 87 cycles with
+.out:   mov PLAY_DIV, #3        ;   the Timer1 entry (spec 6, the player's timing per interrupt)
         mov SGDA, PLAY_LEVEL
+        bbs SYS_FLAGS, #2, .high
         mov r15, MMU3
         mov MMU3, r4
         mov r0, @rr2
         mov MMU3, r15
-        bbs SYS_FLAGS, #2, .high
+        mov r15, r0             ; the byte, kept for its high nibble (the next decode)
         bset SYS_FLAGS, #2
-        br .code
-.high:  swap r0
-        bclr SYS_FLAGS, #2
-        incw rr2
-        cmp r2, #$80
-        br nz, .code
-        mov r2, #$60
-        inc r4
-.code:  mov r15, r0             ; bit 0: the sign
-        and r0, #$0E            ; 2 x the magnitude m
-        mov r13, r1             ; the entry at 2 x (S OR m) = 2S OR 2m, mod 256
+        nops 2                  ; timing parity: the low nibble (spec 6, 214)
+.code:  mov r13, r1             ; the entry at 2 x (S OR m) = 2S OR 2m, mod 256
         sll r13
+        and r0, #$0E            ; 2 x the magnitude m
         or r13, r0
         movw rr0, ADPCM_TABLE(rr12)     ; r0 = the step, r1 = the next state byte
-        bbs r15, #0, .sub
+        bbs r15, #0, .sub       ; the sign: bit 0 of r15 (the byte, or its swap for the high nibble)
         add PLAY_LEVEL, r0      ; the level in place
         br nc, .level
         mov PLAY_LEVEL, #$FF
@@ -145,18 +135,35 @@ sample_irq:
         br nc, .level
         mov PLAY_LEVEL, #0
 .level: cmp r4, r8
-        br nz, .tick
-        nops 4                  ; timing parity: the full end test (spec 6, +19)
-        cmpw rr2, rr6
+        br z, .end
+.tick:  dec PLAY_TICK
+        br z, .sys
+.div:   nop
+.tail:  mov MMU2, r14           ; irq_tail in place (2142): a jump less on every interrupt
+        mov PS0, SAVED_PS0
+        iret
+.sys:   mov PLAY_TICK, #40
+        bbc r12, #0, .sys2      ; timing parity: the tick's cost in the player (spec 6),
+.sys2:  nops 4                  ;   18 cycles (r12 is 0 while it plays: a taken branch)
+        jmp systick
+.end:   cmpw rr2, rr6           ; the full end test (spec 6 gives +19; this path costs +21)
         br c, .tick
         call sample_stop
         mov r0, #EV_SAMPLE      ; the parameter (r1) is the decoder state
         call event_post
-        br .tail
-.tick:  dec PLAY_TICK
-        br nz, .tail
-        mov PLAY_TICK, #40
-        jmp systick
+        br .tick                ; a tick due after the last code runs after the restart (2.5 rule 5)
+.high:  swap r15                ; the byte the low nibble read, its high nibble in bits 0-3
+        mov r0, r15
+        bclr SYS_FLAGS, #2
+        incw rr2
+        cmp r2, #$80
+        br nz, .hi10
+        mov r2, #$60
+        inc r4
+        br .code
+.hi10:  bbc r12, #0, .hi20      ; timing parity: the high nibble (spec 6, 238): r12 is 0
+.hi20:  bbc r12, #0, .code      ;   while it plays, so each is a taken branch, 10 cycles
+        br .code                ; (never reached: r12 is 0)
 
 ; Power-on and wake set-up (bank 8).
 sound_init:

@@ -137,12 +137,16 @@ svc_get_event:
         bbs INPUT_FLAGS, #6, .pad
         bclr INPUT_FLAGS, #3
         call key_scan_rr0
-        br .take
-.pad:   cyc 18                  ; timing parity (conformance/2f): no scan
-.take:  pushw rr8
+        pushw rr8
         push PS1
         di
-        movw rr8, QUEUE_READ
+        br .read
+.pad:   cyc 12                  ; timing parity (conformance/2f): no scan
+        pushw rr8
+        push PS1
+        di
+        bbs INPUT_FLAGS, #3, .late      ; a tick since the test: its scan comes first (spec 6,
+.read:  movw rr8, QUEUE_READ            ;   2F: the due scan before the queue)
         cmpw rr8, QUEUE_WRITE
         br z, .empty
         mov r0, (rr8)+
@@ -163,6 +167,10 @@ svc_get_event:
         popw rr2
         setc
         ret
+.late:  bbs INPUT_FLAGS, #6, .read      ; (unless scans are held off)
+        pop PS1
+        popw rr8
+        br .again
 .empty: pop PS1
         popw rr8
         bbs INPUT_FLAGS, #2, .none

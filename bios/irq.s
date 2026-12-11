@@ -8,10 +8,23 @@ systick:
         dec SCAN_DIV            ; every 4th tick: a key scan is due, and the hold timers run
         br nz, .noscan
         bset INPUT_FLAGS, #3
-        call hold_timers
-        mov SCAN_DIV, #4
+        bbc INPUT_FLAGS, #5, .lock      ; the repeat hold-off (00BD bit 5) and the touch lock-out
+        mov r1, HOLD_COUNT              ;   (bit 6) count 017F down, each on its own, in that
+        dec r1                          ;   order (spec 3.1): with both set it drops by 2
+        mov HOLD_COUNT, r1
+        br nz, .lock
+        bclr INPUT_FLAGS, #5
+.lock:  bbc INPUT_FLAGS, #6, .held
+        mov r1, HOLD_COUNT
+        dec r1
+        mov HOLD_COUNT, r1
+        br nz, .held
+        bclr INPUT_FLAGS, #6
+        bset INPUT_FLAGS, #5
+        mov r1, #40
+        mov HOLD_COUNT, r1
+.held:  mov SCAN_DIV, #4        ; (inline: the 4th tick's cost is the console's, spec 6)
 .noscan:
-        nop                     ; timing parity: with the Timer1 stub's pad, the tick's cost
         mov r0, SYS_FLAGS       ; bits 4 and 7 stop the tick count and the timers
         and r0, #$90
         br nz, .stopped
@@ -28,8 +41,8 @@ systick:
         br nz, .next
         movw rr0, 1(rr2)
         decw rr0
-        nops 5                  ; timing parity: a running timer
-        br nz, .store
+        bbc r4, #7, .run        ; timing parity: a running timer (r4 is 1-8: always taken,
+.run:   br nz, .store           ;   10 cycles, flags kept)
         cmp r4, #1
         br z, .system
         mov r0, #EV_TIMER + 8   ; timers 0-6 post 90+n at zero and stop (or stay at 1 if the
@@ -65,26 +78,6 @@ systick:
 .stopped:
         bbs SYS_FLAGS2, #4, .hook
         br .done
-
-; The repeat hold-off (00BD bit 5) and the touch lock-out (bit 6) count 017F down, each on its
-; own, in that order (spec 3.1): with both set it drops by 2 a period.
-hold_timers:
-        bbc INPUT_FLAGS, #5, .lock
-        mov r1, HOLD_COUNT
-        dec r1
-        mov HOLD_COUNT, r1
-        br nz, .lock
-        bclr INPUT_FLAGS, #5
-.lock:  bbc INPUT_FLAGS, #6, .ret
-        mov r1, HOLD_COUNT
-        dec r1
-        mov HOLD_COUNT, r1
-        br nz, .ret
-        bclr INPUT_FLAGS, #6
-        bset INPUT_FLAGS, #5
-        mov r1, #40
-        mov HOLD_COUNT, r1
-.ret:   ret
 
 ; ---------------------------------------------------------------- the clock (once a second)
 ; Called on the interrupted code's registers. While a sample plays it does nothing; the entry

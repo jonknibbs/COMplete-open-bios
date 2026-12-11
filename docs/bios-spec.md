@@ -3199,3 +3199,28 @@ above and removes them.)
   set by the click and the scan, not the passes), so they cannot measure it. How many cycles
   does one pass take on the console, with nothing queued and with a key event to drop? The
   open BIOS's passes are not padded until this is known.
+- **Events, `2F`: a due scan and a tick-posted event in the same tick** (build room,
+  2026-12-11): the system tick can, in one interrupt, set "key scan due" (`00BD` bit 3, every
+  4th tick) and post an event (e.g. a software timer's `90`). Is the due scan always run before
+  that event is returned from `2F`, wherever in the `2F` call the tick lands, (a) in wait mode,
+  both while a sample plays (no halt) and after a halt, and (b) in no-wait mode? Does the
+  console read "scan due" and the queue as one step with interrupts masked, so that a tick
+  landing between the two cannot be seen? And what does `2F` cost when it scans first and then
+  returns such an event? Why: under the open BIOS, Williams Arcade Classics sometimes gets its
+  timer event about 22,700 cycles early with the scan still pending; under the console's BIOS
+  the event comes after the scan.
+  What the entry already gives: steps 1-4 of `2F` put the due-scan check before the queue read
+  on every pass, and after each halt the wait loops back to step 1, so a tick that ends a halt
+  is followed by the scan before its event is returned. Still open: a tick landing after the
+  step-1 check and before the step-2 read (no-wait mode, and wait mode while a sample plays),
+  whether interrupts are masked across the two, and the cost. A spec-room run on 2026-12-11
+  could not answer it: the kernel disassembly, dumps and traces were refused by the permission
+  system, and `bios-map.md` does not cover it. A black-box probe would settle the observable
+  part: a cart calling `2F` in no-wait mode in a tight loop with a software timer set to expire
+  on a 4th tick (and the same with a sample playing in wait mode), recording whether the timer
+  event is ever returned while `00BD` bit 3 is still set, and timing that call.
+
+  Until it is answered, the open BIOS (build room, 2026-12-11) tests "scan due" once more with
+  interrupts masked just before the queue read when no scan ran on that pass, and scans first if
+  it is set (unless scans are held off, `00BD` bit 6); a tick during the scan itself is not
+  re-checked.

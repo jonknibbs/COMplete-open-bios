@@ -64,7 +64,7 @@ vram_at:
 ; ---------------------------------------------------------------- 7A key lines
 ; P1 = NOT low byte of (r1:r0 x 4), P2 = NOT its high byte, P3 bit 4 = NOT r1 bit 6.
 key_lines_far:
-        cyc 18                  ; timing parity (conformance/7a)
+        cyc 16                  ; timing parity (conformance/7a)
         pushw rr0
         sll r0
         rlc r1

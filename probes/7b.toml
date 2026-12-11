@@ -1,0 +1,8 @@
+service = 0x7B
+note = "Raw port read: r0 = NOT P0, r1 = NOT P1, whatever the input mux selects (state the probe can't set the same under both BIOSes), so only the cost and the other registers are compared"
+ignore_regs = ["r0", "r1"]
+ignore_carry = true
+[[case]]
+name = "read"
+regs = { r0 = 0, r1 = 0 }
+ram = { "0023" = [0xA2], "0017" = [0x7F] }

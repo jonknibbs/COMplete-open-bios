@@ -726,6 +726,11 @@ START_X2 = 0                    ; cycles from tick 581 to the second
 START_N2 = 6972
 START_X3 = 9928                 ; cycles from tick 803 to the start message
 start_screen:
+        and r1, #$C0            ; the launched slot (r1, shell.s launch): P3 bits 6-7 only, the
+        mov r2, P3              ;   rest as it reads (a cart's init may have changed its lines)
+        and r2, #$3F
+        or r2, r1
+        mov P3, r2
         push r3
         movw rr12, #str_title
         call screen

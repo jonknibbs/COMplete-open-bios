@@ -118,17 +118,25 @@ const LEAD_NEAR: u8 = 0x28;
 /// L has low byte `l`, ending as near 80 as they can, never clamping on the way, and within
 /// `LEAD_NEAR` of it; with the level and the decoder state reached. None if no `LEAD` codes
 /// do it (`encode` then lengthens the sample).
-fn lead_in(l: u8) -> Option<([u8; LEAD], u8, u8)> {
+fn lead_in(l: u8) -> Option<(Vec<u8>, u8, u8)> {
+    lead_in_n(l, LEAD, 0xFF)
+}
+
+/// `lead_in` with `k` codes, the level kept within `swing` of 80 on the way.
+fn lead_in_n(l: u8, k: usize, swing: u8) -> Option<(Vec<u8>, u8, u8)> {
     let t = decode_table();
-    let mut best: Option<(u32, [u8; LEAD], u8, u8)> = None;
-    'next: for n in 0..1u32 << (4 * LEAD) {
-        let codes: [u8; LEAD] = std::array::from_fn(|i| ((n >> (4 * i)) & 15) as u8);
+    let mut best: Option<(u32, Vec<u8>, u8, u8)> = None;
+    'next: for n in 0..1u32 << (4 * k) {
+        let codes: Vec<u8> = (0..k).map(|i| ((n >> (4 * i)) & 15) as u8).collect();
         let (mut a, mut b) = ((0x80u8, 0x7Fu8), (0x80u8, l));
         let mut cost = 0u32;
         for &c in &codes {
             a = walk(&t, a.0, a.1, c);
             b = walk(&t, b.0, b.1, c);
             if matches!(a.0, 0 | 0xFF) || matches!(b.0, 0 | 0xFF) {
+                continue 'next;
+            }
+            if a.0.abs_diff(0x80) > swing || b.0.abs_diff(0x80) > swing {
                 continue 'next;
             }
             cost += u32::from(a.0.abs_diff(0x80)) + u32::from(b.0.abs_diff(0x80));
@@ -163,14 +171,35 @@ pub fn encode(pcm: &[f64]) -> Vec<u8> {
         if let Some((lead, v, s)) = lead_in(len as u8) {
             let mut t = target.clone();
             t.extend([0x80u8; 6]);
-            let mut codes = lead.to_vec();
-            codes.extend(encode_codes(&t, v, s));
-            let mut out = vec![(len >> 16) as u8, (len >> 8) as u8, len as u8];
-            out.extend(codes.chunks(2).map(|p| p[0] | (p[1] << 4)));
-            return out;
+            return assemble(len, lead, &t, v, s);
         }
         target.extend([0x80u8; 2]);
     }
+}
+
+/// `encode` to exactly L = `len`: the sound cut or padded with silence to fit, behind the
+/// shortest lead-in (4 to 6 codes) that exists for that L. Its level may swing as far as the
+/// sound itself (the click is a burst: a cart's own player starts it with a sharper edge).
+pub fn encode_len(pcm: &[f64], len: usize) -> Vec<u8> {
+    let level = |x: f64| (128.0 + x.clamp(-1.0, 1.0) * 110.0).round() as u8;
+    for k in LEAD..=LEAD + 2 {
+        if let Some((lead, v, s)) = lead_in_n(len as u8, k, 0x7E) {
+            let mut t: Vec<u8> = pcm.iter().map(|&x| level(x)).collect();
+            t.resize(2 * (len - 3) - k, 0x80);
+            t.extend([0x80u8; 6]);
+            return assemble(len, lead, &t, v, s);
+        }
+    }
+    panic!("no lead-in of up to {} codes for L = {len}", LEAD + 2);
+}
+
+/// The header, the lead-in, then the target levels encoded from the state it reaches.
+fn assemble(len: usize, lead: Vec<u8>, target: &[u8], v: u8, s: u8) -> Vec<u8> {
+    let mut codes = lead;
+    codes.extend(encode_codes(target, v, s));
+    let mut out = vec![(len >> 16) as u8, (len >> 8) as u8, len as u8];
+    out.extend(codes.chunks(2).map(|p| p[0] | (p[1] << 4)));
+    out
 }
 
 /// Deterministic noise in -1..1.
@@ -189,14 +218,19 @@ fn synth(seconds: f64, mut f: impl FnMut(f64, usize) -> f64) -> Vec<f64> {
 
 /// The click (`4E`, kernel 1F:1DC6): a short noise burst on a 1.8 kHz ping, then quiet to 77 ms
 /// in all (4E waits for it, so its length sets 4E's cost: the console's is about 447,000 cycles).
+/// L is 319 (N = 638 codes), the click's length in spec 2.5: 638 - 118 is a multiple of 40, so
+/// two early ticks follow its end (2.5 rule 5), and carts' timers started after 4E see that phase.
 pub fn click() -> Vec<u8> {
     let mut noise = Noise(0x5EED);
     let pcm: Vec<f64> = synth(0.077, |t, _| {
         let env = (-t / 0.004).exp();
         env * (0.55 * (std::f64::consts::TAU * 1800.0 * t).sin() + 0.35 * noise.next())
     });
-    encode(&pcm)
+    encode_len(&pcm, CLICK_L)
 }
+
+/// The click's L (spec 2.5, the launch: *N* = 638, *L* = 319).
+const CLICK_L: usize = 319;
 
 /// A short rising blip (kernel 16:1023): 60 ms, a sweep from 700 to 1400 Hz.
 pub fn blip() -> Vec<u8> {
@@ -376,9 +410,12 @@ mod tests {
                 codes.iter().map(|&c| { (v, sb) = walk(&t, v, sb, c); v }).collect::<Vec<_>>()
             };
             let (bios, cart) = (play(0x7F), play(s[2]));
-            assert_eq!(bios[LEAD - 1..], cart[LEAD - 1..], "{name}: L low byte {:02X}", s[2]);
-            for (i, &v) in bios[..LEAD].iter().chain(&cart[..LEAD]).enumerate() {
-                assert!(v.abs_diff(0x80) <= 0x60, "{name}: lead-in level {i} = {v:02X}");
+            // After the lead-in (4 codes, or up to 6 for a sample of a fixed length).
+            let k = (0..bios.len()).find(|&i| bios[i..] == cart[i..]).unwrap() + 1;
+            assert!(k <= LEAD + 2, "{name}: L low byte {:02X}, start-ups meet at {k}", s[2]);
+            let swing = if name == "click" { 0x7E } else { 0x60 }; // encode_len: up to the sound's
+            for (i, &v) in bios[..k].iter().chain(&cart[..k]).enumerate() {
+                assert!(v.abs_diff(0x80) <= swing, "{name}: lead-in level {i} = {v:02X}");
             }
             let end = *bios.last().unwrap();
             assert!(end.abs_diff(0x80) <= 4, "{name}: ends at {end:02X}");
@@ -394,6 +431,13 @@ mod tests {
         for l in 0..256 {
             assert!((0..9).any(|k| ok[(l + k) % 256]), "no lead-in from L low byte {l:02X} on");
         }
+    }
+
+    #[test]
+    fn click_is_the_spec_length() {
+        let s = click();
+        let len = (usize::from(s[0]) << 16) | (usize::from(s[1]) << 8) | usize::from(s[2]);
+        assert_eq!(len, CLICK_L);
     }
 
     #[test]
