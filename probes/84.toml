@@ -1,0 +1,48 @@
+service = 0x84
+note = "Wave stream (the queue pointers start at 0130, empty): frames from the probe cart's test pattern (bank $24 at 6000), read some frames after the call: the sound registers and wave RAM 0060-007F (io), 00A8 and the event queue"
+watch = ["00A8", "00B8-00BB", "0130-014F"]
+ignore_carry = true
+
+[[case]]
+name = "three frames, read after the end"
+regs = { rr2 = 0x6000, r4 = 0x24, rr6 = 3 }
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30] }
+frames_after = 3
+
+[[case]]
+name = "one frame, read after the end"
+regs = { rr2 = 0x6000, r4 = 0x24, rr6 = 1 }
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30] }
+frames_after = 3
+
+[[case]]
+name = "long stream, read mid-stream"
+regs = { rr2 = 0x6000, r4 = 0x24, rr6 = 1000 }
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30] }
+frames_before = 1
+frames_after = 2
+
+[[case]]
+name = "long stream, read at the return"
+regs = { rr2 = 0x6000, r4 = 0x24, rr6 = 1000 }
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30] }
+
+[[case]]
+name = "frames across 7FFF/8000"
+regs = { rr2 = 0x7FE0, r4 = 0x24, rr6 = 2 }
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30] }
+frames_after = 3
+
+[[case]]
+name = "frames across 7FFF/8000, read mid-stream"
+regs = { rr2 = 0x7FE0, r4 = 0x24, rr6 = 1000 }
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30] }
+frames_before = 1
+frames_after = 2
+
+[[case]]
+name = "odd frame address"
+regs = { rr2 = 0x6001, r4 = 0x24, rr6 = 1000 }
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30] }
+frames_before = 1
+frames_after = 2

@@ -1,0 +1,379 @@
+# Service 84 under the console's BIOS, run as a black box by `obios record 84`.
+# Do not edit; record again.
+probe = "84"
+service = "84"
+
+[[case]]
+name = "three frames, read after the end"
+returned = true
+cycles = 354
+regs = "A0 A1 60 00 24 A5 00 03 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+42 = "1F"
+44 = "02"
+46 = "02"
+47 = "78"
+48 = "02"
+49 = "78"
+60 = "09"
+61 = "12"
+62 = "67"
+63 = "68"
+64 = "7D"
+65 = "46"
+66 = "4B"
+67 = "5C"
+68 = "A1"
+69 = "AA"
+6A = "BF"
+6B = "80"
+6C = "95"
+6D = "9E"
+6E = "E3"
+6F = "F4"
+70 = "F9"
+71 = "C2"
+72 = "D7"
+73 = "D8"
+74 = "2D"
+75 = "36"
+76 = "3B"
+77 = "0C"
+78 = "11"
+79 = "1A"
+7A = "6F"
+7B = "70"
+7C = "45"
+7D = "4E"
+7E = "53"
+7F = "A4"
+
+[case.ram]
+00BB = "32"
+0130 = "A0"
+
+[[case]]
+name = "one frame, read after the end"
+returned = true
+cycles = 354
+regs = "A0 A1 60 00 24 A5 00 01 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+42 = "1F"
+44 = "02"
+46 = "02"
+47 = "78"
+48 = "02"
+49 = "78"
+61 = "0B"
+62 = "16"
+63 = "21"
+64 = "2C"
+65 = "37"
+66 = "42"
+67 = "4D"
+68 = "58"
+69 = "63"
+6A = "6E"
+6B = "79"
+6C = "84"
+6D = "8F"
+6E = "9A"
+6F = "A5"
+70 = "B0"
+71 = "BB"
+72 = "C6"
+73 = "D1"
+74 = "DC"
+75 = "E7"
+76 = "F2"
+77 = "FD"
+78 = "08"
+79 = "13"
+7A = "1E"
+7B = "29"
+7C = "34"
+7D = "3F"
+7E = "4A"
+7F = "55"
+
+[case.ram]
+00BB = "32"
+0130 = "A0"
+
+[[case]]
+name = "long stream, read mid-stream"
+returned = true
+cycles = 354
+regs = "A0 A1 60 00 24 A5 03 E8 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+40 = "8B"
+42 = "1F"
+44 = "02"
+46 = "02"
+47 = "78"
+48 = "02"
+49 = "78"
+4E = "88"
+60 = "EB"
+61 = "E0"
+62 = "F5"
+63 = "CA"
+64 = "DF"
+65 = "D4"
+66 = "A9"
+67 = "BE"
+68 = "B3"
+69 = "88"
+6A = "9D"
+6B = "92"
+6C = "67"
+6D = "7C"
+6E = "71"
+6F = "46"
+70 = "5B"
+71 = "50"
+72 = "25"
+73 = "3A"
+74 = "0F"
+75 = "04"
+76 = "19"
+77 = "EE"
+78 = "E3"
+79 = "F8"
+7A = "CD"
+7B = "C2"
+7C = "D7"
+7D = "AC"
+7E = "A1"
+7F = "B6"
+
+[case.ram]
+00A8 = "03"
+
+[[case]]
+name = "long stream, read at the return"
+returned = true
+cycles = 354
+regs = "A0 A1 60 00 24 A5 03 E8 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+42 = "1F"
+44 = "02"
+46 = "02"
+47 = "78"
+48 = "02"
+49 = "78"
+
+[case.ram]
+00A8 = "03"
+
+[[case]]
+name = "frames across 7FFF/8000"
+returned = true
+cycles = 354
+regs = "A0 A1 7F E0 24 A5 00 02 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+42 = "1F"
+44 = "02"
+46 = "02"
+47 = "78"
+48 = "02"
+49 = "78"
+60 = "86"
+61 = "B1"
+62 = "BC"
+63 = "A7"
+64 = "D2"
+65 = "DD"
+66 = "C8"
+67 = "F3"
+68 = "FE"
+69 = "E9"
+6A = "14"
+6B = "1F"
+6C = "0A"
+6D = "35"
+6E = "20"
+6F = "2B"
+70 = "56"
+71 = "41"
+72 = "4C"
+73 = "77"
+74 = "62"
+75 = "6D"
+76 = "98"
+77 = "83"
+78 = "8E"
+79 = "B9"
+7A = "A4"
+7B = "AF"
+7C = "DA"
+7D = "C5"
+7E = "F0"
+7F = "FB"
+
+[case.ram]
+00BB = "32"
+0130 = "A0"
+
+[[case]]
+name = "frames across 7FFF/8000, read mid-stream"
+returned = true
+cycles = 354
+regs = "A0 A1 7F E0 24 A5 03 E8 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+40 = "8B"
+42 = "1F"
+44 = "02"
+46 = "02"
+47 = "78"
+48 = "02"
+49 = "78"
+4E = "88"
+60 = "3E"
+61 = "35"
+62 = "20"
+63 = "DF"
+64 = "CA"
+65 = "C1"
+66 = "FC"
+67 = "EB"
+68 = "E6"
+69 = "9D"
+6A = "88"
+6B = "87"
+6C = "B2"
+6D = "A9"
+6E = "A4"
+6F = "53"
+70 = "4E"
+71 = "45"
+72 = "70"
+73 = "6F"
+74 = "FF"
+75 = "F4"
+76 = "E9"
+77 = "DE"
+78 = "D3"
+79 = "C8"
+7A = "BD"
+7B = "B2"
+7C = "A7"
+7D = "9C"
+7E = "91"
+7F = "86"
+
+[case.ram]
+00A8 = "03"
+
+[[case]]
+name = "odd frame address"
+returned = true
+cycles = 354
+regs = "A0 A1 60 01 24 A5 03 E8 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+40 = "8B"
+42 = "1F"
+44 = "02"
+46 = "02"
+47 = "78"
+48 = "02"
+49 = "78"
+4E = "88"
+60 = "E0"
+61 = "F5"
+62 = "CA"
+63 = "DF"
+64 = "D4"
+65 = "A9"
+66 = "BE"
+67 = "B3"
+68 = "88"
+69 = "9D"
+6A = "92"
+6B = "67"
+6C = "7C"
+6D = "71"
+6E = "46"
+6F = "5B"
+70 = "50"
+71 = "25"
+72 = "3A"
+73 = "0F"
+74 = "04"
+75 = "19"
+76 = "EE"
+77 = "E3"
+78 = "F8"
+79 = "CD"
+7A = "C2"
+7B = "D7"
+7C = "AC"
+7D = "A1"
+7E = "B6"
+7F = "8B"
+
+[case.ram]
+00A8 = "03"

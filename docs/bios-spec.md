@@ -2756,6 +2756,10 @@ above and removes them.)
   by words to keep to the step timing. Whether `84` plays correctly when `rr2` is odd (every
   frame then starts at an odd address) is not known; the emulator reads words byte by byte at
   any address. No cart is known to call `84`.
+- **Sound, `84` call cost**: the `84` entry gives the call as about 540 cycles (gate
+  included), but the `84` probe (`probes/84.toml`, timed from the probe cart's `call` to its
+  return, through the same gate as every other probe) measures 354 under the console's BIOS.
+  Which figure should the open BIOS keep to, and what does the 540 count?
 - **Sound, kernel samples reached other than through `33`**: carts were searched for kernel
   sample addresses passed to `33` (call sites with constant arguments, plus coverage runs of
   launch and a few minutes of scripted play). A cart that loads `r1:rr2` from a table deep in

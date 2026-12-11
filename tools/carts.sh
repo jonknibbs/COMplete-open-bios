@@ -82,7 +82,15 @@ case "$cmd" in
         exit 1
       fi
     fi ;;
-  check) cli check "$@" ;;
+  check)
+    # --bless would write checkpoint hashes into the emulator repo's scenarios.
+    for a in "$@"; do
+      if [ "$a" = "--bless" ]; then
+        echo "carts.sh: check --bless would write the emulator repo's scenarios; not run" >&2
+        exit 2
+      fi
+    done
+    cli check "$@" ;;
   run)
     name="$1"; shift
     cart="$(ls "$dir"/*.tgc | grep -i -- "$name" | head -1)"

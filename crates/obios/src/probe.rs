@@ -63,6 +63,11 @@ pub struct CaseDef {
     /// Frames to run before the call (after the writes), with the buttons held.
     #[serde(default)]
     pub frames_before: u32,
+    /// Frames to run after the call returns before the hardware registers and memory are read
+    /// (registers, flags, SP, PS0, MMU and cycles are still taken at the return): for
+    /// services whose work runs later in interrupts, such as `84`.
+    #[serde(default)]
+    pub frames_after: u32,
     /// Give up after this many frames (default 300).
     #[serde(default)]
     pub timeout_frames: Option<u32>,
@@ -77,7 +82,22 @@ pub struct CaseDef {
     /// When given, no other watched RAM may change.
     #[serde(default)]
     pub expect_ram: Option<BTreeMap<String, Vec<u8>>>,
+    /// Expected SP, PS0 and MMU1-4 after the call, written as `obios show` prints them. When
+    /// left out, the values every console service that keeps them gives the probe cart
+    /// (`RETURN_SP`, `RETURN_PS0`, `RETURN_MMU`).
+    #[serde(default)]
+    pub expect_sp: Option<String>,
+    #[serde(default)]
+    pub expect_ps0: Option<String>,
+    #[serde(default)]
+    pub expect_mmu: Option<String>,
 }
+
+/// What the probe cart sees after a service that keeps SP, PS0 and the banks: the values in
+/// nearly every result under the console's BIOS (`conformance/`).
+const RETURN_SP: &str = "03FD";
+const RETURN_PS0: &str = "00";
+const RETURN_MMU: &str = "02 20 00 03";
 
 /// Check the open BIOS's results against the expectations written in the probe itself.
 pub fn check(def: &Def, got: &Results) -> Vec<String> {
@@ -114,6 +134,16 @@ pub fn check(def: &Def, got: &Results) -> Vec<String> {
         if let Some(carry) = c.expect_carry {
             if carry != g.carry {
                 out.push(format!("{}: carry: expected {carry}, got {}", c.name, g.carry));
+            }
+        }
+        let state = [
+            ("SP", c.expect_sp.as_deref().unwrap_or(RETURN_SP), &g.sp),
+            ("PS0", c.expect_ps0.as_deref().unwrap_or(RETURN_PS0), &g.ps0),
+            ("MMU1-4", c.expect_mmu.as_deref().unwrap_or(RETURN_MMU), &g.mmu),
+        ];
+        for (field, want, got) in state {
+            if !want.eq_ignore_ascii_case(got) {
+                out.push(format!("{}: {field}: expected {want}, got {got}", c.name));
             }
         }
         if let Some(ram) = &c.expect_ram {
@@ -315,9 +345,13 @@ pub fn run(name: &str, def: &Def, bios: Bios, probe: &Probe) -> Result<Results, 
         for a in 0xA000..0xE000u16 {
             sys.poke(a, 0);
         }
-        // The DMA registers, and the kernel RAM the probe watches, start the same too.
+        // The DMA registers, the tone generators' wave RAM (each BIOS's boot leaves its own
+        // there) and the kernel RAM the probe watches start the same too.
         for a in 0x34..0x3Eu16 {
             sys.poke(a, if a == 0x3B { 0xE4 } else { 0 });
+        }
+        for a in 0x60..0x80u16 {
+            sys.poke(a, 0);
         }
         for &(a, b) in &watch {
             for addr in a..=b {
@@ -348,6 +382,12 @@ pub fn run(name: &str, def: &Def, bios: Bios, probe: &Probe) -> Result<Results, 
         let cpu = sys.cpu();
         let regs: Vec<u8> = (0..16).map(|n| cpu.r(n)).collect();
         let ps1 = sys.peek(0x1F);
+        let (ps0, sp) = (sys.peek(0x1E), [sys.peek(0x1C), sys.peek(0x1D)]);
+        let mmu = [sys.peek(0x25), sys.peek(0x26), sys.peek(0x27), sys.peek(0x28)];
+        sys.set_breakpoints(vec![]);
+        for _ in 0..case.frames_after {
+            sys.run_frame();
+        }
         let mut io = BTreeMap::new();
         for (i, a) in (0x10u16..0x80).enumerate() {
             let v = sys.peek(a);
@@ -402,9 +442,9 @@ pub fn run(name: &str, def: &Def, bios: Bios, probe: &Probe) -> Result<Results, 
                 .join(" "),
             carry: ps1 & 0x80 != 0,
             zero: ps1 & 0x40 != 0,
-            ps0: format!("{:02X}", sys.peek(0x1E)),
-            sp: format!("{:02X}{:02X}", sys.peek(0x1C), sys.peek(0x1D)),
-            mmu: hex(&[sys.peek(0x25), sys.peek(0x26), sys.peek(0x27), sys.peek(0x28)]),
+            ps0: format!("{ps0:02X}"),
+            sp: format!("{:02X}{:02X}", sp[0], sp[1]),
+            mmu: hex(&mmu),
             io,
             ram: runs(&changes),
             vram_changed: changed,
