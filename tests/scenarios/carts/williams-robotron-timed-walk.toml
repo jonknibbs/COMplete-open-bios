@@ -15,7 +15,7 @@ ram = ['DA=0B', 'DB=00']
 
 [[check]]
 frame = 4150
-moving = 6
+moving = 12  # from about 4110 the screen changes every 12 frames under either BIOS; 6 passed only where the random wave happened to put a change within 6 frames
 
 [[check]]
 frame = 4290
