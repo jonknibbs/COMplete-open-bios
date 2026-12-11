@@ -25,3 +25,17 @@ ram = { "00A8" = [0x01], "0040" = [0x81], "004E" = [0x40] }
 name = "stop without restore"
 regs = { r0 = 0x06 }
 ram = { "00A8" = [0x01], "00BC" = [0x40], "0040" = [0x88], "004E" = [0x30] }
+# The stop ramp's length per level (spec 34, mode 0): from the click's end level, from 80 and
+# from FF, to check that it grows one step a level.
+[[case]]
+name = "stop, ramp down from 26"
+regs = { r0 = 0x04 }
+ram = { "00A8" = [0x07], "00BC" = [0x41], "004E" = [0x26] }
+[[case]]
+name = "stop, ramp down from 80"
+regs = { r0 = 0x04 }
+ram = { "00A8" = [0x07], "00BC" = [0x41], "004E" = [0x80] }
+[[case]]
+name = "stop, ramp down from FF"
+regs = { r0 = 0x04 }
+ram = { "00A8" = [0x07], "00BC" = [0x41], "004E" = [0xFF] }

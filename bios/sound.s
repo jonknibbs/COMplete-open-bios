@@ -67,7 +67,9 @@ sample_stop:
         nop
         nop
         br .down
-.off:   mov SGC, #0
+.off:   mov r0, #4              ; timing parity: the ramp's fixed cost (probe 34, every level;
+.offw:  dbnz r0, .offw          ;   r0 is the tick bank's)
+        mov SGC, #0
 .keep:  pop PS0
         pop PS1
         ret

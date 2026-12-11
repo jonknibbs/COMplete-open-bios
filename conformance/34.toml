@@ -101,3 +101,66 @@ vram_crc = "00000000 00000000"
 [case.ram]
 00A8 = "03"
 00BC = "00"
+
+[[case]]
+name = "stop, ramp down from 26"
+returned = true
+cycles = 1585
+regs = "-- -- A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+4E = "00"
+
+[case.ram]
+00A8 = "00"
+00BC = "01"
+
+[[case]]
+name = "stop, ramp down from 80"
+returned = true
+cycles = 4465
+regs = "-- -- A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+4E = "00"
+
+[case.ram]
+00A8 = "00"
+00BC = "01"
+
+[[case]]
+name = "stop, ramp down from FF"
+returned = true
+cycles = 8529
+regs = "-- -- A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+4E = "00"
+
+[case.ram]
+00A8 = "00"
+00BC = "01"

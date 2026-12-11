@@ -242,9 +242,10 @@ pub fn click() -> Vec<u8> {
 const CLICK_L: usize = 319;
 
 /// The level the click ends at. The stop ramps the DAC down from it at 32 cycles a step (spec
-/// 6, 34 mode 0), and the two early ticks after the click come once the ramp is done: spec 2.5's
-/// launch table has them at +1,572 and +1,758 after the restart.
-const CLICK_END: u8 = 0x26;
+/// 6, 34 mode 0; probe 34 from 26, 40, 80 and FF), and the two early ticks after the click come
+/// once the ramp is done: spec 2.5's launch table has them at about +1,572 and +1,758 after the
+/// restart.
+const CLICK_END: u8 = 0x25;
 
 /// Codes over which a fixed-length sample glides to its end level (`encode_len`).
 const FADE: usize = 160;
