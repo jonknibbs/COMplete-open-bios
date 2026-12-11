@@ -24,7 +24,7 @@ MMU2 through a `far2` stub (`gate.s`); bank 3 holds the BIOS's own screens.
 ## One test round
 
 ```sh
-bash tools/test.sh [--scenarios] [--smoke] [--all] [PROBE...]
+bash tools/test.sh [--scenarios | --full] [--smoke] [--all] [PROBE...]
 ```
 
 Builds, then runs `conform` and `check` (the named probes, or all of them) and reports the
@@ -32,9 +32,19 @@ cycles. It prints one line per stage when everything passes, and only the failin
 most 30 per stage) when something fails. Each stage's full output is in `target/test/`,
 overwritten by the next run. With probes named, the cycle report lists those probes' cases
 that differ from the console at all. With none named, it gives only the count of cases off by
-more than 10%. The cycle report never fails the run. `--scenarios` adds this repo's
-scenarios, `--smoke` the smoke baseline and `--all` both. Without those, a full run takes a
+more than 10%. The cycle report never fails the run. Without other options a round takes a
 second or two. Prefer it to running the commands below one by one: its output is short.
+
+| Option | Adds | About |
+|---|---|---|
+| `--scenarios` | the quick scenarios: those not marked `slow = true` | 15 s |
+| `--full` | every scenario | 70 s |
+| `--smoke` | the smoke baseline | 20 s |
+| `--all` | `--full` and `--smoke`: the round before a commit | 90 s |
+
+Scenarios and smoke run at the same time, and `carts.sh scenarios` runs its two folders at the
+same time. Each already runs one cart per core, so the slowest scenarios
+(`sonic-jam-infinite-lives` is the longest, at 34,200 frames) set how long `--full` takes.
 
 ## Conformance probes
 

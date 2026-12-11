@@ -6,10 +6,11 @@
 #                                                 baseline tests/smoke-open.tsv (--bless rewrites it)
 #   tools/carts.sh check [gc-cli check args...]   the emulator's scenarios, under our images
 #   tools/carts.sh scenarios [--bless|--console] [NAMES...]
-#                                                 this repo's scenarios (tests/scenarios)
+#                                                 this repo's scenarios (tests/scenarios); its
+#                                                 two folders run at once, so --jobs N is per folder
 #   tools/carts.sh run CART [gc-cli run args...]  one cart (a name fragment), under our images
 #
-# Builds the images, then makes out/roms-PID/ (one per run, so runs can overlap; removed at the
+# Builds the images (not with CARTS_BUILT=1, when the caller just has), then makes out/roms-PID/ (one per run, so runs can overlap; removed at the
 # end): our two images and links to the carts in the emulator's ROM folder (never the
 # console's BIOS dumps). gc-cli finds BIOS images by size,
 # so pointing --roms at that folder runs every cart under ours. Run from anywhere.
@@ -18,8 +19,12 @@ here="$(cd "$(dirname "$0")/.." && pwd)"
 emu="$here/../Game.com Recomp/emulator"
 roms="${GC_ROM_DIR:-$here/../Game.com Recomp/Roms}"
 cd "$here"
-cargo build --release -q -p obios
-./target/release/obios build >/dev/null
+# CARTS_BUILT=1: the caller has just built the images (tools/test.sh, which runs two of these
+# at once and must not have one rebuild the images while the other copies them).
+if [ "${CARTS_BUILT:-0}" != 1 ]; then
+  cargo build --release -q -p obios
+  ./target/release/obios build >/dev/null
+fi
 dir="out/roms-$$"
 rm -rf "$dir"
 mkdir -p "$dir"
@@ -120,6 +125,8 @@ case "$cmd" in
                || { echo "carts.sh: no scenario named $x" >&2; exit 2; } ;;
         esac
       done
+      # Ctrl-C stops both folders' runs before the EXIT trap removes the ROM folder.
+      trap 'kill $(jobs -p) 2>/dev/null; wait; exit 130' INT TERM
       for sub in carts open; do
         a=()
         named=0
@@ -135,7 +142,16 @@ case "$cmd" in
           esac
         done
         [ "$named" = 1 ] && [ "$found" = 0 ] && continue
-        cli check --out "$here/out/check" --dir "$here/tests/scenarios/$sub" "${a[@]}" || rc=1
+        # Both folders run at once (each output held back, then printed in folder order), so
+        # open/ no longer waits for carts/ to finish.
+        { st=0; cli check --out "$here/out/check" --dir "$here/tests/scenarios/$sub" "${a[@]}" \
+            >"$dir/check-$sub.txt" 2>&1 || st=$?; echo "$st" >"$dir/check-$sub.rc"; } &
+      done
+      wait
+      for sub in carts open; do
+        [ -f "$dir/check-$sub.txt" ] || continue
+        cat "$dir/check-$sub.txt"
+        [ "$(cat "$dir/check-$sub.rc" 2>/dev/null)" = 0 ] || { echo "carts.sh: $sub/ exited $(cat "$dir/check-$sub.rc" 2>/dev/null || echo 'without a status')" >&2; rc=1; }
       done
       exit "$rc"
     fi ;;

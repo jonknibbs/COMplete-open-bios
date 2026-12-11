@@ -3,17 +3,19 @@
 # failing lines when something fails. The full output of each stage is kept in target/test/
 # (overwritten by the next run) for when the short form is not enough.
 #
-#   tools/test.sh [--scenarios] [--smoke] [--all] [PROBE...]
+#   tools/test.sh [--scenarios | --full] [--smoke] [--all] [PROBE...]
 #
 # Always: builds obios and the images, then
 #   conform   the recorded probes under ours (the named ones, or all)
 #   check     the open BIOS's own ext-* probes (the named ones, or all)
 #   cycles    from the same conform run: named probes, their cases whose cycles differ from
 #             the console's at all; no probes named, only the count off by more than 10%
-# --scenarios also runs this repo's scenarios (tools/carts.sh scenarios), --smoke the smoke
-# baseline (tools/carts.sh smoke), --all both. Exits 1 if any stage fails; the cycle count is a
-# report, not a failure (some cases are known to be off; plan.md). Without --scenarios or
-# --smoke a round takes a second or two (obios runs the probes in parallel from one boot).
+# --scenarios also runs this repo's quick scenarios (those not marked `slow = true`; about 15
+# seconds), --full every scenario (about 70 seconds), --smoke the smoke baseline (about 20
+# seconds), and --all is --full and --smoke: the round before a commit. Scenarios and smoke run
+# at the same time. Exits 1 if any stage fails; the cycle count is a report, not a failure (some
+# cases are known to be off; plan.md). Without these options a round takes a second or two
+# (obios runs the probes in parallel from one boot).
 set -u
 here="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$here"
@@ -25,10 +27,11 @@ rec=()
 ext=()
 for a in "$@"; do
   case "$a" in
-    --scenarios) scen=1 ;;
+    --scenarios) [ "$scen" = 2 ] || scen=1 ;;
+    --full) scen=2 ;;
     --smoke) smoke=1 ;;
-    --all) scen=1; smoke=1 ;;
-    -*) echo "usage: tools/test.sh [--scenarios] [--smoke] [--all] [PROBE...]" >&2; exit 2 ;;
+    --all) scen=2; smoke=1 ;;
+    -*) echo "usage: tools/test.sh [--scenarios | --full] [--smoke] [--all] [PROBE...]" >&2; exit 2 ;;
     ext-*) ext+=("$a") ;;
     *) rec+=("$a") ;;
   esac
@@ -81,16 +84,32 @@ if [ "$named" = 0 ] || [ ${#rec[@]} -gt 0 ]; then
 fi
 if [ "$named" = 0 ] || [ ${#ext[@]} -gt 0 ]; then stage check check "${ext[@]}"; fi
 
-if [ "$scen" = 1 ]; then
+# Scenarios and smoke run at the same time (each already runs one cart per core); their
+# results are printed once both are done.
+# Stale statuses from an interrupted round must not pass for this one; Ctrl-C stops the runs
+# (background jobs of a script ignore SIGINT, so they are killed here).
+rm -f "$logs/scenarios.rc" "$logs/smoke.rc"
+trap 'kill $(jobs -p) 2>/dev/null; exit 130' INT TERM
+if [ "$scen" != 0 ]; then
+  sargs=()
+  [ "$scen" = 1 ] && sargs=(--skip-slow)
+  { CARTS_BUILT=1 bash tools/carts.sh scenarios "${sargs[@]}" >"$logs/scenarios.txt" 2>&1; echo $? >"$logs/scenarios.rc"; } &
+fi
+if [ "$smoke" = 1 ]; then
+  { CARTS_BUILT=1 bash tools/carts.sh smoke >"$logs/smoke.txt" 2>&1; echo $? >"$logs/smoke.rc"; } &
+fi
+wait
+
+if [ "$scen" != 0 ]; then
   log="$logs/scenarios.txt"
-  bash tools/carts.sh scenarios >"$log" 2>&1
-  st=$?
+  set_name="quick"
+  [ "$scen" = 2 ] && set_name="all"
   pass="$(grep -c '^PASS' "$log")"
   bad="$(grep -cE '^(FAIL|ERR)' "$log")"
-  if [ "$st" = 0 ]; then
-    echo "scenarios $pass passed"
+  if [ "$(cat "$logs/scenarios.rc" 2>/dev/null)" = 0 ]; then
+    echo "scenarios $pass passed ($set_name)"
   else
-    echo "scenarios FAILED: $pass passed, $bad failed (screens in out/check/)"
+    echo "scenarios FAILED ($set_name): $pass passed, $bad failed (screens in out/check/)"
     grep -vE '^PASS' "$log" | short "$log"
     rc=1
   fi
@@ -98,9 +117,7 @@ fi
 
 if [ "$smoke" = 1 ]; then
   log="$logs/smoke.txt"
-  bash tools/carts.sh smoke >"$log" 2>&1
-  st=$?
-  if [ "$st" = 0 ]; then
+  if [ "$(cat "$logs/smoke.rc" 2>/dev/null)" = 0 ]; then
     echo "smoke    $(tail -1 "$log")"
   else
     echo "smoke    FAILED"
