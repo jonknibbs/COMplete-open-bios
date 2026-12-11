@@ -1,0 +1,6 @@
+description = "Open BIOS, no cart: start-up and the main menu with both slots empty."
+
+[[check]]
+frame = 300  # the menu
+not_blank = true
+hash = "EEF1E434"

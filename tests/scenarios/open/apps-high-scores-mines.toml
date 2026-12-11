@@ -1,0 +1,17 @@
+description = "Apps: High scores (empty carts page, then the Mines page), back, then Mines: the first dig opens an area."
+press = ["300:menu:5", "400:a:5", "500:right:5", "600:b:5", "700:down:5", "800:a:5", "900:a:5"]
+
+[[check]]
+frame = 450  # High scores, carts page
+not_blank = true
+hash = "1ECA3E93"
+
+[[check]]
+frame = 550  # Mines page
+not_blank = true
+hash = "1D2FC743"
+
+[[check]]
+frame = 1000  # Mines after the first dig
+not_blank = true
+hash = "6214448E"

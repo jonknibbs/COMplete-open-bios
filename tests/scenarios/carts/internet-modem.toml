@@ -1,0 +1,10 @@
+description = "Game.com Internet: launch, Connect To Delphi, and dial the emulator's mock online service through the BIOS's UART services. Runs under either BIOS (no hashes)."
+cart = "Game.com Internet (1997) (71-529).tgc"
+modem = true
+tap = ["1200:30:40:60"]
+press = ["1700:a:5"]
+
+[[check]]
+frame = 2400
+not_blank = true
+hash = "5E07F709"

@@ -1,0 +1,45 @@
+# Service 32 under the console's BIOS, run as a black box by `obios record 32-fullq`.
+# Do not edit; record again.
+probe = "32-fullq"
+service = "32"
+
+[[case]]
+name = "timer 1 expires, queue full"
+returned = true
+cycles = 332
+regs = "-- -- A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+014E = "91 00"
+
+[[case]]
+name = "timer 1 expires, room in the queue (control)"
+returned = true
+cycles = 332
+regs = "-- -- A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BB = "34"
+0132 = "91 00"
+0153 = "00"
+0155 = "00"

@@ -1,0 +1,9 @@
+description = "Terminal (apps): with a name set, dial the emulator's mock online service; the log-in prompt is answered with the name."
+modem = true
+press = ["300:c:5", "400:down:4:20:8", "600:a:5", "620:down:4", "640:right:4:16:5", "740:a:4", "760:left:4:16:5", "860:up:4", "880:a:4", "900:left:4", "920:a:4", "940:down:4:16:3", "1080:b:5", "1150:menu:5", "1250:down:4:20:2", "1350:a:5", "1450:a:5"]
+
+[[check]]
+frame = 2400  # online, Username: SA
+not_blank = true
+hash = "1CF9E1BB"
+link_sent = "41 54 5A 0D 41 54 44 54 30 0D 53 41 0D"

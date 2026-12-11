@@ -1,0 +1,84 @@
+# Service 4F under the console's BIOS, run as a black box by `obios record 4f-wrap`.
+# Do not edit; record again.
+probe = "4f-wrap"
+service = "4F"
+
+[[case]]
+name = "A0 at 014E, the oldest; one more after the wrap"
+returned = true
+cycles = 630
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BB = "30"
+014E = "84 00"
+
+[[case]]
+name = "A0 after the wrap, events before it at 014C-014E"
+returned = true
+cycles = 686
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BB = "32"
+0130 = "84 00"
+
+[[case]]
+name = "two A0, the oldest at 014E, the other after the wrap"
+returned = true
+cycles = 657
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BB = "32"
+0130 = "A0 02"
+014E = "84 00"
+
+[[case]]
+name = "write pointer at 014E, A0 at 014C"
+returned = true
+cycles = 545
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BB = "4C"

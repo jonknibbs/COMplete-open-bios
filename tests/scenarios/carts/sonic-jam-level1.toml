@@ -1,0 +1,15 @@
+description = "Sonic Jam: boot, start Sonic 3, run right through the opening of level 1. Runs under either BIOS (no hashes)."
+cart = "Sonic Jam (1998) (71-734).tgc"
+tap = ["1200:30:40:60"]
+press = ["2150:a:10", "2450:a:10", "2650:a:10", "3100:right:300"]
+
+[[check]]
+frame = 2700  # gameplay
+not_blank = true
+hash = "6E167508"
+
+[[check]]
+frame = 3400  # running right
+not_blank = true
+moving = 10
+hash = "074EDF4B"

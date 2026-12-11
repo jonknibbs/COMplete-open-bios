@@ -1,0 +1,14 @@
+description = "Mortal Kombat Trilogy: boot, skip the story, reach the main menu and the options. Runs under either BIOS (no hashes)."
+cart = "Mortal Kombat Trilogy (1997) (71-711).tgc"
+tap = ["1200:30:40:60"]
+press = ["2200:a:5", "2450:right:5", "2500:right:5", "2560:a:5"]
+
+[[check]]
+frame = 1800  # title
+not_blank = true
+hash = "034873DF"
+
+[[check]]
+frame = 2900  # options
+not_blank = true
+hash = "18847A7C"

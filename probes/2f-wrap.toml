@@ -1,0 +1,26 @@
+service = 0x2F
+note = "Get event, no-wait, posting at the ring's end: the scan posts a new key with the write pointer at 014E (it wraps to 0130), and into a full queue (the post fails, the oldest event is returned)"
+watch = ["0130-014F", "00B7-00BD", "017F"]
+compare_zero = true
+cycles_within = 10.0
+
+[[case]]
+name = "A new, both pointers 014E: posted at 014E, returned, both wrap to 0130"
+buttons = 0x80
+ram = { "00B8" = [0x01, 0x4E, 0x01, 0x4E], "00B7" = [0x00], "00BD" = [0x0C] }
+[[case]]
+name = "A new, one queued at 014C: posted at 014E, oldest returned"
+buttons = 0x80
+ram = { "014C" = [0x91, 0x05], "00B8" = [0x01, 0x4C, 0x01, 0x4E], "00B7" = [0x00], "00BD" = [0x0C] }
+[[case]]
+name = "A new, queue full (15 waiting): post fails, oldest returned"
+buttons = 0x80
+ram = { "0130" = [0x90, 0, 0x91, 1, 0x92, 2, 0x93, 3, 0x94, 4, 0x95, 5, 0x96, 6, 0xA0, 7, 0x84, 8, 0x85, 9, 0x86, 10, 0x87, 11, 0x88, 12, 0x89, 13, 0x8A, 14], "00B8" = [0x01, 0x30, 0x01, 0x4E], "00B7" = [0x00], "00BD" = [0x0C] }
+[[case]]
+name = "A new, queue full across the wrap: post fails"
+buttons = 0x80
+ram = { "0130" = [0x90, 0, 0x91, 1, 0x92, 2, 0x93, 3, 0x94, 4, 0x95, 5, 0x96, 6, 0xA0, 7, 0x84, 8, 0x85, 9, 0x86, 10, 0x87, 11, 0x88, 12], "014C" = [0x89, 13, 0x8A, 14], "00B8" = [0x01, 0x4C, 0x01, 0x4A], "00B7" = [0x00], "00BD" = [0x0C] }
+[[case]]
+name = "A new, queue full, marker 77 77 in the unused entry: which bytes the failed post writes"
+buttons = 0x80
+ram = { "0130" = [0x90, 0, 0x91, 1, 0x92, 2, 0x93, 3, 0x94, 4, 0x95, 5, 0x96, 6, 0xA0, 7, 0x84, 8, 0x85, 9, 0x86, 10, 0x87, 11, 0x88, 12, 0x89, 13, 0x8A, 14, 0x77, 0x77], "00B8" = [0x01, 0x30, 0x01, 0x4E], "00B7" = [0x00], "00BD" = [0x0C] }

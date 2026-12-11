@@ -1,0 +1,20 @@
+description = "Open BIOS shell (plan phase 7): launch the slot-1 cart (Lights Out), exit it through its own EXIT, back to the menu, then launch the slot-2 cart (Mortal Kombat Trilogy)."
+cart = "Lights Out (1997) (71-735).tgc"
+cart2 = "Mortal Kombat Trilogy (1997) (71-711).tgc"
+press = ["300:a:5", "2200:right:5", "2300:a:5"]
+tap = ["1500:105:122:20", "1700:97:104:20"]   # EXIT, then ENTER on YES
+
+[[check]]
+frame = 1400  # Lights Out's title
+not_blank = true
+hash = "0C9FDB37"
+
+[[check]]
+frame = 2100  # back in the menu
+not_blank = true
+hash = "2157BCD8"
+
+[[check]]
+frame = 3000  # Mortal Kombat Trilogy, from slot 2
+not_blank = true
+hash = "123FF1FE"

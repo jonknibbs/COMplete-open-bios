@@ -1,0 +1,15 @@
+description = "Open BIOS shell: Centipede (slot 1 only) in slot 1 and Lights Out in slot 2, both runnable; Right then A starts the slot-2 cart, with 017C bit 2 set for the pick (spec 1.6, 2.4: 07)."
+cart = "Centipede (1999) (71-755).tgc"
+cart2 = "Lights Out (1997) (71-735).tgc"
+press = ["300:right:5", "340:a:5"]
+
+[[check]]
+frame = 320  # the menu, slot 2 selected
+not_blank = true
+hash = "6BB92353"
+
+[[check]]
+frame = 800  # Lights Out, from slot 2
+not_blank = true
+hash = "1782ED76"
+ram = ["017C=07"]

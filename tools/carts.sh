@@ -5,6 +5,8 @@
 #                                                 every cart, under our images, against our
 #                                                 baseline tests/smoke-open.tsv (--bless rewrites it)
 #   tools/carts.sh check [gc-cli check args...]   the emulator's scenarios, under our images
+#   tools/carts.sh scenarios [--bless|--console] [NAMES...]
+#                                                 this repo's scenarios (tests/scenarios)
 #   tools/carts.sh run CART [gc-cli run args...]  one cart (a name fragment), under our images
 #
 # Builds the images, then makes out/roms-PID/ (one per run, so runs can overlap; removed at the
@@ -90,11 +92,26 @@ case "$cmd" in
         exit 2
       fi
     done
-    cli check "$@" ;;
+    cli check --out "$here/out/check" "$@" ;;
+  scenarios)
+    # This repo's scenarios (tests/scenarios): carts/ runs under either BIOS (no hashes), open/
+    # is the open BIOS's shell and apps (hashes). --bless writes only these files. --console
+    # runs carts/ under the console's BIOS instead (the emulator's own ROM folder).
+    console=0
+    args=()
+    for a in "$@"; do
+      if [ "$a" = "--console" ]; then console=1; else args+=("$a"); fi
+    done
+    if [ "$console" = 1 ]; then
+      bash "$emu/tools/agent-cli.sh" check --out "$here/out/check" --dir "$here/tests/scenarios/carts" "${args[@]}"
+    else
+      cli check --out "$here/out/check" --dir "$here/tests/scenarios/carts" "${args[@]}" && \
+        cli check --out "$here/out/check" --dir "$here/tests/scenarios/open" "${args[@]}"
+    fi ;;
   run)
     name="$1"; shift
     cart="$(ls "$dir"/*.tgc | grep -i -- "$name" | head -1)"
     [ -n "$cart" ] || { echo "no cart matches $name" >&2; exit 1; }
     cli run --cart "$cart" "$@" ;;
-  *) echo "usage: tools/carts.sh smoke|check|run ..." >&2; exit 2 ;;
+  *) echo "usage: tools/carts.sh smoke|check|scenarios|run ..." >&2; exit 2 ;;
 esac

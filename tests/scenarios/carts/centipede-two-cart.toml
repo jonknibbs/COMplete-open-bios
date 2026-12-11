@@ -1,0 +1,11 @@
+description = "Centipede with Quiz Wiz in slot 2: launch Centipede (the console's chooser or the open BIOS's slot-1 box) and reach moving gameplay. Runs under either BIOS (no hashes)."
+cart = "Centipede (1999) (71-755).tgc"
+cart2 = "Quiz Wiz - Cyber Trivia (1997) (71-524).tgc"
+tap = ["1200:30:40:60", "1600:45:70:30"]
+press = ["2400:a:5", "2700:a:5", "3000:a:5", "3300:a:5", "3600:a:5"]
+
+[[check]]
+frame = 3800  # in play
+not_blank = true
+moving = 10
+hash = "5BB715E2"

@@ -1,0 +1,15 @@
+service = 0x32
+note = "A software timer expiring into a full queue (black box for the spec question 'a post into a full queue'): timer 1 at count 1 runs out during frames_before with 15 events waiting and a marker 77 77 in the unused entry; 32 then reads timer 1"
+watch = ["0150-0167", "0130-014F", "00B8-00BB"]
+ignore_regs = ["r0", "r1"]
+
+[[case]]
+name = "timer 1 expires, queue full"
+regs = { r0 = 0, r1 = 1 }
+frames_after = 8
+ram = { "0153" = [1, 0, 1], "0130" = [0x84, 0, 0x85, 1, 0x86, 2, 0x87, 3, 0x88, 4, 0x89, 5, 0x8A, 6, 0x8B, 7, 0x84, 8, 0x85, 9, 0x86, 10, 0x87, 11, 0x88, 12, 0x89, 13, 0x8A, 14, 0x77, 0x77], "00B8" = [0x01, 0x30, 0x01, 0x4E] }
+[[case]]
+name = "timer 1 expires, room in the queue (control)"
+regs = { r0 = 0, r1 = 1 }
+frames_after = 8
+ram = { "0153" = [1, 0, 1], "0130" = [0x84, 0, 0x77, 0x77], "00B8" = [0x01, 0x30, 0x01, 0x32] }

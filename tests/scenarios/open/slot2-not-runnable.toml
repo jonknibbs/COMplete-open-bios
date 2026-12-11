@@ -1,0 +1,15 @@
+description = "Open BIOS shell: Centipede (header +04 = 11, slot 1 only) alone in slot 2 is present but not runnable (spec 2.1, 2.7): the menu shows both slots empty, and A on either slot starts nothing."
+cart2 = "Centipede (1999) (71-755).tgc"
+press = ["320:a:5", "400:right:5", "440:a:5"]
+
+[[check]]
+frame = 300  # the menu: slot 2 shown as empty
+not_blank = true
+hash = "EEF1E434"
+ram = ["017C=00", "017D=00", "017E=20"]
+
+[[check]]
+frame = 700  # still the menu after A on each slot: no cart started
+not_blank = true
+hash = "7ED1ADF5"
+ram = ["017C=00", "0168=00"]

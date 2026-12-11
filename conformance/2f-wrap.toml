@@ -1,0 +1,116 @@
+# Service 2F under the console's BIOS, run as a black box by `obios record 2f-wrap`.
+# Do not edit; record again.
+probe = "2f-wrap"
+service = "2F"
+
+[[case]]
+name = "A new, both pointers 014E: posted at 014E, returned, both wrap to 0130"
+returned = true
+cycles = 8458
+regs = "8B 00 A2 A3 7F FF 00 07 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B7 = "8B"
+00B9 = "30"
+00BB = "30"
+00BD = "04"
+014E = "8B"
+
+[[case]]
+name = "A new, one queued at 014C: posted at 014E, oldest returned"
+returned = true
+cycles = 8437
+regs = "91 05 A2 A3 7F FF 00 07 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B7 = "8B"
+00B9 = "4E"
+00BB = "30"
+00BD = "04"
+014E = "8B"
+
+[[case]]
+name = "A new, queue full (15 waiting): post fails, oldest returned"
+returned = true
+cycles = 8425
+regs = "90 00 A2 A3 7F FF 00 07 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B7 = "8B"
+00B9 = "32"
+00BD = "04"
+014E = "8B"
+
+[[case]]
+name = "A new, queue full across the wrap: post fails"
+returned = true
+cycles = 8404
+regs = "89 0D A2 A3 7F FF 00 07 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B7 = "8B"
+00B9 = "4E"
+00BD = "04"
+014A = "8B"
+
+[[case]]
+name = "A new, queue full, marker 77 77 in the unused entry: which bytes the failed post writes"
+returned = true
+cycles = 8425
+regs = "90 00 A2 A3 7F FF 00 07 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B7 = "8B"
+00B9 = "32"
+00BD = "04"
+014E = "8B 00"

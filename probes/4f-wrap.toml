@@ -1,0 +1,17 @@
+service = 0x4F
+note = "Sample done? removing A0 from a queue that wraps past 014E"
+watch = ["00A8", "0130-014F", "00B8-00BB"]
+cycles_within = 10.0
+
+[[case]]
+name = "A0 at 014E, the oldest; one more after the wrap"
+ram = { "014C" = [0x83, 0, 0xA0, 1], "0130" = [0x84, 0], "00B8" = [0x01, 0x4C, 0x01, 0x32] }
+[[case]]
+name = "A0 after the wrap, events before it at 014C-014E"
+ram = { "014C" = [0x83, 0, 0x85, 0], "0130" = [0xA0, 2, 0x84, 0], "00B8" = [0x01, 0x4C, 0x01, 0x34] }
+[[case]]
+name = "two A0, the oldest at 014E, the other after the wrap"
+ram = { "014E" = [0xA0, 1], "0130" = [0x84, 0, 0xA0, 2], "00B8" = [0x01, 0x4E, 0x01, 0x34] }
+[[case]]
+name = "write pointer at 014E, A0 at 014C"
+ram = { "014A" = [0x83, 0, 0xA0, 3], "00B8" = [0x01, 0x4A, 0x01, 0x4E] }

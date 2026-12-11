@@ -1,0 +1,14 @@
+description = "Open BIOS test screen: the link loopback (C) with no cable gives 0/8 bytes, NO REPLY, and both lines NOT FOLLOWING; afterwards URTC, IE0 and our DTR/RTS (P3 bits 0-1) are as before and no UART request is left pending (IR0 bit 3 was seen clear at frame 600; IR0 is not checked whole, its other bits move)."
+press = ["300:d:5", "360:c:5"]
+
+[[check]]
+frame = 340  # the test screen, before the link test
+not_blank = true
+hash = "B23B0B9D"
+ram = ["2E=00", "10=00", "17=7F"]
+
+[[check]]
+frame = 600  # the link result
+not_blank = true
+hash = "B1497141"
+ram = ["0306=03", "0307=00", "2E=00", "10=00", "17=7F"]  # result; URTC, IE0, P3 as before

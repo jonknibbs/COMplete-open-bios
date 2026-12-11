@@ -1,0 +1,13 @@
+service = 0x50
+note = "Timer expired? removing its 90+n from a queue that wraps past 014E"
+watch = ["0150-0167", "0130-014F", "00B8-00BB"]
+cycles_within = 10.0
+
+[[case]]
+name = "expired, event at 014E, more after the wrap"
+regs = { r1 = 1 }
+ram = { "0153" = [0, 0, 0], "014C" = [0x84, 0, 0x91, 0], "0130" = [0x85, 0], "00B8" = [0x01, 0x4C, 0x01, 0x32] }
+[[case]]
+name = "expired, event after the wrap"
+regs = { r1 = 1 }
+ram = { "0153" = [0, 0, 0], "014C" = [0x84, 0, 0x85, 0], "0130" = [0x91, 0, 0x86, 0], "00B8" = [0x01, 0x4C, 0x01, 0x34] }
