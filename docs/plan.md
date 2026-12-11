@@ -1,6 +1,6 @@
 # A full open BIOS: plan
 
-Status (2026-12-10): phases 0-8 are built, on `main`. Phases 0-3 are done; 7 is built and
+Status (2026-12-11): phases 0-8 are built, on `main`. Phases 0-3 are done; 7 is built and
 needs a hand check; 4, 5, 6 and 8 are partly done or still to confirm. The ten spec questions
 answered on 2026-12-10 are built in (phase 1). Section 5 has each phase's status and the open
 items. The plan moved here from the emulator repo (COMplete) so
@@ -151,7 +151,7 @@ Each phase ends with a "done when".
 Phases 2-6 are most of the work: about 40 KiB of SM85 assembly in the real BIOS, so expect
 somewhat less in ours. Order inside a phase follows how many carts each service unlocks.
 
-### Where the phases stand (2026-12-10)
+### Where the phases stand (2026-12-11)
 
 - **0 Groundwork: done.** `bios-spec.md`, the provenance log, the `obios` tool (`crates/obios`)
   and the probe cart. Probes `00`, `1D`, `2F`, `4C` and `57` are recorded and pass.
@@ -162,8 +162,12 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
   codes, the pop-ups' event handling, and the sequencer's step phase. The questions that remain
   are in section 7 of `bios-spec.md`.
 - **2 Core services: done.** Graphics, blits, page flip, events, timers and the tick are in.
-  Smoke: 22 of 23 carts OK (`tools/carts.sh smoke --frames 3000`), before the emulator's
-  2026-12-09 link-play changes; the baseline is stale now (open items).
+  Smoke at the default 4000 frames: 19 OK and 4 STATIC (Henry, Lights Out, Wheel of Fortune,
+  Wheel of Fortune 2), the same statuses as the emulator's console-BIOS baseline. Resident
+  Evil 2 is OK. Run `bash tools/carts.sh smoke`: it compares each cart with our own baseline,
+  `tests/smoke-open.tsv`, prints only the carts that differ, and exits 1 if any differ.
+  `--bless` re-records the baseline (it is never passed to gc-cli). The baseline was recorded
+  on 2026-12-11; runs are deterministic.
 - **3 Text and fonts: done.** Our own fonts for modes 0-2 (`assets/font8*.txt`, drawn from
   scratch), and text services `01`-`19` with their extras. Text draws in our font.
 - **4 Sound and link: partly.** The ADPCM player (`33/34`), `4E`, the tone helper `49` and the
@@ -209,11 +213,6 @@ Open items:
   then `FC60-FEDF` and the Solitaire best score) is not in the open BIOS yet.
 - The `4C` probe (`probes/4c.toml`) has no cycle budget, and nothing probes the writes that `4C`
   makes to the open BIOS's date table at `FEE2-FFE5`.
-- The smoke baseline is stale. After the emulator's 2026-12-09 link-play changes all 23 carts
-  differ from it, and Resident Evil 2 ends BLANK at frame 4000. It does the same under the
-  previous commit's BIOS, so the cause is the emulator change, not the apps commit. The baseline
-  needs re-recording, and RE2 needs a look. At 3000 frames the previous and current BIOS both
-  give 21 OK and 2 STATIC (Lights Out, Wheel of Fortune).
 - Section 7 of `bios-spec.md` still holds these open questions: the idle level of `P3` bits 2-3
   on hardware (the emulator's port model says 1 with no cable), `6E` wake on hardware, the `81`
   layout (no coverage run has reached it), power-off during a sample, the DMA time of `76`/`77`

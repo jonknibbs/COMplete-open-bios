@@ -66,9 +66,16 @@ a difference.
 
 ```sh
 bash tools/carts.sh smoke [--frames N --sheet out/x.png]   # every cart under our images
+bash tools/carts.sh smoke --bless                          # re-record our baseline
 bash tools/carts.sh check [SCENARIO...]                    # the emulator's scenarios
 bash tools/carts.sh run FRAGMENT [run args]                # one cart
 ```
+
+`smoke` compares each cart with our own baseline, `tests/smoke-open.tsv`, recorded under our
+BIOS at the default frames and input. It prints only the carts that differ and exits 1 if any
+differ. `--bless` rewrites the baseline; the script handles it itself, so gc-cli never writes the
+emulator repo's baseline (recorded under the console's BIOS). A run with other frames or input
+is not compared with the baseline.
 
 The script builds the images and makes `out/roms-PID/` (one per run, removed after) holding
 them and links to the carts (never the BIOS dumps), then runs the emulator's gc-cli through its

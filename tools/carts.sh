@@ -68,11 +68,11 @@ case "$cmd" in
     elif [ ! -f "$base" ]; then
       printf '%s\n' "$rows"
       echo "no $base yet: run tools/carts.sh smoke --bless" >&2
-    elif [ "$(head -1 "$base")" != "$head" ]; then
+    elif [ "$(head -1 "$base" | tr -d '\r')" != "$head" ]; then
       printf '%s\n' "$rows"
-      echo "baseline was recorded with other arguments ($(head -1 "$base")); not compared" >&2
+      echo "baseline was recorded with other arguments ($(head -1 "$base" | tr -d '\r')); not compared" >&2
     else
-      changed="$(diff <(tail -n +2 "$base") <(printf '%s\n' "$rows") | grep -E '^[<>]' || true)"
+      changed="$(diff <(tail -n +2 "$base" | tr -d '\r') <(printf '%s\n' "$rows") | grep -E '^[<>]' || true)"
       total="$(printf '%s\n' "$rows" | grep -c .)"
       if [ -z "$changed" ]; then
         echo "$total carts, all as in $base"
