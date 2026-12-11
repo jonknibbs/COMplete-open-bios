@@ -1,8 +1,9 @@
 # A full open BIOS: plan
 
-Status (2026-12-11): phases 0-8 are built, on `main`. Phases 0-4 are done; 7's done-when holds
-in a scenario and needs a hand check; 5 and 6 are partly done (6 needs the Williams and
-Centipede scenarios to pass: 37 of 42 pass under ours); 8 is partly done. The ten spec questions
+Status (2026-12-11): phases 0-8 are built, on `main`. Phases 0-4 and 6 are done; 7's done-when
+holds in a scenario and needs a hand check; 5 and 8 are partly done. All 50 scenarios pass under
+ours (42 cart scenarios, 8 open ones), and the 42 cart scenarios pass under the console's BIOS too.
+The ten spec questions
 answered on 2026-12-10 are built in (phase 1). Section 5 has each phase's status and the open
 items. The plan moved here from the emulator repo (COMplete) so
 the BIOS work stays separate from it.
@@ -130,6 +131,10 @@ runs the carts under our images.
 Some services have state (timers, the event queue, UART, sound), so a probe can also be a
 script: call, wait N frames, call, press a key, call. The scenario format may do for those.
 
+`bash tools/test.sh --full` runs a whole test round quietly: `conform`, `check` and every
+scenario (`--all` adds the smoke comparison). The probes boot once and run in parallel, so a full
+`conform` takes under a second. `docs/conformance.md` has its options.
+
 Beyond the per-service probes, the end-to-end tests are the carts and our own scenarios. Every
 smoke run and every scenario should pass under both BIOSes, with the same frames where the BIOS
 is not on screen. `tools/carts.sh smoke` runs every cart under our images against our baseline;
@@ -217,21 +222,19 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
   `obios cycles --over PCT` lists the probe cases still off by more than PCT. Also open: `84`'s
   call cost (354 cycles in its probe on the console, 435 ours; the spec's figure is a question)
   and `4C`'s record (29,161 cycles on the console, 27,611 ours). Next:
-  - a compat-triage on `williams-robotron-high-refresh` (running now);
-  - end the click at about level `2C`, then re-measure its early ticks against spec 2.5;
+  - re-measure the click's early ticks against spec 2.5 (the click now ends at level `25`, and
+    the stop ramp is padded to probe `34`'s cycles, `9d143bc` and `4754b8b`);
   - probes for timers 0, 6 and 7 in the inlined timer loop;
   - a probe for the sample player's output.
   The done-when needs the diverging carts to match, and a ruling on whether our font's 1-9%
   counts as "outside BIOS screens".
-- **6 The rest: written; done-when not yet met.** Far memory and banks, dialogs `79`/`81`, the
-  cross-slot services `70`-`75`, slot 2 and the battery stores are in. 36 of the emulator's
-  scenarios are ported into `tests/scenarios/carts` with `obios port`, 42 cart scenarios in all.
-  All 42 pass under the console's BIOS. Under ours 37 pass. `williams-defender-high-refresh`
-  and `williams-robotron-timed-walk` now pass. The five that fail:
-  - `williams-defender2-high-refresh`, `williams-joust-high-refresh` and
-    `williams-robotron-high-refresh`: static runs of 1 to 66 frames;
-  - `centipede-from-fixture` and `centipede-two-cart`: 41 static frames at frame 3900.
-  `tests/scenarios/open/` passes 8/8. The done-when holds once these five pass.
+- **6 The rest: done.** Far memory and banks, dialogs `79`/`81`, the cross-slot services
+  `70`-`75`, slot 2 and the battery stores are in. 36 of the emulator's scenarios are ported into
+  `tests/scenarios/carts` with `obios port`, 42 cart scenarios in all. All 42 pass under the
+  console's BIOS and under ours. The Williams high-refresh scenarios pass since the Williams
+  triage fixes (`81f2347`). The two Centipede checks (`centipede-from-fixture`,
+  `centipede-two-cart`) and `williams-robotron-timed-walk` now check moments that do not depend
+  on random game outcomes (`fb9bab5`). `tests/scenarios/open/` passes 8/8. The done-when holds.
 - **7 Shell: done-when holds in a scenario; hand check to do.** The start screen (cart title and
   a progress bar), the menu with saves, a test screen with a link loopback on C, settings (key
   click and your name), a power-on and wake greeting with the name, date and time, and power off
@@ -273,8 +276,9 @@ Open items:
 - `2F`: a due scan and a tick-posted event in the same tick. The build re-checks the due scan
   with interrupts masked, as noted in spec section 7. The spec room has not confirmed it, for
   the same reason as the power-on reformat.
-- Click end level: our click ends at level 80, which makes its early ticks about 2,900 cycles
-  late (see phase 5). Moving the end to about level `2C` is the next change to it.
+- Click end level: our click now ends at level `25` (`9d143bc`), and the stop ramp matches probe
+  `34` from levels 26, 80 and FF (`4754b8b`). Its early ticks are still to be re-measured
+  against spec 2.5 (see phase 5).
 - Full-queue posts: fixed in `8c7a07a`. The entry is written at the write pointer, and
   `2f-wrap` and `32-fullq` pass. `22FA` called directly, `A0` and `A5` are still unchecked
   (spec section 7).
@@ -304,6 +308,10 @@ Open items:
   `SGC` = `8B`. Carts cannot see the difference.
 - Smoke against the dumps: 12 of 23 carts identical; Indy, Mortal Kombat Trilogy and Williams
   diverge in gameplay (phase 5).
+- The smoke baseline `tests/smoke-open.tsv` is stale: about 16 carts differ from it, mostly from
+  commits between 15:02 and 19:23. The click and ramp commits changed the final screens of Mortal
+  Kombat Trilogy and Williams Arcade Classics. Check that each difference is expected, then
+  re-bless (`bash tools/carts.sh smoke --bless`). Not re-blessed yet.
 
 ## 6. Better than the original
 
