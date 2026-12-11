@@ -120,8 +120,8 @@ new tag there). It:
 3. Runs the same probe under the open BIOS and diffs.
 
 Built: the `obios` tool (`crates/obios`) has `build`, `record`, `conform`, `show` and `check`,
-and `docs/conformance.md` says how to use them. `conform` passes the recorded probes under our
-BIOS except `2f-wrap` and `32-fullq` (a post into a full queue, in progress). `check` runs the
+and `docs/conformance.md` says how to use them. `conform` passes the 117 recorded probes under our
+BIOS, the full-queue posts included. `check` runs the
 extension probes `ext-85` to `ext-89` (`docs/extensions.md`), which have no console results to
 record, and the checks `ext-33-bank38`, `ext-34-bank38` and `ext-4c-dates`. `tools/carts.sh`
 runs the carts under our images.
@@ -133,7 +133,9 @@ Beyond the per-service probes, the end-to-end tests are the carts and our own sc
 smoke run and every scenario should pass under both BIOSes, with the same frames where the BIOS
 is not on screen. `tools/carts.sh smoke` runs every cart under our images against our baseline;
 `tools/carts.sh scenarios` runs `tests/scenarios` (`carts/` under either BIOS, `open/` under
-ours). `tools/profile.sh` compares every cart's pacing under both BIOSes (phase 5).
+ours). `tools/profile.sh` compares every cart's pacing under both BIOSes (phase 5), and
+`tools/smoke-compare.sh` compares their final frames. `obios port` brings the emulator's
+scenarios over to `tests/scenarios/carts`.
 
 The emulator's `--roms DIR` already picks BIOS images by size, so pointing `check` and `smoke`
 at a folder holding our images needs no emulator change; a script here does it in one command.
@@ -168,8 +170,8 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
   codes, the pop-ups' event handling, and the sequencer's step phase. The questions that remain
   are in section 7 of `bios-spec.md`.
 - **2 Core services: done.** Graphics, blits, page flip, events, timers and the tick are in.
-  Smoke at the default 4000 frames: 21 OK and 2 STATIC (Wheel of Fortune 1 and 2, which end on
-  the same screen under the console's BIOS, only later). Run `bash tools/carts.sh smoke`: it
+  Smoke at the default 4000 frames: 19 OK and 4 STATIC (Henry, Lights Out, Wheel of
+  Fortune 1 and 2, which are STATIC under the console's BIOS too). Run `bash tools/carts.sh smoke`: it
   compares each cart with our own baseline, `tests/smoke-open.tsv`, prints only the carts that
   differ, and exits 1 if any differ.
   `--bless` re-records the baseline (it is never passed to gc-cli). The baseline was recorded
@@ -183,22 +185,32 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
   rule, and our player reads it: Sonic Jam's speech plays, correlating 0.98 with the console's.
   Our own key click and synthesized sounds are in `crates/obios/src/sound.rs`. The Terminal app
   (phase 8) drives the same UART services (`3C`-`42`) against the emulator's mock modem.
-- **5 Timing parity: partly.** Timing part 1 is done. The gate dispatches in place at `20F1`
-  (9 cycles off every service), and the sound, event, UART and short system services are within
-  10% of the console, each probe with a cycle budget. `tools/profile.sh` compares every cart's
-  pacing under both BIOSes, with our run moved by the 64-frame launch offset. Only Batman
-  (-10%), Jeopardy! and Mortal Kombat Trilogy are outside 10%. A triage found they swing with
-  CPU speed and random content, and that our BIOS runs about 2% fast because services `1C`,
-  `26`, `27`, `57` and `1D` are slightly cheap. Sonic Jam's profile matches. Timing parts 2 and
-  3 are in progress. Also open: `84`'s call cost (354 cycles in its probe on the console, 435
-  ours; the spec's figure is a question) and `4C`'s record (29,161 cycles on the console, 27,611
-  ours). The per-service list from before part 1 (too fast: `20`, `11`, `19`, `14`, `16`,
-  `69`/`6A`, `5A`, `67`/`68`; too slow: `01`, `06`, `22`, `56`, `30`/`33`/`48`/`4F`) has not
-  been measured again. The smoke comparison with the dumps is not yet done.
-- **6 The rest: written; done-when partly confirmed.** Far memory and banks, dialogs `79`/`81`,
-  the cross-slot services `70`-`75`, slot 2 and the battery stores are in. The six `carts/`
-  scenarios pass under both BIOSes. The done-when says every scenario, and the emulator's own
-  `tools/carts.sh check` scenarios have not been reported as passing, so it is not confirmed.
+- **5 Timing parity: partly; done-when not yet met.** Timing parts 1-3 are in. The gate
+  dispatches in place at `20F1`, and the sound, event, UART and short system services are within
+  10% of the console, each probe with a cycle budget. Parts 2 and 3 (`8c7a07a`) pad the text,
+  graphics and dialog services per unit of work to the console's recorded cycles, almost all
+  within 5%. The launch, the start screen and power-on follow spec 2.5's tick schedule, so `0112`,
+  the dividers and Timer1's phase at a cart's entry match the console's to within about 140
+  cycles. Profiles: Batman (27.7 vs 28.7) and Sonic Jam (8.4 vs 8.5) match within 4%. Every
+  other cart is within 10% except Mortal Kombat Trilogy (-19%) and Williams Arcade Classics
+  (-37%), which diverge in gameplay. `tools/profile.sh` needs no offset now.
+  `tools/smoke-compare.sh`: 12 of 23 carts end on identical final frames. The other 11 differ
+  by our font (1-9%), or, for Indy, Mortal Kombat Trilogy and Williams, by diverged gameplay.
+  Still open: the per-service cycle differences accumulate. The first single-frame differences
+  come at frames 1863-2408; Williams is fully apart by about frame 2432, and Mortal Kombat
+  Trilogy by about 3001. Service `47` is 10.7% over. The early tick after the last start-screen
+  sample is about 900 cycles later than the console's. The sample player's cost per interrupt is
+  a question in section 7 of `bios-spec.md`. `obios cycles --over PCT` lists the probe cases
+  still off by more than PCT. Also open: `84`'s call cost (354 cycles in its probe on the
+  console, 435 ours; the spec's figure is a question) and `4C`'s record (29,161 cycles on the
+  console, 27,611 ours). The done-when needs the three diverging carts to match, and a ruling on
+  whether our font's 1-9% counts as "outside BIOS screens".
+- **6 The rest: written; done-when not yet met.** Far memory and banks, dialogs `79`/`81`, the
+  cross-slot services `70`-`75`, slot 2 and the battery stores are in. 36 of the emulator's
+  scenarios are ported into `tests/scenarios/carts` with `obios port`, 42 cart scenarios in all.
+  All 42 pass under the console's BIOS. Under ours 39-41 pass; the misses are Williams's
+  high-refresh and timed-walk scenarios, which depend on timing and vary from run to run.
+  `tests/scenarios/open/` passes 8/8. The done-when holds once Williams passes.
 - **7 Shell: done-when holds in a scenario; hand check to do.** The start screen (cart title and
   a progress bar), the menu with saves, a test screen with a link loopback on C, settings (key
   click and your name), a power-on and wake greeting with the name, date and time, and power off
@@ -237,13 +249,15 @@ Open items:
   then `FC60-FEDF` and the Solitaire best score) is not in the open BIOS yet. The spec room has
   a question on what to implement (spec section 7). Its last run could not read the kernel
   (the permission system refused it), so the answer is pending.
-- Full-queue posts: `2f-wrap` and `32-fullq` fail under ours. The console writes the entry at
-  the write pointer, and ours does not yet. `22FA` called directly, `A0` and `A5` are still
-  unchecked (spec section 7).
+- Full-queue posts: fixed in `8c7a07a`. The entry is written at the write pointer, and
+  `2f-wrap` and `32-fullq` pass. `22FA` called directly, `A0` and `A5` are still unchecked
+  (spec section 7).
 - Step result 1 (spec 2.2): the open BIOS ignores `r1` and calls again with 1 until the spec
   answers.
-- The console's longer launch: about 64 frames from the tap to the cart's first frame. A spec
-  question. `tools/profile.sh` moves our run by that offset.
+- The console's longer launch (about 64 frames from the tap to the cart's first frame) is
+  built in: the launch follows spec 2.5's schedule. `tools/profile.sh` and
+  `tools/smoke-compare.sh` need no offset. The spec's Questions section no longer has an entry
+  for it.
 - `4C`: `probes/4c.toml` has no cycle budget (29,161 cycles on the console, 27,611 ours).
   The writes to the date table at `FEE2-FFE5` are checked by `ext-4c-dates`.
 - `84`: `probes/84.toml` matches the console except for the call's cycles (354 against 435).
@@ -262,7 +276,8 @@ Open items:
   cycles is still unmeasured.
 - Code-review note, not changed: `00A8` bit 1 is cleared after `SGDA` = `88` rather than before
   `SGC` = `8B`. Carts cannot see the difference.
-- The smoke comparison with the dumps (phase 5).
+- Smoke against the dumps: 12 of 23 carts identical; Indy, Mortal Kombat Trilogy and Williams
+  diverge in gameplay (phase 5).
 
 ## 6. Better than the original
 
