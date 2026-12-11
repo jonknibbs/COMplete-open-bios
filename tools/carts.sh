@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Runs the emulator's cart tests under the open BIOS (plan section 4).
 #
-#   tools/carts.sh smoke [gc-cli smoke args...]   every cart, under our images
+#   tools/carts.sh smoke [--bless] [gc-cli smoke args...]
+#                                                 every cart, under our images, against our
+#                                                 baseline tests/smoke-open.tsv (--bless rewrites it)
 #   tools/carts.sh check [gc-cli check args...]   the emulator's scenarios, under our images
 #   tools/carts.sh run CART [gc-cli run args...]  one cart (a name fragment), under our images
 #
@@ -28,7 +30,58 @@ cli() { bash "$emu/tools/agent-cli.sh" --roms "$here/$dir" "$@"; }
 cmd="${1:-smoke}"
 shift || true
 case "$cmd" in
-  smoke) cli smoke --all "$@" ;;
+  smoke)
+    # Our own baseline, tests/smoke-open.tsv: gc-cli's --bless would write the emulator repo's
+    # baseline (recorded under the console's BIOS), so --bless is handled here and never passed on.
+    base="tests/smoke-open.tsv"
+    bless=0
+    args=()
+    for a in "$@"; do
+      if [ "$a" = "--bless" ]; then bless=1; else args+=("$a"); fi
+    done
+    raw="$(cli smoke --all "${args[@]}" 2>&1)" || true
+    # gc-cli's rows: status distinct last hash name [ (was ...)]. Keep name, status, distinct and
+    # hash, as gc-cli's own baseline does. Rows that do not parse (ERR ...) are kept whole.
+    rows="$(printf '%s\n' "$raw" | awk '
+      /^status / || /^wrote / || / carts \(/ || /^error:/ || /^baseline was recorded/ { next }
+      $2 ~ /^[0-9]+$/ && $3 ~ /^[0-9]+$/ && $4 ~ /^[0-9A-F]{8}$/ {
+        name = $0; sub(/^ *[^ ]+ +[0-9]+ +[0-9]+ +[0-9A-F]+  /, "", name); sub(/  \(was .*$/, "", name)
+        printf "%s\t%s\t%s\t%s\n", name, $1, $2, $4; next }
+      NF { print "?\t" $0 }')"
+    # The header names the arguments that change results (not --sheet, --cols, --jobs, --all).
+    keep=()
+    skip=0
+    for a in "${args[@]}"; do
+      if [ "$skip" = 1 ]; then skip=0; continue; fi
+      case "$a" in
+        --sheet|--cols|--jobs) skip=1 ;;
+        --sheet=*|--cols=*|--jobs=*|--all) ;;
+        *) keep+=("$a") ;;
+      esac
+    done
+    head="# frames/press/tap: ${keep[*]:-default}"
+    printf '%s\n' "$raw" | grep -E '^wrote ' || true
+    if [ "$bless" = 1 ]; then
+      mkdir -p tests
+      printf '%s\n%s\n' "$head" "$rows" > "$base"
+      echo "wrote $base ($(printf '%s\n' "$rows" | grep -c .) carts)"
+    elif [ ! -f "$base" ]; then
+      printf '%s\n' "$rows"
+      echo "no $base yet: run tools/carts.sh smoke --bless" >&2
+    elif [ "$(head -1 "$base")" != "$head" ]; then
+      printf '%s\n' "$rows"
+      echo "baseline was recorded with other arguments ($(head -1 "$base")); not compared" >&2
+    else
+      changed="$(diff <(tail -n +2 "$base") <(printf '%s\n' "$rows") | grep -E '^[<>]' || true)"
+      total="$(printf '%s\n' "$rows" | grep -c .)"
+      if [ -z "$changed" ]; then
+        echo "$total carts, all as in $base"
+      else
+        printf '%s\n' "$changed" | sed 's/^</was/; s/^>/now/'
+        echo "$total carts; rows above differ from $base" >&2
+        exit 1
+      fi
+    fi ;;
   check) cli check "$@" ;;
   run)
     name="$1"; shift
