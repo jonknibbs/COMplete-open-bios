@@ -1,6 +1,8 @@
 service = 0x2D
 note = "Background colour"
 watch = ["009C", "009D"]
+cycles_within = 10.0
+
 [[case]]
 name = "1"
 regs = { r8 = 0x01 }

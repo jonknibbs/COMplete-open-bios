@@ -1,6 +1,8 @@
 service = 0x4F
 note = "Sample done?"
 watch = ["00A8", "0130-014F", "00B8-00BB"]
+cycles_within = 10.0
+
 [[case]]
 name = "playing"
 ram = { "00A8" = [0x01], "0130" = [0xA0, 1], "00B8" = [0x01, 0x30, 0x01, 0x32] }

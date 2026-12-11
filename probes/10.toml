@@ -1,6 +1,8 @@
 service = 0x10
 note = "Cursor position"
 watch = ["0080-0085"]
+cycles_within = 10.0
+
 [[case]]
 name = "set"
 regs = { r8 = 3, r9 = 7 }

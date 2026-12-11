@@ -23,15 +23,15 @@ svc_set_vector:
         clr r4
         mov r5, r0
         addw rr4, rr4
-        addw rr4, #VEC_UART
         push PS1                ; never a half-written vector
         di
-        push r0
-        mov r0, r2
-        mov (rr4)+, r0
-        mov r0, r3
-        mov @rr4, r0
-        pop r0
+        movw VEC_UART(rr4), rr2
+        nop                     ; timing parity
+        nop
+        nop
+        nop
+        nop
+        nop
         pop PS1
         popw rr4
 .ret:   ret
@@ -156,6 +156,7 @@ svc_sys_keys:
         br z, .far
         cmp r0, #EV_OFF_WARN
         br z, .far
+        pad 2                   ; timing parity
         clrc
         ret
 .far:   far2 sys_keys_far

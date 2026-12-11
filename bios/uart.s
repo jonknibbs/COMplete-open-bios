@@ -6,7 +6,7 @@
 svc_uart_init:
         far2 uart_init_far
 svc_link_open:
-        far2 link_open_far
+        far2j link_open_far
 svc_link_reset:
         far2 link_reset_far
 
@@ -140,32 +140,19 @@ uart_irq:
 
 ; ---------------------------------------------------------------- 41, 42 control lines
 ; 41: P3 bit 0 = r0 bit 0 (DTR), bit 1 = r0 bit 1 (RTS); other P3 bits and every register kept.
-svc_lines_write:
-        push PS1
-        di
-        push r1
-        push r2
-        mov r1, r0
-        and r1, #3
-        mov r2, P3
-        and r2, #$FC
-        or r2, r1
-        mov P3, r2
-        pop r2
-        pop r1
-        pop PS1
+svc_lines_write:                ; bit by bit: each P3 write is one instruction (carry kept). DTR
+        bmov BF, r0, #0         ; then RTS, a few cycles apart (spec question: does the console
+        bmov P3, #0, BF         ; change both in one write?)
+        bmov BF, r0, #1
+        bmov P3, #1, BF
         ret
 
 ; 42: r0 bit 0 = P3 bit 2 (far end's DTR), bit 1 = P3 bit 3 (far end's RTS); r0 bits 2-7 kept.
 svc_lines_read:
-        push r1
-        mov r1, P3
-        srl r1
-        srl r1
-        and r1, #3
-        and r0, #$FC
-        or r0, r1
-        pop r1
+        bmov BF, P3, #2
+        bmov r0, #0, BF
+        bmov BF, P3, #3
+        bmov r0, #1, BF
         clrc                    ; carry clear, as on the console
         ret
 
@@ -203,7 +190,6 @@ uart_rates:                     ; TM0D, TM0C per rate index
 link_open_far:
         push PS1
         di
-        push r1
         bbc r0, #2, .rx
         bclr LINK_FLAGS, #3
         bbs r0, #3, .txown
@@ -231,25 +217,24 @@ link_open_far:
         bbc r0, #7, .flags
         bset LINK_FLAGS, #2
         movw VEC_UART, rr2
-.flags: mov r1, LINK_FLAGS
-        and r1, #$FC
-        or r1, r0
-        mov LINK_FLAGS, r1
-        mov r1, URTC
-        and r1, #$E7
-        bbc r0, #0, .t
-        bset r1, #4
-.t:     bbc r0, #1, .r
-        bset r1, #3
-.r:     mov URTC, r1
-        mov r0, r1              ; r0 = the whole of URTC (spec, 3D: frame bits not masked)
-        and r1, #$18
+.flags: and LINK_FLAGS, #$FC
+        or LINK_FLAGS, r0
+        bmov BF, r0, #1         ; receive enable -> URTC bit 3
+        bbs r0, #0, .t
+        mov r0, URTC
+        and r0, #$E7
+        br .r
+.t:     mov r0, URTC            ; transmit enable -> URTC bit 4
+        and r0, #$E7
+        bset r0, #4
+.r:     bmov r0, #3, BF
+        mov URTC, r0            ; r0 = the whole of URTC (spec, 3D: frame bits not masked)
+        btst r0, #$18
         br z, .out
         mov IE0, #$08           ; the UART the only IE0 source, and a request raised now
         mov IR0, #$08
-.out:   pop r1
-        pop PS1
-        ret
+.out:   pop PS1
+        jmp far2_ret
 
 ; ---------------------------------------------------------------- 3E reset rings
 link_reset_far:

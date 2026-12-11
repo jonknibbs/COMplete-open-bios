@@ -1,6 +1,8 @@
 service = 0x31
 note = "Start timer"
 watch = ["0150-0167", "0130-014F", "00B8-00BB"]
+cycles_within = 10.0
+
 [[case]]
 name = "first free"
 regs = { rr0 = 0x0123 }

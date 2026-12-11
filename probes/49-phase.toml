@@ -2,6 +2,10 @@ service = 0x51
 note = "The default tick hook's step phase (0176 counts down; a tick finding 0 or 1 is the step and sets 5), run during a 51 delay of one timer count with the timer divider 00B4 preset, so the hook runs exactly 00B4 times. Channel 0 running with 200 steps left and its envelope finished: only 0173 and 0176 change"
 watch = ["0173", "0176", "00B4"]
 ignore_carry = true
+# No cycle budget: every case is about 8,400 cycles longer under the open BIOS, the same at
+# one tick and at seven, so it is where the first system tick falls after the call (Timer1's
+# phase from boot), not the hook's or 51's own cost (docs/plan.md phase 5).
+
 [[case]]
 name = "0176 = 0, one tick: a step"
 regs = { rr0 = 1 }

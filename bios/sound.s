@@ -9,27 +9,28 @@
 ; ---------------------------------------------------------------- 34 sound control
 ; r0 bit 2 -> 00A8 bit 1; bits 0-1: 0 stop, 1 start, 2 stop without restore. Out: r0 & 3.
 svc_sound:
-        push PS1
-        di
-        bclr SYS_FLAGS, #1
-        bbc r0, #2, .mode
-        bset SYS_FLAGS, #1
-.mode:  and r0, #3
+        bmov BF, r0, #2         ; one instruction: no tick can come between (carry kept)
+        bmov SYS_FLAGS, #1, BF
+        and r0, #3
         br z, .stop
         cmp r0, #2
         br z, .halt
         cmp r0, #1
-        br nz, .out
+        br nz, .ret
+        push PS1
+        di
         call sample_start
         movw rr0, VEC_TIMER1
-        br .out
-.stop:  call sample_stop
-        br .out
-.halt:  call timer1_normal
+        pop PS1
+.ret:   ret
+.stop:  jmp sample_stop         ; it masks interrupts itself
+.halt:  push PS1
+        di
+        call timer1_normal
         movw rr0, #systick      ; r0:r1 = the new Timer1 vector (modes 1, 2)
         movw VEC_TIMER1, rr0
         mov SGC, #0
-.out:   pop PS1
+        pop PS1
         ret
 
 ; Timer1 back at the system tick's rate, the dividers restarted.
@@ -257,19 +258,42 @@ stream_irq:
         bclr SYS_FLAGS, #1
 .tick:  jmp systick
 
-; ---------------------------------------------------------------- 33, 4F, 4A, 4B, 48, 84: in kernel bank 8 (far2)
+; ---------------------------------------------------------------- 33, 48, 84: in kernel bank 8 (far2)
 svc_sample_load:
-        far2 sample_load_far
+        far2j sample_load_far
+
+; ---------------------------------------------------------------- 4F, 4A, 4B
+; 4F: a sample playing: carry clear; otherwise remove the oldest A0 and set carry. 4A, 4B:
+; channel 0 / 1 still running: carry clear; otherwise remove the oldest A5 / A6.
 svc_sample_done:
-        far2 sample_done_far
+        bbs SYS_FLAGS, #0, tone_busy.clr
+        push r0
+        mov r0, #EV_SAMPLE
+done_remove:
+        call queue_remove_one
+        pop r0
+        setc
+        ret
 svc_tone_done0:
-        far2 tone_done0_far
+        push r0
+        mov r0, SEQ_FLAGS
+        bbs r0, #0, tone_busy
+        mov r0, #$A5
+        br done_remove
 svc_tone_done1:
-        far2 tone_done1_far
+        push r0
+        mov r0, SEQ_FLAGS
+        bbs r0, #4, tone_busy
+        mov r0, #$A6
+        br done_remove
+tone_busy:
+        pop r0
+.clr:   clrc
+        ret
 svc_tone_seq:
         far2 tone_seq_far
 svc_wave_stream:
-        far2 wave_stream_far
+        far2j wave_stream_far
 
 ; ---------------------------------------------------------------- 49 tone control
 ; r0 channel, r1: 0 stop, 1 play the entry, 3 mute, 4 unmute, other: refresh. Keeps every
@@ -277,35 +301,61 @@ svc_wave_stream:
 svc_tone_ctl:
         push PS1
         di
-        pushw rr0
         pushw rr2
-        pushw rr4
-        pushw rr6
-        pushw rr12
-        call tone_ctl
-        popw rr12
-        popw rr6
-        popw rr4
-        popw rr2
-        popw rr0
-        pop PS1
-        ret
-
-tone_ctl:
-        call tone_channel
         cmp r1, #1
-        br z, tone_play
+        br z, .play
         cmp r1, #0
-        br z, tone_stop
+        br z, .stop
         cmp r1, #3
         br nz, .unmute
         bset SYS_FLAGS2, #5
-        br tone_refresh
+        br .refresh
 .unmute:
         cmp r1, #4
-        br nz, tone_refresh
+        br nz, .refresh
         bclr SYS_FLAGS2, #5
-        br tone_refresh
+.refresh:                       ; SGC bit 7: not muted and a generator or the DAC on
+        mov r2, SGC
+        and r2, #$7F
+        bbs SYS_FLAGS2, #5, .set
+        mov r3, r2
+        and r3, #$0F
+        br z, .set
+        or r2, #$80
+.set:   mov SGC, r2
+.out:   popw rr2
+        pop PS1
+        ret
+.stop:  mov r2, SEQ_FLAGS       ; running and sounding off, then the generator
+        cmp r0, #0
+        br nz, .stop1
+        and r2, #$F6
+        and SGC, #$FE
+        br .stopped
+.stop1: and r2, #$6F
+        and SGC, #$FD
+.stopped:
+        mov SEQ_FLAGS, r2
+        bbs SYS_FLAGS, #0, .refresh     ; no sample playing: the DAC off too
+        bclr SGC, #3
+        br .refresh
+.play:  pushw rr0
+        pushw rr4
+        pushw rr6
+        pushw rr12
+        call tone_channel
+        call tone_play
+        mov r2, SEQ_FLAGS       ; a note started (running and sounding):
+        and r2, r5
+        cmp r2, r5
+        br nz, .played
+        pad 42                  ; timing parity
+.played:
+        popw rr12
+        popw rr6
+        popw rr4
+        popw rr0
+        br .out
 
 ; Channel r0 (0, or anything else for 1): r0 and rr12 = 0 or 1, r4 its "running" bit in 0169,
 ; r5 its running and sounding bits, r7 its generator's bit in SGC.
@@ -527,151 +577,66 @@ sample_load_far:
         di
         bbc SYS_FLAGS, #0, .idle
         call sample_stop
-.idle:  pushw rr0
-        pushw rr2
-        push r5
-        pushw rr6
-        pushw rr8
-        mov r8, r1              ; bank = A >> 13
-        mov r9, r2
-        mov r0, #3
-.bank:  sll r9
-        rlc r8
-        dbnz r0, .bank
-        mov r4, r8
-        call .wrap
+.idle:  push PS0                ; the work is done in bank 38 itself: r1:rr2 go over by the
+        push r1                 ; stack, r4 comes back the same way, and only bank 38's
+        pushw rr2               ; r0-r8 change (r0, r1 undefined, spec 6, 33)
+        mov PS0, #TICK_PS0
+        popw rr2
+        pop r8
+        mov r4, r2              ; bank = A >> 13
+        swap r4
+        srl r4
+        and r4, #7
+        sll r8
+        sll r8
+        sll r8
+        or r4, r8
+        and r2, #$1F            ; the header in the 6000 window
+        or r2, #$60
         push MMU3
         mov MMU3, r4
         mov r5, (rr2)+          ; L, high byte first
         mov r6, (rr2)+
         mov r7, (rr2)+
         pop MMU3
-        call .wrap              ; the first data byte, wrapped inside the header's bank
-        movw rr8, rr2           ; the end: (offset of the data + L) in 8 KiB banks, plus
-        and r8, #$1F            ; L's high byte as banks (spec: Errors)
-        addw rr8, rr6
-        clr r1
-        rlc r1
-        sll r1
-        sll r1
-        sll r1
-        mov r0, r8
-        swap r0
-        srl r0
-        and r0, #7
+        and r2, #$1F            ; the first data byte, wrapped inside the header's bank
+        or r2, #$60
+        movw rr0, rr2           ; the end: (offset of the data + L) in 8 KiB banks, plus
+        and r0, #$1F            ; L's high byte as banks (spec: Errors)
+        addw rr0, rr6
+        movw rr6, rr0
+        clr r0
+        rlc r0
+        sll r0
+        sll r0
+        sll r0
+        mov r1, r6
+        swap r1
+        srl r1
+        and r1, #7
         add r0, r1
         add r0, r5
         add r0, r4
-        and r8, #$1F
-        or r8, #$60
-        movw rr6, rr8
         mov r8, r0
-        push PS0                ; r2-r8 into the player's bank
-        pushw rr2
-        pushw rr4
-        pushw rr6
-        push r8
-        mov PS0, #TICK_PS0
-        pop r8
-        popw rr6
-        popw rr4
-        popw rr2
-        pop PS0
-        popw rr8
-        popw rr6
-        pop r5
-        popw rr2
-        popw rr0
+        and r6, #$1F
+        or r6, #$60
+        pop r0                  ; the caller's PS0
+        push r4
+        mov PS0, r0
+        pop r4
         pop PS1
-        ret
-.wrap:  and r2, #$1F
-        or r2, #$60
-        ret
-
-; ---------------------------------------------------------------- 4F sample done?
-sample_done_far:
-        bbs SYS_FLAGS, #0, done_busy
-        push r0
-        mov r0, #EV_SAMPLE
-done_remove:
-        call queue_remove_one
-        pop r0
-        setc
-        ret
-done_busy:
-        clrc
-        ret
-
-; 4A, 4B: channel 0 / 1 still running: carry clear; otherwise remove the oldest A5 / A6.
-tone_done0_far:
-        push r0
-        mov r0, SEQ_FLAGS
-        bbs r0, #0, .busy
-        mov r0, #$A5
-        br done_remove
-.busy:  pop r0
-        br done_busy
-tone_done1_far:
-        push r0
-        mov r0, SEQ_FLAGS
-        bbs r0, #4, tone_done0_far.busy
-        mov r0, #$A6
-        br done_remove
-
-; Remove the oldest queued event with code r0, keeping the others in order. Keeps every
-; register.
-queue_remove_one:
-        push PS1
-        di
-        pushw rr2
-        pushw rr4
-        pushw rr6
-        push r8
-        clr r8                  ; removed one
-        movw rr2, QUEUE_READ    ; read from rr2, write back at rr4
-        movw rr4, rr2
-.next:  movw rr6, QUEUE_WRITE
-        cmpw rr2, rr6
-        br z, .end
-        mov r6, (rr2)+
-        mov r7, (rr2)+
-        cmpw rr2, #QUEUE_END
-        br nz, .chk
-        movw rr2, #QUEUE
-.chk:   cmp r8, #0
-        br nz, .keep
-        cmp r6, r0
-        br nz, .keep
-        inc r8
-        br .next
-.keep:  mov (rr4)+, r6
-        mov (rr4)+, r7
-        cmpw rr4, #QUEUE_END
-        br nz, .next
-        movw rr4, #QUEUE
-        br .next
-.end:   movw QUEUE_WRITE, rr4
-        pop r8
-        popw rr6
-        popw rr4
-        popw rr2
-        pop PS1
-        ret
+        jmp far2_ret
 
 ; ---------------------------------------------------------------- 48 set tone sequence
 ; Channel r0, instrument r1 bits 0-1, 24-bit address r4:rr2. Out: r1 * 2, r2 the window
 ; address's high byte, r4 the bank.
 tone_seq_far:
-        push r1
-        clr r1
-        call svc_tone_ctl       ; stop the channel
-        pop r1
-        and r1, #3              ; only the instrument bits come back (spec 6, 48)
-        sll r1
         push PS1
         di
         push r5
         push r6
+        and r1, #3              ; only the instrument bits come back (spec 6, 48)
+        sll r1
         mov r5, r2              ; bank = r4 * 8 + r2 >> 5
         swap r5
         srl r5
@@ -683,24 +648,36 @@ tone_seq_far:
         and r2, #$1F
         add r2, #$40
         mov r5, r1
-        and r5, #6
-        mov r6, SEQ_FLAGS
+        mov r6, SEQ_FLAGS       ; the stop (as 49 r1 = 0) and the new instrument together
         cmp r0, #0
         br nz, .c1
         movw SEQ_ADDR, rr2
         mov SEQ_BANK, r4
-        and r6, #$F9
+        and r6, #$F0            ; running, sounding and the instrument cleared
+        and SGC, #$FE           ; its generator off
         br .set
 .c1:    movw SEQ_ADDR + 2, rr2
         mov SEQ_BANK + 1, r4
         swap r5
         swap r1                 ; channel 1: r1 comes back swapped (conformance/48.toml)
-        and r6, #$9F
+        and r6, #$0F
+        and SGC, #$FD
 .set:   or r6, r5
         mov SEQ_FLAGS, r6
+        bbs SYS_FLAGS, #0, .ref ; no sample playing: the DAC off too
+        bclr SGC, #3
+.ref:   mov r6, SGC             ; SGC bit 7: not muted and a generator or the DAC on
+        and r6, #$7F
+        bbs SYS_FLAGS2, #5, .sgc
+        mov r5, r6
+        and r5, #$0F
+        br z, .sgc
+        or r6, #$80
+.sgc:   mov SGC, r6
         pop r6
         pop r5
         pop PS1
+        pad 12                  ; timing parity
         ret
 
 ; ---------------------------------------------------------------- 84 wave stream
@@ -727,13 +704,10 @@ wave_stream_far:
         mov TM1C, #$81
         mov SG0L, #$1F
         mov SG1L, #$02
-        pushw rr0
-        movw rr0, #$278
-        movw SG0TH, rr0
-        movw SG1TH, rr0
-        popw rr0
+        movw SG0TH, #$278
+        movw SG1TH, #$278
         pop PS1
-        ret
+        jmp far2_ret
 
 ; Power-on and wake: the default link rings, the waveform in both generators, and the
 ; player's saved Timer1 handler (so a 34 stop before any start puts the tick back).

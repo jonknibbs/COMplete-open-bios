@@ -2,6 +2,8 @@ service = 0x49
 note = "Tone control (the entry is read from cart RAM, which MMU2 doesn't map)"
 watch = ["0169-0176", "01A8-01AB", "00BC"]
 ignore_carry = true
+cycles_within = 10.0
+
 [[case]]
 name = "play A4 on channel 0"
 regs = { r0 = 0, r1 = 1 }

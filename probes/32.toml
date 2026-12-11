@@ -1,6 +1,8 @@
 service = 0x32
 note = "Timer control"
 watch = ["0150-0167", "0130-014F", "00B8-00BB"]
+cycles_within = 10.0
+
 [[case]]
 name = "read"
 regs = { r0 = 0, r1 = 2 }

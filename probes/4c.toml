@@ -3,6 +3,7 @@ note = "Save record: find or make the record for the id in rr0"
 watch = []
 ignore_regs = []
 
+cycles_within = 10.0
 [[case]]
 name = "new id into empty battery RAM"
 regs = { rr0 = 0x1234, r2 = 0x05 }

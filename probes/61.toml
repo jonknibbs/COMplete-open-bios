@@ -1,6 +1,7 @@
 service = 0x61
 note = "Raw blit with the DMA registers as set"
 
+cycles_within = 10.0
 [[case]]
 name = "opaque from bank 12"
 regs = { r0 = 0x14, r1 = 0x1E }

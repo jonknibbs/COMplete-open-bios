@@ -44,19 +44,12 @@ far2_go:
 ; DMX2 = r0, DMY2 = r1, DMBR = 0089, DMC = 0093, the rest as the cart set them; 61 first sets
 ; DMVP to draw on the shown page. Keeps every register.
 svc_raw61:
-        push r0
-        mov r0, ZP_SHOWN
-        cmp r0, #0
-        br z, .p
-        mov r0, #3
-.p:     mov DMVP, r0
-        pop r0
+        mov DMVP, #0
+        cmp ZP_SHOWN, #0        ; any non-zero 0094 shows page 1 (spec 61)
+        br z, svc_raw60
+        mov DMVP, #3
 svc_raw60:
         mov DMX2, r0
         mov DMY2, r1
         mov DMBR, ZP_FONT_BANK
-        push r0
-        mov r0, ZP_BLIT_DMC
-        call dma_run
-        pop r0
-        ret
+        jmp dma_raw_blit

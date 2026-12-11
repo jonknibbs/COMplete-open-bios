@@ -140,6 +140,10 @@ the LCD interrupt is ignored.
   unconditionally (it skips only the "sample playing" check described in 3.3) and end with
   `ret`. The default handler must live in `2000-3FFF`, because carts restore its bank byte to
   `02` and expect it to work with any `MMU2`.
+- **The default UART handler must also be enterable at its vector address plus 8** (11 carts
+  do this; the contract is in 3.5, "Entering at + 8"). It too must live in `2000-3FFF`: the
+  carts set `00A5` to their own bank, so the BIOS enters their handler, and they jump on to
+  `[0100] + 8`, with `MMU2` = the cart's bank.
 - Service `6F` writes a vector (slot `r0` < 6, address `rr2` → `0100 + 2*r0`) but not the
   bank byte.
 
@@ -153,6 +157,7 @@ Carts must not keep data in these register-file bytes while interrupts can run:
 | `08`-`17` | pattern-B services (`1D`) while they run |
 | `18`-`27` | the clock-timer handler (which re-enables interrupts while it runs) |
 | `28`-`2F` | the default UART handler (its `r0`-`r7`, not saved; 3.5), while the UART interrupt is enabled |
+| `30`-`37` | **carts**, not the UART handler: carts that chain to the UART handler keep the saved `[00A5]` in `31` and the saved `[0100]` in `32`-`33` (bank-28 `r9`, `r10:r11`) from installing their handler to restoring the default, across interrupts and service calls (3.5). The open BIOS must never write `31`-`33`; leaving all of `30`-`37` alone is simplest |
 | `38`-`47` | the Timer1 entry bank (1.2); `r14` here (`46`) carries the saved `MMU2`. While the BIOS sample player runs (or between `33` and its start), the whole bank holds the player state (section 6, Sound, "The BIOS sample player") |
 | `48`-`57` | the system tick |
 
@@ -219,8 +224,8 @@ it counts carts with three or more references).
 | `016A-016F` | Tone sequencer: channel 0 and 1 data addresses (words at `016A`, `016C`) and banks (`016E`, `016F`) (service `48`) | 17 |
 | `0171-0176` | Tone sequencer state | 17 |
 | `0179` | BIOS screen state: the menu's animation state, and the state of the `79`/`81` dialogs while they run (blink timer number in bits 0-3, blink phase bit 4, selection bit 5; section 6, System). Put back by the `78` pop-ups; left changed by `79`/`81` | |
-| `017A-017B` | Entry address of the cart being launched (word, from its header) | |
-| `017C` | Cart presence. Bit 0: a runnable cart in slot 1. Bit 1: in slot 2. Bit 2: slot 2 is the only runnable one. Bits 3/4: header flag bit 2 of the slot 1/slot 2 cart | |
+| `017A-017B` | Entry address of the cart being launched (word, from its header `+02`; e.g. `40 2F` for Centipede) | |
+| `017C` | Cart presence (2.1, 2.7). Bit 0: a cart **runnable** from slot 1 (present, and header `+04` bit 0 set). Bit 1: runnable from slot 2 (`+04` bit 1). Bit 2: the cart to launch is in slot 2: set at detection when slot 2's cart is the only runnable one, and set or cleared by the two-cart chooser to the user's pick (so `07` after slot 2 is picked). Bits 3/4: header `+04` bit 2 of the slot 1/slot 2 cart, written only when that cart is runnable (otherwise left as they were; `0` from power-on). A present cart that is not runnable leaves its bits clear; its header bank is still in `017D`/`017E` | |
 | `017D`, `017E` | Header bank of the cart in slot 1 / slot 2 (0 = none) | |
 | `017F` | Countdown for the touch lock-out and repeat hold-off (in key-scan periods) | 23 |
 | `0180-0197` | UART ring buffers and their bounds | 6 |
@@ -349,11 +354,19 @@ whose bytes `+05` to `+0D` are the ASCII string `TigerDMGC`. Header fields the B
 | Offset | Size | Use |
 |---|---|---|
 | `+01` | 1 | Entry bank (MMU value), loaded into `MMU2` at every call to the cart |
-| `+02` | 2 | Entry address (word); every commercial cart has `4020` |
-| `+04` | 1 | Flags: bit 0 = may run from slot 1, bit 1 = may run from slot 2, bit 2 = copied to `017C` |
+| `+02` | 2 | Entry address (word, high byte at `+02`), called for every message (2.2). Most carts have `4020`; **Batman and Robin, Centipede and Frogger have `402F`**, and Batman and Robin has no code at `4020`, so the BIOS must call the address in the header |
+| `+04` | 1 | Flags: bit 0 = may run from slot 1, bit 1 = may run from slot 2, bit 2 = copied to `017C` bit 3/4, bits 3-4 = the chooser icon's form (below) |
 | `+05` | 9 | `TigerDMGC` |
-| `+0F` | 2 | Pointer to the cart's 64 × 64 icon, used by the two-cart chooser (spec-room notes; not re-checked here) |
+| `+0E` | 1 | Chooser icon bank; `00` = no icon |
+| `+0F`, `+10` | 1 each | Chooser icon location: with `+04` bit 3 clear, the sheet line and the position along the line (as `1D`'s `r10`, `r11`); with bit 3 set, an address (word, high byte at `+0F`) |
+| `+11` | 9 | The cart's name (ASCII), shown by the chooser when `+0E` is `00` |
 | `+1A`, `+1B`, `+1C` | 1 each | Header checksum: `([+1A] + [+1B]) XOR A5` must equal `[+1C]` |
+
+The chooser icon (2.7) is 64 × 64 pixels, read from the cart's own slot. `+04` bit 3 clear: a
+rectangle of a 256 × 256 sheet, drawn as `1D` draws it (bank `[+0E]` in `1D`'s 16 KiB units,
+sheet line `[+0F]`, position `[+10]`, opaque). `+04` bit 3 set: a compressed image in the
+format of `56` (bank `[+0E]` as `56`'s `r11`, address at `+0F`, 64 rows by 64 columns), drawn
+transparent when `+04` bit 4 is set, opaque otherwise.
 
 A cart passes when the string matches, the checksum holds, and a second test passes: the low
 four bits of `[+1C]` select one of 16 sets of three cart locations (each a bank in the same
@@ -364,6 +377,25 @@ BIOS runs every cart the Tiger one runs). A cart that fails any check is treated
 
 A cart that passes is "present" (its header bank goes in `017D`/`017E`) and receives init
 messages; it is "runnable" from a slot only if the matching flag bit (`+04` bit 0 or 1) is set.
+A present cart that is not runnable from its slot:
+
+- still gets every init message (power-on, Cartridge start, wake), with its own header
+  copies in `017A`/`012D` and its slot selected, like any present cart;
+- is not counted in `017C` (its runnable bit, and its bit 3/4, stay clear) and is never
+  offered: it is left out of the two-cart chooser, gets no start message, and nothing on
+  screen mentions it. The user cannot launch it from that slot.
+
+So the Cartridge application counts only runnable carts:
+
+| Runnable carts | What the Cartridge application does |
+|---|---|
+| Two (one per slot) | Shows the chooser (2.7); the start goes to the cart picked |
+| One | Launches it at once, with no chooser, whatever is in the other slot (Lights Out in slot 1 with Centipede in slot 2 launches Lights Out; Centipede in slot 1 with any cart in slot 2 gets the chooser) |
+| None (no cart, or only carts not runnable where they are) | The same as with no cart: a box asking for a cartridge over the menu (the open BIOS words and draws its own) for about 117 frames (observed frames 1266-1383 after a touch at 1200), then the menu again. The present cart still got its init (3) |
+
+Header `+04` values of the commercial carts: `03` (both slots) for all but three. **Centipede
+has `11`: slot 1 only.** Game.com Internet has `1B` and Tiger Web Link `0B`: both slots, with a
+compressed icon. No commercial cart sets `+04` bit 2.
 
 ### 2.2 The message protocol
 
@@ -378,9 +410,12 @@ result in `r0`.
 | `1` | **Step.** Repeatedly, as long as the cart returns from each call | `1`: the BIOS handles the event code in `r1` as a menu event (it may start a BIOS application), then calls again with 1. `2` or `3`: message 2, then back to the menu. Any other value (`0`, `4` and up): call again with 1 |
 | `2` | **Exit.** When the cart asks to stop (above), and from `6E` (power off) | Ignored |
 
-Every commercial cart stays in its own loop after message 0 and never returns, so messages 1
-and 2 come only from `6E` and from carts that return on purpose. Carts restore what they
-changed (vectors, bank bytes) when they get message 2.
+Most commercial carts stay in their own loop after message 0 and never return. **The three
+`402F` carts (2.1) return `r0 = 0` from message 0 and run their game from message 1**:
+Centipede and Frogger return at once (message 1 arrives in the same frame as the start, frame
+1504 for a touch at 1200), Batman and Robin after its opening (message 1 observed at frame
+1693). Message 2 comes from `6E` and from carts that return on purpose. Carts restore what
+they changed (vectors, bank bytes) when they get message 2.
 
 On every call: `MMU2` = entry bank, the cart's slot is selected in `P3` (bit 6 set and bit 7
 clear for slot 1; bit 7 set and bit 6 clear for slot 2; the slot selection changes only bits
@@ -414,8 +449,12 @@ frames:
 | 1265-1504 | The BIOS's cartridge-start screen and jingle (about 240 frames, the same as service `6B`) |
 | 1504 | Start message (0) |
 
-With carts in both slots, a chooser screen comes between the init and the start screen, and the
-start goes to the chosen cart.
+With a runnable cart in each slot (2.1), a chooser screen (2.7) comes between the init and the
+start screen, and the start goes to the chosen cart. After the chooser, `00BD` differs from the
+list below: bits 0-2 and 4 are clear (get-event **waits**, both scanned, no auto-repeat;
+observed `00` in the chooser and `08`, a scan due, after the start), and `017C` bit 2 holds the
+pick. A cart that never sets its own input mode (Centipede) therefore gets a waiting get-event
+when launched through the chooser, and a non-waiting one when launched alone.
 
 At the start message:
 
@@ -503,8 +542,8 @@ cycles.
 | Power-on init (3) to each present cart | About 183,500 cycles after reset (during frame 1), before the intro starts. Without a cart the BIOS reaches its main loop at about 206,300 cycles |
 | The menu starts accepting the Cartridge touch | About frame 433. Touches before that are ignored, but a touch still held then is taken |
 | Touch taken → Cartridge application starts, init (3) to each present cart | 65-80 frames after the touch is first scanned (the menu's launch animation; it varies with the animation's phase). Earliest observed: frame 511 |
-| Init → start message (0), one cart present | 239 frames (the cartridge-start screen and its jingle, as `6B`). Earliest observed start: **frame 750** (touch held from before frame 433). A touch at frame 1200 gives the start at frame 1504; in general the start comes 297-310 frames after the touch |
-| Two carts present | The chooser (`2.4`) waits for the user between the init and the start screen |
+| Init → start message (0), one runnable cart | 239 frames (the cartridge-start screen and its jingle, as `6B`). Earliest observed start: **frame 750** (touch held from before frame 433). A touch at frame 1200 gives the start at frame 1504; in general the start comes 297-310 frames after the touch |
+| Two runnable carts | The chooser (2.7) appears in the frame the init is sent (frame 1266-1270 for a touch at 1200) and waits for the user; the start screen (239 frames) follows the pick |
 | Power pressed under a cart that passes `88` to `78` (or calls `6E`) | Message 2 within about a frame; the LCD goes off about 8 frames after the call, or when Power is released if that is later (`6E` entry) |
 | Power pressed again (wake) | Init (3) in the same frame, then the BIOS's intro and menu again; the cart does not get a start message until the user launches it again |
 
@@ -516,16 +555,30 @@ is only needed for frame-exact comparisons.
 
 ### 2.7 Slot 2 and cross-slot services
 
-- Every commercial cart's header allows both slots (`+04` bits 0 and 1 set), so any cart can
-  be launched from slot 2 through the chooser; it then runs with `P3` bit 7 set and bit 6
-  clear. Centipede with Quiz Wiz in slot 2 is the emulator's two-cart scenario.
+- Every commercial cart's header allows both slots **except Centipede**, which allows slot 1
+  only (2.1). Any other cart can be launched from slot 2, through the chooser or alone; it then
+  runs with `P3` bit 7 set and bit 6 clear. Centipede in slot 2 is present but never offered
+  (2.1). Centipede with Quiz Wiz in slot 2 is the emulator's two-cart scenario.
+- **The chooser** is shown only when both slots hold a runnable cart. It draws, on a plain
+  screen, each cart's 64 × 64 icon (2.1; slot 1's on the left at column 20, row 38, slot 2's on
+  the right at column 117, row 38, both on the shown page). A cart whose `+0E` is `00` gets a
+  box in its icon's place with its 9-character name (`+11`) in it instead. An icon is drawn
+  from whatever the header points at, unchecked: Centipede's fields do not point at an icon
+  (bank `72` is beyond its 256 KiB) and it shows as noise under the console's BIOS. Then it waits for events (get-event waiting):
+  - a touch in cells columns 1-4, rows 3-6 (4.2; the left icon) picks slot 1; columns 7-10,
+    rows 3-6 (the right icon) picks slot 2. The pick sets `017C` bit 2 (slot 2) or clears it
+    (slot 1) and loads that cart's header copies (`017A`, `012D`); then the start screen and
+    the start message follow (2.4);
+  - Menu (`87`) leaves the chooser and goes back to the BIOS menu; no cart is started;
+  - Power powers off as anywhere in the BIOS;
+  - other keys and touches elsewhere are ignored.
 - **No commercial cart calls `70`-`75`**: none was seen in the coverage runs, and a static
   search of all cart images found no call to their stubs (the apparent matches are data or
   unrelated code). Nine carts link stubs for them as part of the full stub library (Batman and
   Robin, Duke Nukem 3D, Game.com Internet, Lights Out, Monopoly, Quiz Wiz, Wheel of Fortune 1
   and 2, Williams Arcade Classics).
-- The chooser reads each cart's icon pointer (2.1, `+0F`); that is the only cross-slot read
-  the BIOS makes on a cart's behalf in normal use.
+- The chooser reads each cart's icon (2.1, `+0E`-`+10`) from that cart's slot; that is the
+  only cross-slot read the BIOS makes on a cart's behalf in normal use.
 
 ---
 
@@ -683,6 +736,50 @@ Equal pointers mean empty; a ring holds at most size - 1 bytes. Default buffers:
 runs (observed at frame 300: bases `0180`/`0188`, sizes 8/8), so a cart may enable the link
 with `3D` `r0 = 03` and reset with `3E` without setting up rings. `00B1` holds the link
 configuration bits (see `3D`).
+
+#### Entering at + 8 (carts that chain to the default handler)
+
+Eleven carts put their own UART handler in front of the default one and continue into the
+default at **`[0100]` + 8**: Castlevania SotN (prototype), Centipede, Duke Nukem 3D, Fighters
+MegaMix, Frogger, Jeopardy!, Mortal Kombat Trilogy, Resident Evil 2, Scrabble, Tiger Web Link
+and Williams Arcade Classics. If + 8 is not the continuation described here, these carts
+receive nothing over the link (seen with Mortal Kombat Trilogy's VS KOMBAT under `gc-cli
+link`: every interrupt dismissed).
+
+What the carts do:
+
+- **Install** (interrupts disabled; Mortal Kombat Trilogy does it after `3C`, before `3D`):
+  push `PS0`, set the register pointer to bank `28` keeping `PS0` bits 0-2, save `[0100]` in
+  bank-28 `r10:r11` and `[00A5]` in bank-28 `r9`, write their handler's address to `0100` and
+  their current `MMU2` to `00A5`, pop `PS0`. **Remove**: the same, writing `r9` back to `00A5`
+  and `r10:r11` back to `0100`. Between the two, bank-28 `r9`-`r11` (register file `31`-`33`)
+  must survive every interrupt and service call (1.5).
+- **Their handler** (entered by the BIOS's normal UART dispatch, by a call, `MMU2` = the
+  cart's bank): push `PS0`; set the register pointer to bank `28` keeping `PS0` bits 0-2; read
+  `URTS` once into bank-28 `r7`; optionally store it or call their own code (stack left
+  balanced); load `rr2` = `r10:r11` + 8 and jump there.
+
+So the default handler must meet this contract:
+
+- **Its start** performs exactly those three steps (push `PS0`; register pointer = bank `28`
+  with `PS0` bits 0-2 kept; *s* = `URTS`, read once, into bank-28 `r7`) and then is in the
+  state below at + 8. Only the effect matters, not the bytes, but + 8 must be the first byte
+  of an instruction. The carts' own prologue does the three steps in 8 bytes (2 + 4 + 2: the
+  push of `PS0`, the masked move into `PS0` with mask `07` and value `28`, the move from
+  `URTS` into `r7`), so the open BIOS can simply begin with those three instructions.
+- **State at + 8**: on the stack, the interrupted code's `PS0` (one byte) above the return
+  address into the BIOS's UART dispatch; register pointer = bank `28`, `PS0` bits 0-2 as on
+  entry; bank-28 `r7` = *s*, the only `URTS` read of this interrupt; bank-28 `r2:r3` = the
+  + 8 address, `r0`, `r1`, `r4`-`r6` and the flags undefined; interrupts still disabled (as
+  the dispatch entered the handler); **`MMU2` = any value** (the cart's bank when chained).
+- **From + 8 on** it must: take *s* from `r7` and **not read `URTS` again** (reading `URTS`
+  clears its error bits 2-4, so a second read loses the error report and may disagree with
+  *s*); do steps 2-5 above with *s*; work with whatever `MMU2` holds (so the code from + 8,
+  like the start, is in `2000-3FFF`; anything it needs from `4000-5FFF` it maps itself and it
+  puts `MMU2` back before returning); not write bank-28 `r8`-`r15`; end by popping `PS0` and
+  returning with `ret` to the BIOS's dispatch, which restores `MMU2` and executes `iret`.
+- `[0100]` must hold the default handler's start from before any cart runs (carts read it at
+  install time and write it back on removal, with `00A5 = 02` back from their saved copy).
 
 ---
 
@@ -1862,7 +1959,8 @@ A sample is a 3-byte header followed by 4-bit ADPCM codes.
 
   (Rule: (*s* + 1) × *b*[*m*] + *s* with *b* = 0, 1, 2, 4, 6, 8, 12, 16, except
   step[3][6] = 41, step[5][7] = 111 and step[7][7] = 125, which carts' data are encoded
-  against and must be kept.)
+  against and must be kept. Carts read these two tables from the kernel at a fixed
+  position: see "The decode table carts read directly".)
 - **Next state** next[*s*][*m*]: *m* = 0-1: *s* - 1 (not below 0); *m* = 2-3: *s*;
   *m* = 4-5: *s* + 2; *m* = 6: *s* + 3; *m* = 7: *s* + 4; never above 7.
 - **Start-up, as the BIOS player behaves** (every start and every resume): *V* starts at
@@ -1903,7 +2001,7 @@ Started by `34` with `r0` bits 0-1 = 1, on whatever `33` (or the last stop) left
   | Register (`PS0 = 38`) | Register-file byte | Meaning |
   |---|---|---|
   | `r0` | `38` | Scratch |
-  | `r1` | `39` | Decoder state (`34` start sets it so that the two start-up steps happen) |
+  | `r1` | `39` | Decoder state byte: 8 × state; `7F` after a `34` start (start-up steps), low byte of *L* after `33`. Encoding in "The decode table carts read directly" |
   | `r2:r3` | `3A`-`3B` | CPU address (`6000-7FFF`) of the next data byte |
   | `r4` | `3C` | MMU bank of the next data byte |
   | `r5` | `3D` | High byte of *L* (left by `33`) |
@@ -1945,6 +2043,57 @@ the header, so the open BIOS's own sample may be any length that fits, but its *
 - The only cart that calls `48` (Williams Arcade Classics) passes cartridge addresses; no
   cart was seen reading sequence data from the kernel.
 
+#### The decode table carts read directly (`02:36D4`)
+
+Cart sample players do not carry their own step table: they read the kernel's, at CPU `36D4`
+with `MMU1 = 02` (kernel bank `02`, offset `16D4` in the bank; kernel image offset
+`056D4`). The open BIOS must have the table at exactly this position and keep `MMU1 = 02`
+whenever a cart's Timer1 handler can run.
+
+- **Who reads it**: the same sample-player code is in 24 of the 25 cart images scanned (all
+  but Game.com Internet), each with one read on the "up" path and one on the "down" path. Seen
+  running: Sonic Jam (it calls `33` but not `34` and installs its own Timer1 handler), and the
+  carts named above as running their own copy of the player (Lights Out, Duke Nukem 3D,
+  Fighters MegaMix). The BIOS's own player reads it the same way.
+- **State encoding**: the decoder state lives in bank-`38` `r1` as a **state byte** *S*,
+  normally 8 × *s* (`00`, `08`, ... `38`). For each code with magnitude *m* (code bits 1-3)
+  the player reads the 2-byte entry at byte offset (2 × (*S* OR *m*)) **mod 256** from
+  `36D4`: the first byte (lower address) is the step *d*, the second is the new state byte.
+  (Carts read it as a word into `rr0`, so the step lands in `r0` and the new *S* in `r1`.)
+  Bit 7 of *S* is therefore ignored, and the window a player can reach is the 256 bytes
+  `36D4-37D3` (kernel `056D4-057D3`).
+- **Rows 0-7 (`36D4-3753`, 128 bytes, 64 entries)**: entry *s* × 8 + *m* is at offset
+  16 × *s* + 2 × *m* and holds (step[*s*][*m*], 8 × next[*s*][*m*]), from the step and
+  next-state tables of the sample format above. This is the whole table: nothing in it is
+  past state 7, and the start-up steps are not rows of it. With a clean *S* (a multiple of 8
+  up to `38`) every read stays in these 128 bytes, which is all a running player ever reads
+  after its first code.
+- **What a player starts from**:
+  - `33` leaves bank-`38` `r1` = the **third** header byte (low byte of *L*) and `r0` = the
+    second header byte. Cart players (Lights Out, Sonic Jam) do not set `r1` when they
+    start, so their first code is decoded with *S* = the low byte of *L*: its low 3 bits are
+    ORed into that code's magnitude, and if its bit 6 is set the first read falls in the
+    second half of the window (below). From the second code on, *S* is whatever that entry
+    gave.
+  - `34` start leaves `r1 = 7F`. The BIOS player's two start-up steps are this encoding:
+    state byte `7F` gives step `55` and new state byte `F7` whatever *m* is; `F7` gives step
+    `38` and new state byte `80`; `80` decodes as state 0 (bit 7 ignored). An open-BIOS
+    player may do the start-up another way, but `r1` should go `7F`, `F7`, `80`, then
+    8 × *s* as here.
+- **The second half (`3754-37D3`, 128 bytes)**: reached only when *S* has bit 6 set. In the
+  console's BIOS it is not table data: a cart whose sample's *L* low byte has bit 6 set gets
+  an unrelated step and state byte for its first code, and possibly a few more, before
+  settling into rows 0-7 (a short click at the start that carts were heard with and that the
+  open BIOS cannot match). The open BIOS should fill it so that every entry is a valid one:
+  entry *i* (64-127) = entry *i* - 64 (a copy of rows 0-7), except that entries `77`
+  (offset `EE`) and `7F` (offset `FE`) may hold the start-up pairs (`38`, `80`) and (`55`,
+  `F7`) if its own player starts that way. Then a cart's first code decodes as state
+  (*L* low byte >> 3) AND 7 and every later state byte is clean. Nothing else in this half is
+  read by any cart found.
+- **Around it**: no cart was found reading other kernel bank-`02` bytes near the window;
+  `36D4-37D3` is the only fixed range here. Code or data may sit right before `36D4` and
+  right after `37D3`.
+
 #### `33` Load sample
 
 Parses a sample header into the player registers (bank `38`). Does not start playback.
@@ -1957,7 +2106,9 @@ Parses a sample header into the player registers (bank `38`). Does not start pla
   1. If a sample is playing (`00A8` bit 0), stop it exactly as `34` mode 0 (no `A0` posted).
   2. Read the 3 header bytes through `MMU3` (restored).
   3. Fill bank `38`: `r2:r3`/`r4` = position of the first data byte (*A* + 3), `r6:r7`/`r8` =
-     end position (*A* + 3 + *L*), `r5` = high byte of *L*; `r0`, `r1` undefined.
+     end position (*A* + 3 + *L*), `r5` = high byte of *L*, `r0` = the second header byte
+     and `r1` = the third (low byte of *L*). Cart players start decoding from this `r1`
+     (see "The decode table carts read directly"), so keep it.
 - **Out**: `r4` = *A* >> 13 (the MMU bank of the header). `r0`-`r3` and `r5`-`r15` of the
   caller's bank preserved. Carry undefined.
 - **Hardware registers**: none (except through the stop in step 1).
@@ -1980,7 +2131,8 @@ Parses a sample header into the player registers (bank `38`). Does not start pla
   - **1, start (or resume)**: with interrupts disabled: save `0102` into bank-`38`
     `r10:r11` and `00A6` into `r9`; install the BIOS player as the Timer1 handler (its bank
     byte goes in `00A6`); `TM1C = 80`, `TM1D = D0`; set `00BC` bit 6; `00AC = 3`,
-    `00AD = 118`, `00B0 = 80`; set the decoder for the start-up steps. Then, unless sound is
+    `00AD = 118`, `00B0 = 80`; set the decoder for the start-up steps (bank-`38`
+    `r1 = 7F`, see "The decode table carts read directly"). Then, unless sound is
     muted (`00BC` bit 5, service `49`): if `SGC` bits 7 and 3 are both clear, ramp `SGDA`
     up from `00` to `7F` one step at a time with `SGC = 88`; then `SGC = 88`. (Muted: `SGC`
     and `SGDA` untouched.) Set `00A8` bit 0. Playback continues from the position in bank
@@ -2756,6 +2908,10 @@ above and removes them.)
   by words to keep to the step timing. Whether `84` plays correctly when `rr2` is odd (every
   frame then starts at an odd address) is not known; the emulator reads words byte by byte at
   any address. No cart is known to call `84`.
+- **Link, `41` writing both lines**: does `41` change DTR and RTS (`P3` bits 0-1) in one
+  write, or one after the other? The open BIOS sets DTR, then RTS, a few cycles apart, to keep
+  the call's cost near the console's 156 cycles; a single masked write costs about 180 here.
+  It matters only to a far end that samples both lines on one edge.
 - **Sound, `84` call cost**: the `84` entry gives the call as about 540 cycles (gate
   included), but the `84` probe (`probes/84.toml`, timed from the probe cart's `call` to its
   return, through the same gate as every other probe) measures 354 under the console's BIOS.

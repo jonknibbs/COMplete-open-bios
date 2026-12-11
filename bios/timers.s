@@ -30,6 +30,9 @@ svc_timer_start:
         movw 1(rr2), rr0
         mov r5, #1
         mov @rr2, r5
+        mov r0, #EV_TIMER       ; remove any queued event for it (none is: its cost)
+        add r0, r4
+        call queue_remove
         mov r0, r4
         br .out
 .next:  addw rr2, #3
@@ -47,7 +50,7 @@ svc_timer_start:
 ; r1 >= 8.
 svc_timer_ctl:
         cmp r1, #8
-        br uge, .bad
+        br uge, .big
         push PS1
         di
         pushw rr2
@@ -91,10 +94,13 @@ svc_timer_ctl:
         clr r0
 .bad:   setc
         ret
+.big:   pad 6                   ; timing parity
+        br .bad
 
 ; 50: has timer r1 expired? Carry clear while it isn't free; when free, its queued expiry event
 ; is removed and carry set.
 svc_timer_done:
+        pad 1                   ; timing parity
         push r0
         pushw rr2
         call timer_addr
@@ -132,6 +138,7 @@ svc_delay:
 svc_systimer_restart:
         clr r2                  ; r2 comes back 0
         mov DELAY_WAIT, r2
+        pad 2                   ; timing parity
 svc_systimer_restart2:
         pushw rr0
         movw rr0, #10
@@ -197,8 +204,7 @@ svc_set_time:
         br pl, clock_bad
         push PS1
         di
-        mov CLOCK + 3, r0
-        mov CLOCK + 4, r1
+        movw CLOCK + 3, rr0
         mov CLOCK + 5, r2
         pop PS1
         clrc
@@ -232,6 +238,7 @@ svc_set_date:
 svc_auto_off_on:
         bbc SYS_FLAGS, #5, .ret
         bclr SYS_FLAGS, #5
+        pad 1                   ; timing parity
         call auto_off_reload
 .ret:   ret
 svc_auto_off_off:

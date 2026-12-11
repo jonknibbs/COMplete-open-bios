@@ -4,6 +4,8 @@ watch = ["00A8", "00BC", "00BD", "009C", "0093", "009D", "009E", "0179", "0087-0
 vram = "ignore"
 # The DMA registers are left by the last thing drawn, our own design.
 ignore_io = ["34", "35", "36", "37", "38", "39", "3A", "3B", "3C", "3D"]
+cycles_within = 10.0
+
 [[case]]
 name = "other code"
 regs = { r0 = 0x8B }

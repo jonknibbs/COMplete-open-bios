@@ -1,6 +1,8 @@
 service = 0x36
 note = "Clock roll-over at midnight (spec 3.3): set the clock to 23:59:59, wait about a second, read the date"
 ignore_carry = true
+cycles_within = 10.0
+
 [[case]]
 name = "January 29"
 ram = { "0124" = [0x10, 1, 29, 23, 59, 59] }

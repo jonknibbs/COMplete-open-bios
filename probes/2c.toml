@@ -1,6 +1,8 @@
 service = 0x2C
 note = "Transparency"
 watch = ["0093"]
+cycles_within = 10.0
+
 [[case]]
 name = "r8 0"
 regs = { r8 = 0 }

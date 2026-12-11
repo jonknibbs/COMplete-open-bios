@@ -3,6 +3,7 @@ note = "Get event, no-wait mode, with the queue set up by the case"
 watch = ["0130-014F", "00B7-00BD", "017F"]
 compare_zero = true
 
+cycles_within = 10.0
 [[case]]
 name = "empty queue, no wait"
 ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x04] }

@@ -1,6 +1,8 @@
 service = 0x30
 note = "Input mode"
 watch = ["00BD"]
+cycles_within = 10.0
+
 [[case]]
 name = "all bits"
 regs = { r0 = 0x0F }

@@ -1,6 +1,8 @@
 service = 0x4B
 note = "Tone channel 1 done?"
 watch = ["0169", "0130-014F", "00B8-00BB"]
+cycles_within = 10.0
+
 [[case]]
 name = "running"
 ram = { "0169" = [0x10], "0130" = [0xA6, 0], "00B8" = [0x01, 0x30, 0x01, 0x32] }

@@ -1,5 +1,7 @@
 service = 0x45
 note = "Map bank"
+cycles_within = 10.0
+
 [[case]]
 name = "MMU3"
 regs = { r0 = 3, r2 = 0x21 }

@@ -2,6 +2,8 @@ service = 0x3D
 note = "Open link: rings, 00B1, URTC, IE0 (the vector cases are in 3d-vector)"
 watch = ["00A0-00A3", "00AE-00AF", "00B1", "011E-011F", "0190-0197"]
 ignore_carry = true
+cycles_within = 10.0
+
 [[case]]
 name = "both rings, own sizes, enabled"
 regs = { r0 = 0x3F, rr2 = 0xE200, rr8 = 0x00FF, rr4 = 0xE300, rr10 = 0x00FF }

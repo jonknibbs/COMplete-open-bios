@@ -7,29 +7,24 @@ event_post:
         push PS1
         di
         pushw rr2
-        pushw rr4
-        pushw rr6
         movw rr2, QUEUE_WRITE
-        movw rr4, rr2
-        addw rr4, #2
-        cmpw rr4, #QUEUE_END
-        br nz, .room
-        movw rr4, #QUEUE
-.room:  movw rr6, QUEUE_READ
-        cmpw rr4, rr6
+        cmpw rr2, #QUEUE_END - 2
+        br z, .wrap
+        addw rr2, #2            ; rr2 = the write pointer after this event
+        cmpw rr2, QUEUE_READ
         br z, .full
-        mov (rr2)+, r0
-        mov (rr2)+, r1
-        movw QUEUE_WRITE, rr4
-        popw rr6
-        popw rr4
+        movw $FFFE(rr2), rr0    ; the event at the old write pointer
+.done:  movw QUEUE_WRITE, rr2
         popw rr2
         pop PS1
         clrc
         ret
-.full:  popw rr6
-        popw rr4
-        popw rr2
+.wrap:  movw rr2, #QUEUE
+        cmpw rr2, QUEUE_READ
+        br z, .full
+        movw QUEUE_END - 2, rr0
+        br .done
+.full:  popw rr2
         pop PS1
         setc
         ret
@@ -41,48 +36,67 @@ queue_clear:
         movw QUEUE_WRITE, rr0
         ret
 
-; Remove every queued event with code r0, keeping the others in order. Carry set if one was
-; removed. Keeps every register. Interrupts off while it runs.
+; Remove queued events with code r0, keeping the others in order: every one (queue_remove) or
+; only the oldest (queue_remove_one). Carry set if one was removed. Keeps every register.
+; Interrupts off while it runs. A queue without one is only read.
+queue_remove_one:
+        push PS1
+        di
+        pushw rr2
+        pushw rr4
+        mov r5, #1              ; r5: 1 only the oldest, 0 every one
+        br queue_rm
 queue_remove:
         push PS1
         di
         pushw rr2
         pushw rr4
-        pushw rr6
-        pushw rr8
-        clr r9                  ; removed any
-        movw rr2, QUEUE_READ    ; read from rr2, write back at rr4
-        movw rr4, rr2
-.next:  movw rr6, QUEUE_WRITE
-        cmpw rr2, rr6
-        br z, .end
-        mov r6, (rr2)+
-        mov r7, (rr2)+
+        clr r5
+queue_rm:
+        movw rr2, QUEUE_READ
+.find:  cmpw rr2, QUEUE_WRITE
+        br z, .none
+        cmp r0, @rr2
+        br z, .found
+        addw rr2, #2
         cmpw rr2, #QUEUE_END
-        br nz, .chk
+        br nz, .find
         movw rr2, #QUEUE
-.chk:   cmp r6, r0
-        br nz, .keep
-        mov r9, #1
-        br .next
-.keep:  mov (rr4)+, r6
-        mov (rr4)+, r7
-        cmpw rr4, #QUEUE_END
+        br .find
+.none:  popw rr4
+        popw rr2
+        pop PS1
+        clrc
+        ret
+.found: pad 3                   ; timing parity
+        pushw rr6
+        push r8
+        mov r8, r5
+        movw rr4, rr2           ; write back from the removed one's slot
+.skip:  addw rr2, #2            ; read on from the next
+        cmpw rr2, #QUEUE_END
         br nz, .next
+        movw rr2, #QUEUE
+.next:  cmpw rr2, QUEUE_WRITE
+        br z, .end
+        movw rr6, @rr2
+        cmp r8, #0
+        br nz, .keep
+        cmp r6, r0
+        br z, .skip
+.keep:  movw @rr4, rr6
+        addw rr4, #2
+        cmpw rr4, #QUEUE_END
+        br nz, .skip
         movw rr4, #QUEUE
-        br .next
+        br .skip
 .end:   movw QUEUE_WRITE, rr4
-        cmp r9, #0
-        popw rr8
+        pop r8
         popw rr6
         popw rr4
         popw rr2
-        br z, .kept
         pop PS1
         setc
-        ret
-.kept:  pop PS1
-        clrc
         ret
 
 ; Is an event with code r0 queued? Carry set if so. Keeps every register.
@@ -121,7 +135,7 @@ svc_get_event:
 .again: bbc INPUT_FLAGS, #3, .take
         bbs INPUT_FLAGS, #6, .take
         bclr INPUT_FLAGS, #3
-        call key_scan
+        call key_scan_rr0
 .take:  pushw rr8
         pushw rr10
         push PS1
@@ -178,10 +192,22 @@ svc_get_event:
 
 ; ---------------------------------------------------------------- the key scan (spec 4.3)
 ; Find the first pressed position, then post it if it is new (or repeats). r2-r7 as
-; scan_matrix leaves them; r0, r1 kept.
+; scan_matrix leaves them; r0, r1 kept (key_scan) or changed (key_scan_rr0, for 2F).
 key_scan:
         pushw rr0
-        call scan_matrix        ; r0 = code, 0 for none
+        call key_scan_rr0
+        popw rr0
+        ret
+key_scan_rr0:
+        bbc INPUT_FLAGS, #0, .scan
+        bbc INPUT_FLAGS, #1, .scan
+        mov r3, #13             ; touch and buttons both off: nothing to read (scan_matrix's
+        mov LAST_KEY, #0        ;   results for that, without the calls)
+        mov P1, #$FF
+        mov P2, #$FF
+        bset P3, #4
+        ret
+.scan:  call scan_matrix        ; r0 = code, 0 for none
         cmp r0, #0
         br z, .none
         mov r1, LAST_KEY
@@ -211,8 +237,7 @@ key_scan:
         br .done
 .none:  clr r1
         mov LAST_KEY, r1
-.done:  popw rr0
-        ret
+.done:  ret
 .post:  clr r1
         call event_post
         jmp auto_off_reload
@@ -243,12 +268,12 @@ scan_matrix:
 .buttons:
         bbs INPUT_FLAGS, #1, .nothing
         movw rr0, #$7FFF        ; column 13
-        call read3
+        call read3_buttons
         call .look
         br c, .found
         inc r4                  ; column 14: Power, D
         movw rr0, #$FFFF
-        call read3
+        call read3_buttons
         and r2, #3
         clr r3
         call .look
@@ -271,9 +296,7 @@ scan_matrix:
         com r3
         mov r6, r2
         mov r7, r3
-        popw rr0                ; drop the saved registers
-        popw rr0
-        pop r0
+        addw SP, #5             ; drop the saved r2, rr4, rr6
         mov r0, r4              ; r0 = column, r1 = line
         mov r1, r5
         cmp r1, #8              ; r4, r5: the lines as read, rotated
@@ -293,7 +316,10 @@ scan_matrix:
         dbnz r2, .rot2
 .index: clr r2                  ; r2:r3 = 10 x column + line
         mov r3, r0
-        mult rr2, #10
+        sll r3
+        sll r3
+        add r3, r0              ; 5 x column ...
+        sll r3                  ; ... x 2
         add r3, r1
         clr r6
         mov r7, r1
@@ -306,17 +332,7 @@ scan_matrix:
         mov r0, #$8E
         br .idle
 .button:
-        mov r0, r1              ; lines 0-4: 83-87
-        add r0, #$83
-        cmp r1, #5
-        br c, .idle
-        mov r0, #$8A            ; 5: Pause
-        br z, .idle
-        mov r0, #$89            ; 6: Sound
-        cmp r1, #6
-        br z, .idle
-        mov r0, r1              ; 7-9: A B C
-        add r0, #$84
+        mov r0, button_codes(rr6)   ; rr6 = the line
         br .idle
 .touch: inc r0                  ; 1 + column + 13 x line
         mov r2, r1
@@ -337,16 +353,21 @@ scan_matrix:
         br nz, .some
         clrc                    ; nothing pressed in the column
         ret
-.some:  mov r6, r2
-        mov r7, r3
-        clr r5
-.l:     srl r7
-        rrc r6
+.some:  clr r5
+        mov r6, r2
+        cmp r6, #0
+        br nz, .l
+        mov r5, #8              ; none of lines 0-7: lines 8-9
+        mov r6, r3
+.l:     srl r6
         br c, .hit
         inc r5
-        cmp r5, #10
-        br nz, .l
-.hit:   ret
+        br .l
+.hit:   ret                     ; carry set
+
+; scan_matrix's event codes for column 13's lines: Up Down Left Right Menu Pause Sound A B C.
+button_codes:
+        .db $83, $84, $85, $86, $87, $8A, $89, $8B, $8C, $8D
 
 ; Select mux rr0 (P2 = r0, P1 = r1) and read P0 and P1 three times: r2 = P0, r3 = P1 bits
 ; 0-1, inverted (1 = pressed), each bit by majority of the three reads. Keeps the rest.
@@ -354,6 +375,12 @@ read3:  pushw rr0
         pushw rr4
         pushw rr6
         mov r4, #12             ; let the lines settle (and match the console's scan time)
+        br read3_buttons.settle
+read3_buttons:                  ; the button columns: shorter, as the console's are
+        pushw rr0
+        pushw rr4
+        pushw rr6
+        mov r4, #4
 .settle:
         dbnz r4, .settle
         call mux
@@ -398,23 +425,15 @@ mux:    mov P1, r1
 ; ---------------------------------------------------------------- 30 input mode
 ; r0 bit 0 -> 00BD bit 2 (no wait), bit 1 -> bit 0 (no touch), bit 2 -> bit 1 (no buttons),
 ; bit 3 -> bit 4 (auto-repeat). Other bits unchanged.
-svc_input_mode:
-        push r1
-        push PS1                ; the tick writes 00BD too
-        di
-        mov r1, INPUT_FLAGS
-        and r1, #$E8
-        bbc r0, #0, .b1
-        bset r1, #2
-.b1:    bbc r0, #1, .b2
-        bset r1, #0
-.b2:    bbc r0, #2, .b3
-        bset r1, #1
-.b3:    bbc r0, #3, .set
-        bset r1, #4
-.set:   mov INPUT_FLAGS, r1
-        pop PS1
-        pop r1
+svc_input_mode:                 ; bit by bit: each 00BD write is one instruction, so the
+        bmov BF, r0, #0         ; tick's writes to 00BD are never lost (carry kept)
+        bmov INPUT_FLAGS, #2, BF
+        bmov BF, r0, #1
+        bmov INPUT_FLAGS, #0, BF
+        bmov BF, r0, #2
+        bmov INPUT_FLAGS, #1, BF
+        bmov BF, r0, #3
+        bmov INPUT_FLAGS, #4, BF
         ret
 
 ; ---------------------------------------------------------------- 7B raw port read

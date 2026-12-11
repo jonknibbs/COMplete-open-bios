@@ -759,11 +759,13 @@ cursor_off:
 
 ; 5A: blink: toggles 009D bit 6; set draws the cursor glyph over the saved cell, clear puts
 ; the cell back.
-svc_cursor_blink:
+svc_cursor_blink:               ; (the spins and pads: timing parity)
         bbc TEXT_FLAGS, #5, .no
         xor TEXT_FLAGS, #$40
         bbc TEXT_FLAGS, #6, .off
         call svc_cursor_save
+        call spin
+        .db 3
         pushw rr0
         pushw rr2
         pushw rr4
@@ -771,6 +773,8 @@ svc_cursor_blink:
         mov r2, #$5F            ; underscore style: 5F normal
         clr r4
         bbs TEXT_FLAGS, #7, .draw
+        call spin
+        .db 4
         mov r2, #$20            ; block style: a space, inverse
         inc r4
 .draw:  call cursor_pixel
@@ -781,5 +785,8 @@ svc_cursor_blink:
         popw rr2
         popw rr0
         ret
-.off:   jmp svc_cursor_restore
-.no:    ret
+.off:   call spin
+        .db 5
+        jmp svc_cursor_restore
+.no:    pad 11
+        ret

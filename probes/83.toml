@@ -1,6 +1,8 @@
 service = 0x83
 note = "Pause pop-up off"
 watch = ["00A8"]
+cycles_within = 10.0
+
 [[case]]
 name = "set"
 ram = { "00A8" = [0x08] }

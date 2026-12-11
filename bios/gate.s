@@ -7,7 +7,18 @@
 ; bank 2 is reached through a `far2` stub in bank 2, which maps its bank at MMU2 for the call.
 
         .org $20F1
-gate:   jmp dispatch
+; The dispatch runs in place, up to 2142 (no jump to it): its cost is part of every service's,
+; so it is kept short (docs/plan.md phase 5, timing).
+gate:   cmp r7, #SERVICE_COUNT
+        br uge, .none
+        clr r6
+        addw rr6, rr6
+        movw rr6, svc_table(rr6)
+        movw GATE_SCRATCH, rr6
+        popw rr6
+        jmp @GATE_SCRATCH
+.none:  popw rr6                ; numbers past the table do nothing
+        ret
 
         .org $2142
 ; The end of the Timer1 handler (spec 1.2).
@@ -20,19 +31,6 @@ irq_tail:
 ; Post the event r0 with parameter r1 (spec 1.3).
 post_event:
         jmp event_post
-
-dispatch:
-        cmp r7, #SERVICE_COUNT
-        br uge, .none
-        clr r6
-        addw rr6, rr6
-        addw rr6, #svc_table
-        movw rr6, @rr6
-        movw GATE_SCRATCH, rr6
-        popw rr6
-        jmp @GATE_SCRATCH
-.none:  popw rr6                ; numbers past the table do nothing
-        ret
 
 ; Services not written yet do nothing: registers as they were.
 svc_none:
@@ -54,3 +52,13 @@ svc_none:
         pop MMU2
         ret
         .endm
+; The same for a target reached only this way, which ends with `jmp far2_ret` in place of `ret`
+; (cheaper by a call and a return: docs/plan.md phase 5, timing).
+        .macro far2j target
+        push MMU2
+        mov MMU2, #bank(\target)
+        jmp \target
+        .endm
+far2_ret:
+        pop MMU2
+        ret

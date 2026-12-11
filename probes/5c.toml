@@ -2,6 +2,7 @@ service = 0x5C
 note = "Raw VRAM copy with DMVP as the cart left it"
 watch = ["0091-0096", "009D"]
 
+cycles_within = 10.0
 [[case]]
 name = "page 0 to page 0"
 regs = { r0 = 0, r1 = 0, r2 = 4, r3 = 8, r4 = 50, r5 = 40 }

@@ -1,6 +1,8 @@
 service = 0x40
 note = "Receive byte"
 watch = ["00A0-00A3", "0188-0197"]
+cycles_within = 10.0
+
 [[case]]
 name = "empty"
 regs = { r0 = 0x12 }

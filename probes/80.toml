@@ -1,6 +1,8 @@
 service = 0x80
 note = "Big save slot"
 watch = ["F800-F801", "FA00-FA01"]
+cycles_within = 10.0
+
 [[case]]
 name = "found in A"
 regs = { rr0 = 0x5211 }

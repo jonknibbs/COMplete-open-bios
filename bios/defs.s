@@ -1,6 +1,16 @@
 ; Constants: the RAM, ports and numbers the cart interface fixes (docs/bios-spec.md 1.6, 1.7),
 ; and the open BIOS's own.
 
+; Waste 21 + 10 x n cycles (n 1-255), keeping every register and flag: where the console's
+; service takes longer than ours, so a call costs about what it costs under the console's BIOS
+; (docs/plan.md phase 5, timing parity; conformance/*.toml).
+        .macro pad n
+        push r0
+        mov r0, #\n
+.pad\@: dbnz r0, .pad\@
+        pop r0
+        .endm
+
 ; ---------------------------------------------------------------- kernel RAM (spec 1.6)
 TEXT_COL = $0080                ; text cursor column, row
 TEXT_ROW = $0081

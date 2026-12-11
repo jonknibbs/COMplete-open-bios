@@ -2,6 +2,8 @@ service = 0x48
 note = "Set tone sequence: stops the channel, stores instrument, bank and window address"
 watch = ["0169-016F", "00BC"]
 ignore_carry = true
+cycles_within = 10.0
+
 [[case]]
 name = "channel 0, instrument 3"
 regs = { r0 = 0, r1 = 3, rr2 = 0x1234, r4 = 0x02 }

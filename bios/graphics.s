@@ -20,6 +20,28 @@ dma_run:
         pop PS1
         ret
 
+; dma_run for the raw services, cheaper (as the console's are): DMC = 81 (dma_raw81, 5C) or
+; 0093 (dma_raw_blit, 60, 61). Keeps every register.
+dma_raw81:
+        push PS1
+        pushw IE0               ; IE0 and IE1
+        di
+        movw IE0, #$8000
+        mov DMC, #$81
+        br dma_raw_wait
+dma_raw_blit:
+        push PS1
+        pushw IE0
+        di
+        movw IE0, #$8000
+        mov DMC, ZP_BLIT_DMC
+dma_raw_wait:
+        halt
+        bclr IR0, #7
+        popw IE0
+        pop PS1
+        ret
+
 ; Timing (spec: a cart's speed follows the service costs, so ours match the console's): `call
 ; spin` then `.db n` waits a fixed cost plus n loops. Keeps every register and the flags.
 spin:   push PS1
@@ -219,11 +241,7 @@ svc_copy_raw:
         mov DMDY, r2
         dec r3
         mov DMDX, r3
-        push r0
-        mov r0, #$81
-        call dma_run
-        pop r0
-        ret
+        jmp dma_raw81
 
 ; ---------------------------------------------------------------- 1D draw image
 ; Arguments in register-file 08-0F whatever the caller's PS0 (pattern B): column, row, sheet
@@ -325,18 +343,12 @@ svc_flip:
 
 ; 54: show page 1. 55: show page 0.
 svc_show1:
-        push r0
-        mov r0, #1
-        mov SHOWN_PAGE, r0
+        mov ZP_SHOWN, #1
         mov LCDC, #$F0
-        pop r0
         ret
 svc_show0:
-        push r0
-        clr r0
-        mov SHOWN_PAGE, r0
+        mov ZP_SHOWN, #0
         mov LCDC, #$B0
-        pop r0
         ret
 
 ; 53: DMPL back to E4.
@@ -355,6 +367,10 @@ svc_solid_palette:
         mult rr2, #$55
         pop r2
         mov DMPL, r3
+        nop                     ; timing parity
+        nop
+        nop
+        nop
         clrc
         ret
 

@@ -83,16 +83,16 @@ key_lines_far:
 ; The slot (F800 or FA00) whose first byte is r0: rr0 = its data, carry clear. Otherwise
 ; carry set and rr0 = the slot to use, from the two second bytes a = F801, b = FA01.
 big_slot_far:
+        cmp r0, $F800
+        br z, .fa
+        cmp r0, $FA00
+        br z, .fb
         push r2
         push r3
-        mov r2, $F800
-        cmp r2, r0
-        br z, .fa
-        mov r2, $FA00
-        cmp r2, r0
-        br z, .fb
         mov r2, $F801
         mov r3, $FA01
+        cmp r3, r2              ; a = b: A
+        br z, .na
         cmp r2, #$FF            ; a = FF, b = 00: A
         br nz, .a0
         cmp r3, #0
@@ -113,8 +113,7 @@ big_slot_far:
 .fa:    movw rr0, #$F802
         br .found
 .fb:    movw rr0, #$FA02
-.found: pop r3
-        pop r2
+.found: pad 1                   ; timing parity
         clrc
         ret
 
@@ -321,7 +320,13 @@ draw_box:
 sys_keys_far:
         cmp r0, #EV_OFF_WARN
         br z, warn_tone
-        pushw rr0               ; 89 keeps every register
+        bbs SYS_FLAGS2, #7, .no ; popup's own tests first, before the registers are saved
+        btst SYS_FLAGS, #$90
+        br nz, .no
+        cmp r0, #$89
+        br z, .go
+        bbc SYS_FLAGS, #3, .no
+.go:    pushw rr0               ; 89 keeps every register
         pushw rr2
         pushw rr4
         pushw rr6
@@ -340,13 +345,16 @@ sys_keys_far:
         popw rr0
         clrc
         ret
+.no:    pad 1                   ; timing parity
+        clrc
+        ret
 
 ; A8: if the countdown is 3 or more, a short tone on channel 0 (higher near the end), heard
 ; even while the timers are frozen. Changes r1-r4 (r2 = the countdown).
 warn_tone:
         mov r2, AUTO_OFF
         cmp r2, #3
-        br c, .ret
+        br c, .quiet
         clr r4                  ; the sequence's 24-bit address: bank 6, 4000-5FFF
         cmp r2, #9
         movw rr2, #warn_low + $8000
@@ -360,6 +368,8 @@ warn_tone:
         call svc_tone_ctl
         bset SYS_FLAGS2, #4
 .ret:   ret
+.quiet: pad 2                   ; timing parity
+        ret
 
 warn_low:
         .db $45, $C0, 8, 0, 0, 0

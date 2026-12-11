@@ -3,6 +3,7 @@ note = "Wave stream (the queue pointers start at 0130, empty): frames from the p
 watch = ["00A8", "00B8-00BB", "0130-014F"]
 ignore_carry = true
 
+cycles_within = 10.0
 [[case]]
 name = "three frames, read after the end"
 regs = { rr2 = 0x6000, r4 = 0x24, rr6 = 3 }

@@ -1,6 +1,8 @@
 service = 0x37
 note = "Set time"
 watch = ["0124-0128"]
+cycles_within = 10.0
+
 [[case]]
 name = "valid"
 regs = { r0 = 23, r1 = 59, r2 = 58 }

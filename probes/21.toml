@@ -1,5 +1,7 @@
 service = 0x21
 note = "Solid palette"
+cycles_within = 10.0
+
 [[case]]
 name = "colour 0"
 regs = { r3 = 0 }

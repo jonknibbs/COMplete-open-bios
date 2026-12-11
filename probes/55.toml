@@ -1,6 +1,8 @@
 service = 0x55
 note = "Show page 0"
 watch = ["0094"]
+cycles_within = 10.0
+
 [[case]]
 name = "show 0"
 ram = { "0094" = [1], "0030" = [0xF0] }

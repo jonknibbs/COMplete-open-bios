@@ -2,6 +2,8 @@ service = 0x5F
 note = "Mode-2 code"
 watch = ["009E"]
 ignore_carry = true
+cycles_within = 10.0
+
 [[case]]
 name = "A mode 2"
 regs = { r2 = 0x41 }

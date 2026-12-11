@@ -1,6 +1,8 @@
 service = 0x7D
 note = "Auto-off off"
 watch = ["00A8", "012F"]
+cycles_within = 10.0
+
 [[case]]
 name = "off"
 ram = { "00A8" = [0] }

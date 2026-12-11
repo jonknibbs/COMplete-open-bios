@@ -4,6 +4,8 @@ watch = ["00A8", "00BC"]
 ignore_carry = true
 # Modes 1, 2 return r0:r1 = the new Timer1 vector, a kernel address (spec 34): not compared.
 ignore_regs = ["r0", "r1"]
+cycles_within = 10.0
+
 [[case]]
 name = "nothing, bit 2 set"
 regs = { r0 = 0x07 }

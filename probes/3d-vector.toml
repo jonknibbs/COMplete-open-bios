@@ -2,6 +2,8 @@ service = 0x3D
 note = "Open link: the UART vector (bits 6-7), link not enabled"
 watch = ["0100-0101", "00B1", "0190-0197"]
 ignore_carry = true
+cycles_within = 10.0
+
 [[case]]
 name = "vector rr2"
 regs = { r0 = 0xC0, rr2 = 0xE100 }

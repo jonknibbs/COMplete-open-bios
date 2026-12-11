@@ -2,6 +2,8 @@ service = 0x41
 note = "Write control lines: P3 bits 0-1 from r0 bits 0-1"
 # Each case sets the P3 latch first: the cart-time value of P3 bits 2-3 differs
 # (docs/bios-spec.md section 7).
+cycles_within = 10.0
+
 [[case]]
 name = "both off"
 regs = { r0 = 0 }
