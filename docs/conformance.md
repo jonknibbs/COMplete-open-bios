@@ -46,7 +46,9 @@ case doesn't set holding `A0`-`AF`, so a clobbered one shows. The results hold:
 - r0-r15, carry, zero, PS0, SP and MMU1-4 after the call, and whether it returned;
 - the hardware registers it changed (not the ones that move on their own);
 - the cart RAM and save records it changed, and any kernel RAM the probe's `watch` names (only
-  ranges the spec gives as cart-facing);
+  ranges the spec gives as cart-facing); `watch_regfile` does the same for register-file bytes
+  (`"38-40"`, the sample player's bank `38`), listed as `R038` and so on, which a case's `ram`
+  can also write;
 - for VRAM, how many bytes changed, the area per page, and a CRC of the changed bytes. Never
   the bytes themselves, which could be the console's art;
 - the call's length in machine cycles (compared only when the probe sets `cycles_within`).
@@ -60,7 +62,9 @@ Services `85` and up (`docs/extensions.md`) don't exist in the console's BIOS, s
 nothing to record. Their probes are named `probes/ext-*.toml` and carry the expected results in
 each case (`expect` for registers, `expect_carry`, `expect_ram` for the watched RAM changes).
 `record` and `conform` leave them out; `obios check [NAME]` runs them under ours and exits 1 on
-a difference.
+a difference. A few `ext-` probes check a console service against a spec statement that no
+recorded probe can see (`ext-33-bank38`, `ext-34-bank38`: the player's bank `38` after `33`
+and `34`); their expectations come from the spec, not from the console.
 
 ## Carts
 

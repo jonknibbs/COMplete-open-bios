@@ -9,6 +9,7 @@ SH_TIMER = SH + 1               ; the software timer the screen refreshes on
 SH_CONFIRM = SH + 2             ; 1: the next A deletes
 SH_ITEM = SH + 3                ; settings or apps row
 SH_VIEW = SH + 4                ; test screen: 0 input, else battery RAM page + 1
+SH_REP = SH + 5                 ; input flags for the next event: 10 after a D-pad key, else 00
 SH_TMP = SH + 8                 ; 8 bytes of number text
 
 SETTINGS = $FFF0                ; battery RAM: "OB", start mode, auto-off mode
@@ -206,6 +207,30 @@ next_event_with:
 .done:  pop r1
         ret
 
+; The shell screens' wait: the next event, with auto-repeat only while the D-pad is held, so a
+; held A, B or touch acts once and does not carry into the next screen (docs/apps.md). Other
+; events (timers) leave the mode as it is. Each screen clears SH_REP when it starts.
+next_key:
+        mov r0, SH_REP
+        call next_event_with
+        cmp r0, #$8F
+        br nc, .done
+        push r1
+        clr r1
+        cmp r0, #$83
+        br c, .set
+        cmp r0, #$87
+        br nc, .set
+        mov r1, #$10
+.set:   mov SH_REP, r1
+        pop r1
+.done:  ret
+
+; Power on a shell screen: off, as from the menu (the wake starts the menu again).
+sh_power:
+        call stop_refresh
+        jmp svc_power_off
+
 ; Start the screen's refresh timer for rr0 counts.
 refresh:
         call svc_timer_start
@@ -239,6 +264,7 @@ menu:   mov MMU4, #3
         clr r0
         mov ACTIVE_APP, r0
         mov SH_SEL, r0
+        mov SH_REP, r0
         call detect_carts
         mov r0, CART_PRESENT    ; start on a slot with a runnable cart
         bbs r0, #0, .draw
@@ -248,7 +274,7 @@ menu:   mov MMU4, #3
 .draw:  call draw_menu
         movw rr0, #20
         call refresh
-.loop:  call next_event
+.loop:  call next_key
         call is_refresh
         br nz, .key
         call draw_clock
@@ -387,7 +413,14 @@ draw_slot:
         mov r0, SLOT2_BANK
         call p3_slot2
 .bank:  mov r1, r0
-        cmp r1, #0
+        mov r0, CART_PRESENT    ; a cart that can't run from this slot isn't shown (spec 2.1)
+        cmp r2, #0
+        br nz, .run2
+        bbs r0, #0, .shown
+        br .hide
+.run2:  bbs r0, #1, .shown
+.hide:  clr r1
+.shown: cmp r1, #0
         br nz, .cart
         movw rr12, #str_empty
         call draw_string
@@ -437,6 +470,7 @@ draw_slot:
 saves:  call stop_refresh
         clr r0
         mov SH_SEL, r0
+        mov SH_REP, r0
         mov SH_CONFIRM, r0
 .draw:  movw rr12, #str_saves
         call screen
@@ -447,7 +481,9 @@ saves:  call stop_refresh
         br z, .h
         movw rr12, #str_confirm
 .h:     call help
-.loop:  call next_event
+.loop:  call next_key
+        cmp r0, #EV_POWER
+        jmp z, sh_power
         cmp r0, #$8C
         jmp z, menu
         cmp r0, #$83
@@ -528,11 +564,16 @@ draw_records:
 title_for:
         pushw rr0
         pushw rr2
+        mov r1, CART_PRESENT    ; only carts runnable where they are (spec 2.1)
         mov r0, SLOT1_BANK
-        call p3_slot1
+        bbs r1, #0, .t1
+        clr r0
+.t1:    call p3_slot1
         call .try
         mov r0, SLOT2_BANK
-        call p3_slot2
+        bbs r1, #1, .t2
+        clr r0
+.t2:    call p3_slot2
         call .try
         call p3_slot1
         popw rr2
@@ -654,6 +695,8 @@ settings:
 settings_on:
         mov SH_ITEM, r0
         call stop_refresh
+        clr r0
+        mov SH_REP, r0
         call load_settings
 .draw:  movw rr12, #str_settings
         call screen
@@ -664,7 +707,9 @@ settings_on:
         br nz, .h
         movw rr12, #str_set_help_name
 .h:     call help
-.loop:  call next_event
+.loop:  call next_key
+        cmp r0, #EV_POWER
+        jmp z, sh_power
         cmp r0, #$8C
         br z, .back
         cmp r0, #$83
@@ -1347,10 +1392,12 @@ welcome:
 
 ; ---------------------------------------------------------------- test screen
 ; Shows the buttons held and the touched cell, live; A shows battery RAM instead, Up/Down page
-; through it; B goes back.
+; through it; C runs the link loopback test and shows its result; B goes back.
+LINK_VIEW = $FF                 ; SH_VIEW while the link test's result is shown
 test:   call stop_refresh
         clr r0
         mov SH_VIEW, r0
+        mov SH_REP, r0
 .draw:  movw rr12, #str_test
         call screen
         movw rr12, #str_test_help
@@ -1362,15 +1409,21 @@ test:   call stop_refresh
         br nz, .loop
         movw rr0, #1
         call refresh
-.loop:  call next_event
+.loop:  call next_key
         call is_refresh
         br z, .update
+        cmp r0, #EV_POWER
+        jmp z, sh_power
         cmp r0, #$8C
         br z, .back
         mov r1, SH_VIEW
         cmp r0, #$8B
         br z, .toggle
+        cmp r0, #$8D            ; C: the link loopback
+        br z, .link
         cmp r1, #0
+        br z, .loop
+        cmp r1, #LINK_VIEW
         br z, .loop
         cmp r0, #$83
         br z, .up
@@ -1392,6 +1445,17 @@ test:   call stop_refresh
 .view:  mov SH_VIEW, r1
         call stop_refresh
         br .draw
+.link:  call stop_refresh
+        mov r0, #LINK_VIEW
+        mov SH_VIEW, r0
+        movw rr12, #str_test
+        call screen
+        mov r4, #4
+        mov r5, #32
+        movw rr12, #str_link_wait
+        call draw_string
+        call link_test
+        jmp .draw
 .back:  call stop_refresh
         jmp menu
 
@@ -1399,6 +1463,8 @@ draw_test:
         mov r6, #INK
         mov r7, #PAPER
         mov r0, SH_VIEW
+        cmp r0, #LINK_VIEW
+        jmp z, draw_link
         cmp r0, #0
         jmp nz, draw_battery
         mov r4, #4              ; the buttons held, by name
@@ -1525,6 +1591,180 @@ draw_battery:
         dbnz r1, .line
         ret
 
+; ---------------------------------------------------------------- link loopback
+; Our own diagnostic (plan section 6, item 5). With a loopback plug in the link port (its
+; transmit wired to its receive, the console's DTR to its DTR input and RTS to its RTS input:
+; P3 bit 0 to bit 2, bit 1 to bit 3; spec 6, "The link lines"), checks that bytes sent come
+; back unchanged and that each input line follows its output. The UART is polled with its
+; interrupt masked, at 5,208 baud (3C index 0), no parity, one stop bit. IE0, URTC and P3
+; bits 0-1 are put back as they were, and the UART request the test raised is cleared. Timer 0
+; is left stopped: its count can't be read back (reading TM0D gives the counter, writing it
+; sets the reload), and whatever uses the link next sets its rate with 3C first. Leaves the
+; result in LINK_RES and LINK_GOT.
+LINK_RES = SH + 6               ; bit 0 DTR wrong, bit 1 RTS wrong, bit 7 a wrong byte came back
+LINK_GOT = SH + 7               ; bytes that came back right, before the first that didn't
+LINK_COUNT = 8
+link_test:
+        push IE0
+        push URTC
+        mov r0, P3
+        and r0, #3
+        push r0                 ; our own DTR and RTS
+        bclr IE0, #3            ; polled: the UART handler stays out of it
+        mov URTC, #0
+        mov TM0D, #$0F
+        mov TM0C, #$80
+        mov URTC, #$1C          ; transmit and receive, no parity, one stop bit
+        mov r0, URTS            ; nothing stale: errors and a waiting byte cleared
+        mov r0, URTR
+        clr r2                  ; r2: the result bits
+        clr r3                  ; r3: bytes back right
+        movw rr12, #link_bytes
+.byte:  mov r1, (rr12)+
+        call link_tx
+        call link_rx
+        br c, .lines            ; nothing came back
+        cmp r0, r1
+        br nz, .wrong
+        inc r3
+        cmp r3, #LINK_COUNT
+        br nz, .byte
+        br .lines
+.wrong: bset r2, #7
+.lines: mov r1, #1              ; DTR high, RTS low; the other way; both low; both high
+        call link_line
+        mov r1, #2
+        call link_line
+        clr r1
+        call link_line
+        mov r1, #3
+        call link_line
+        mov LINK_RES, r2
+        mov LINK_GOT, r3
+        pop r1
+        call link_set
+        mov URTC, #0
+        mov TM0C, #0            ; stopped (above)
+        pop URTC
+        bclr IR0, #3            ; no UART request left pending
+        pop IE0
+        ret
+
+; P3 bits 0-1 = r1, the rest as P3 reads, with interrupts masked (spec 6, "The link lines").
+link_set:
+        push PS1
+        di
+        mov r0, P3
+        and r0, #$FC
+        or r0, r1
+        mov P3, r0
+        pop PS1
+        ret
+
+; Drive the lines to r1, wait a moment, and set r2 bit 0 / bit 1 if the DTR / RTS input (P3
+; bit 2 / bit 3) does not read the same.
+link_line:
+        call link_set
+        push r3
+        mov r3, #2
+        call wait_ticks
+        pop r3
+        mov r0, P3
+        srl r0
+        srl r0
+        xor r0, r1
+        and r0, #3
+        or r2, r0
+        ret
+
+; Send r1 once the transmitter is empty (or after about 100 ms).
+link_tx:
+        mov r5, TICKS
+.w:     bbs URTS, #1, .go
+        mov r6, TICKS
+        sub r6, r5
+        cmp r6, #20
+        br c, .w
+.go:    mov URTT, r1
+        ret
+
+; r0 = the next byte received, carry clear; carry set if none comes within about 100 ms. A
+; byte with a parity, framing or overrun error comes back as r1 inverted (wrong).
+link_rx:
+        mov r5, TICKS
+.w:     mov r7, URTS            ; one read a pass: it clears the error bits
+        bbs r7, #0, .got
+        mov r6, TICKS
+        sub r6, r5
+        cmp r6, #20
+        br c, .w
+        setc
+        ret
+.got:   mov r0, URTR
+        and r7, #$1C
+        br z, .ok
+        mov r0, r1
+        xor r0, #$FF
+.ok:    clrc
+        ret
+
+link_bytes:
+        .db $55, $AA, $00, $FF, $0F, $F0, $5A, $81
+
+; The link test's result.
+draw_link:
+        mov r4, #4
+        mov r5, #32
+        movw rr12, #str_link_title
+        call draw_string
+        mov r4, #4              ; Bytes: n/8, then OK, WRONG or NO REPLY
+        mov r5, #52
+        movw rr12, #str_link_data
+        call draw_string
+        mov r0, LINK_GOT
+        add r0, #'0'
+        call draw_char
+        add r4, #6
+        mov r0, #'/'
+        call draw_char
+        add r4, #6
+        mov r0, #'0' + LINK_COUNT
+        call draw_char
+        add r4, #12
+        mov r1, LINK_RES
+        mov r0, LINK_GOT
+        movw rr12, #str_link_ok
+        cmp r0, #LINK_COUNT
+        br z, .d
+        movw rr12, #str_link_wrong
+        bbs r1, #7, .d
+        movw rr12, #str_link_none
+.d:     call draw_string
+        mov r4, #4
+        mov r5, #64
+        movw rr12, #str_link_dtr
+        call draw_string
+        movw rr12, #str_link_ok
+        bbc r1, #0, .dtr
+        movw rr12, #str_link_bad
+.dtr:   call draw_string
+        mov r4, #4
+        mov r5, #76
+        movw rr12, #str_link_rts
+        call draw_string
+        movw rr12, #str_link_ok
+        bbc r1, #1, .rts
+        movw rr12, #str_link_bad
+.rts:   call draw_string
+        mov r4, #4
+        mov r5, #100
+        movw rr12, #str_link_plug1
+        call draw_string
+        mov r4, #4
+        mov r5, #112
+        movw rr12, #str_link_plug2
+        jmp draw_string
+
 ; ---------------------------------------------------------------- strings
 str_title:      .db "OPEN BIOS", 0
 str_menu_help:  .db "A GO B SAVES C SET D TEST M APPS", 0
@@ -1571,7 +1811,18 @@ str_never:      .db "never", 0
 str_19:         .db "19", 0
 str_20:         .db "20", 0
 str_test:       .db "TEST", 0
-str_test_help:  .db "A BATTERY RAM  B BACK", 0
+str_test_help:  .db "A BATTERY RAM  C LINK  B BACK", 0
+str_link_wait:  .db "Testing the link port...", 0
+str_link_title: .db "LINK LOOPBACK", 0
+str_link_data:  .db "Bytes back: ", 0
+str_link_dtr:   .db "DTR line:   ", 0
+str_link_rts:   .db "RTS line:   ", 0
+str_link_ok:    .db "OK", 0
+str_link_wrong: .db "WRONG", 0
+str_link_none:  .db "NO REPLY", 0
+str_link_bad:   .db "NOT FOLLOWING", 0
+str_link_plug1: .db "Needs a loopback plug: TX-RX,", 0
+str_link_plug2: .db "DTR-DTR in, RTS-RTS in. C again.", 0
 str_buttons:    .db "Buttons held:", 0
 str_touch:      .db "Touch:", 0
 button_names:   .db "UP", 0, "DOWN", 0, "LEFT", 0, "RIGHT", 0, "MENU", 0, "PAUSE", 0

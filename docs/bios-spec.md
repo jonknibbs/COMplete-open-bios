@@ -97,7 +97,9 @@ push `00A4` and `r14` on entry and pop them before the jump.
 `call 22FA` appends one event to the queue (section 4).
 
 - **In**: `r0` = event code, `r1` = event parameter (usually 0).
-- **Out**: carry clear = posted; carry set = queue full, nothing posted.
+- **Out**: carry clear = posted; carry set = queue full, the event is not queued (neither
+  pointer moves). See 4.1: a failing post seen from the key scan still writes the code byte
+  into the unused entry; not yet confirmed for a direct call.
 - **Preserves** every register except the flags. Interrupts are disabled while the queue is
   updated and the caller's `PS1` (interrupt enable) is restored on return, so it is safe from
   both main code and handlers.
@@ -790,7 +792,11 @@ So the default handler must meet this contract:
 `0130-014F` is a ring of **16 two-byte entries**: byte 0 the event code, byte 1 its parameter.
 `00B8` is the read pointer and `00BA` the write pointer (words holding addresses
 `0130`-`014E`); equal pointers mean empty. One entry is always left unused, so the queue holds
-at most **15** events. A post when 15 are waiting fails with carry set (1.3). The queue is
+at most **15** events. A post when 15 are waiting fails with carry set (1.3) and neither
+pointer moves, but it is not free of side effects: for the key scan in `2F` (probe `2f-wrap`)
+the failing post still writes the event code into the unused entry at the write pointer
+(`014E`, or `014A` with the queue wrapped). Whether the parameter byte is written too, and
+whether the other posting paths do the same, is open (section 7). The queue is
 emptied (both pointers set to `0130`) at power-on and on waking from `6E`, but not at launch.
 
 Some services remove specific events from the middle of the queue, keeping the others in
@@ -2959,3 +2965,43 @@ above and removes them.)
   cleared). Also not checked: whether waking from `6E` repeats the store check, and how a real
   console's extended RAM looks after the battery is removed. A run that powers on with
   records present and the `F3FC-F3FF` signature damaged would confirm it.
+- **Events, a post into a full queue** (build room): probe `2f-wrap` (a key scan posting with
+  15 events waiting) shows the console writing the event code into the unused entry at the
+  write pointer (`014E`, or `014A` with the queue wrapped) while the post still fails and
+  neither pointer moves (now stated in 4.1 for the scan). Still open: is the parameter byte
+  written too (the probe's key events have parameter 0 over a zeroed entry, so it cannot
+  tell), do the other paths (`22FA` called directly, timers, `A0`, `A5`) do the same, and does
+  any cart read that entry? A spec-room run on 2026-12-11 could not reach the kernel (the
+  session's disassembly and notes reads were refused by the permission system), so this is
+  from the recorded probe only. A probe calling `22FA` directly with a non-zero parameter
+  into a full queue would settle the first two parts as a black box.
+  Build-room follow-up (black box, same day): with a marker `77 77` in the unused entry, the
+  scan's failed post overwrites both bytes with `8B 00` (`2f-wrap`, last case), and a timer
+  expiring into a full queue writes `91 00` there (`32-fullq`; its control case posts `91 00`
+  normally). So for the scan and timers both bytes are written at the write pointer and
+  neither pointer moves. Still open: `22FA` called directly, `A0`, `A5`, whether the timer
+  retries (and rewrites) at later ticks, and whether any cart reads the entry.
+- **Battery RAM, the power-on reformat: what to implement** (build room, 2026-12-11): 1.7
+  "Clearing" gives the effect (reformat `E000-F3FF`, free every record in `FC60-FEDF`, zero
+  `FEE0-FEE1`) but not enough to build it. Needed as behaviour: (a) the exact test for
+  "unformatted": which bytes of `E000-F3FF` are checked and against what, and the signature's
+  four bytes at `F3FC-F3FF`; (b) exactly what the reformat writes into `E000-F3FF` (every
+  byte, or which ranges and values, and the signature); (c) whether `FC60-FEDF` is set to
+  `00` byte for byte (the whole record, data included) or only the ids; (d) whether anything
+  else in `F400-FFFF` is touched (the open BIOS keeps its own bytes at `FEE2-FFEF` and
+  `FFF0-FFF4`, which a reformat must or must not clear); (e) whether a cart can see the
+  difference if the open BIOS uses its own signature, given that a console moved from the
+  console's BIOS to ours would otherwise lose every record on its first power-on. The open
+  BIOS does not reformat until this is answered.
+- **Launch, step result 1** (build room, 2026-12-11): 2.2 says that when a cart returns
+  `r0 = 1` from message 1 "the BIOS handles the event code in `r1` as a menu event (it may
+  start a BIOS application), then calls again with 1". Which codes in `r1` do what (Power?
+  Menu? a touch?), does the cart get message 2 first when an application starts, and does the
+  BIOS return to the step loop afterwards? Does any cart return 1? The open BIOS ignores
+  `r1` and calls again with 1 until this is answered.
+- **Launch, time from the menu tap to the cart** (build room): with the same tap on a cart's
+  icon, every cart's first frame comes about 64 frames (1.07 s) later under the console's BIOS
+  than under ours (frame 1505 against 1441 in `profile`/`smoke` runs; the same for all seven
+  carts compared). What does the console do in that time (a launch screen, a sound, a fixed
+  wait, a check of the cart), and should the open BIOS take the same time? Carts don't seem to
+  depend on it; it shifts every fixed-frame test script by that much.

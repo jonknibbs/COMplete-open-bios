@@ -51,7 +51,9 @@ message_bank:
         mov MMU2, r0
         mov MMU3, r0
         movw rr4, $4002         ; entry address
+        movw CART_ENTRY, rr4    ; the header copies of the cart being called (spec 2.5)
         mov r0, $4001           ; entry bank
+        mov LAUNCH_BANK, r0
         mov MMU2, r0
         mov PS0, #0
         call rr4
@@ -92,6 +94,13 @@ shell_slot2:
 launch: push r0
         push P3
         call detect_carts
+        pop r1                  ; 017C bit 2: the slot being launched (the pick, spec 1.6, 2.4)
+        push r1
+        mov r2, CART_PRESENT
+        bclr r2, #2
+        bbc r1, #7, .pick
+        bset r2, #2
+.pick:  mov CART_PRESENT, r2
         mov r2, #MSG_INIT
         call init_carts
         pop r1                  ; the launched slot back: bits 6-7 only, the rest of P3 as

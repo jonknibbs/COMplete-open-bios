@@ -68,9 +68,10 @@ fn decode(v: u8, s: u8, code: u8) -> (u8, u8) {
     (v, n)
 }
 
-/// Encode levels (0-255, silence 128) to codes, choosing each code by a two-code lookahead.
-fn encode_codes(target: &[u8]) -> Vec<u8> {
-    let (mut v, mut s) = (0x80u8, 9u8);
+/// Encode levels (0-255, silence 128) to codes from the decoder state (v, s), choosing each
+/// code by a two-code lookahead.
+fn encode_codes(target: &[u8], v: u8, s: u8) -> Vec<u8> {
+    let (mut v, mut s) = (v, s);
     let mut codes = Vec::with_capacity(target.len());
     for i in 0..target.len() {
         let t0 = i32::from(target[i]);
@@ -94,21 +95,82 @@ fn encode_codes(target: &[u8]) -> Vec<u8> {
     codes
 }
 
+/// One code through a player that walks the decode table (`decode_table`) as the spec gives
+/// it: state byte `sb`, entry at 2 x (`sb` OR m) mod 256. (level, state byte) to the same.
+fn walk(table: &[u8], v: u8, sb: u8, code: u8) -> (u8, u8) {
+    let i = usize::from((sb | (code >> 1)) << 1);
+    let d = table[i];
+    let v = if code & 1 == 0 { v.saturating_add(d) } else { v.saturating_sub(d) };
+    (v, table[i + 1])
+}
+
+/// Codes in front of every sample, so that it decodes the same under both start-ups (spec 6,
+/// "The decode table carts read directly"): the BIOS player's (`34` start, state byte `7F`)
+/// and a cart's own player's (state byte = the low byte of L, as `33` leaves it; Duke Nukem
+/// 3D and Lights Out play our click, blip and chime that way). Both start at level 80.
+const LEAD: usize = 4;
+
+/// How far from 80 the level may be when both start-ups have met (`lead_in`). The BIOS's own
+/// start-up steps (55, then 38) leave it at least 1D away whatever the codes.
+const LEAD_NEAR: u8 = 0x28;
+
+/// The `LEAD` codes that bring both start-ups to the same level and state for a sample whose
+/// L has low byte `l`, ending as near 80 as they can, never clamping on the way, and within
+/// `LEAD_NEAR` of it; with the level and the decoder state reached. None if no `LEAD` codes
+/// do it (`encode` then lengthens the sample).
+fn lead_in(l: u8) -> Option<([u8; LEAD], u8, u8)> {
+    let t = decode_table();
+    let mut best: Option<(u32, [u8; LEAD], u8, u8)> = None;
+    'next: for n in 0..1u32 << (4 * LEAD) {
+        let codes: [u8; LEAD] = std::array::from_fn(|i| ((n >> (4 * i)) & 15) as u8);
+        let (mut a, mut b) = ((0x80u8, 0x7Fu8), (0x80u8, l));
+        let mut cost = 0u32;
+        for &c in &codes {
+            a = walk(&t, a.0, a.1, c);
+            b = walk(&t, b.0, b.1, c);
+            if matches!(a.0, 0 | 0xFF) || matches!(b.0, 0 | 0xFF) {
+                continue 'next;
+            }
+            cost += u32::from(a.0.abs_diff(0x80)) + u32::from(b.0.abs_diff(0x80));
+        }
+        // Met: the same level and the same clean state (bit 7 of the state byte is not read).
+        let (sa, sb) = (a.1 & 0x7F, b.1 & 0x7F);
+        if a.0 != b.0 || sa != sb || sa > 0x38 || sa & 7 != 0 || a.0.abs_diff(0x80) > LEAD_NEAR {
+            continue;
+        }
+        cost += 4 * u32::from(a.0.abs_diff(0x80));
+        if best.as_ref().map_or(true, |b| cost < b.0) {
+            best = Some((cost, codes, a.0, sa >> 3));
+        }
+    }
+    best.map(|(_, c, v, s)| (c, v, s))
+}
+
 /// A sample in the spec's format: the 3-byte header (L = 3 + data bytes), the data, then the
-/// 3 bytes the player also plays (spec: "How much is played"), encoded as silence.
+/// 3 bytes the player also plays (spec: "How much is played"), encoded as silence. The data
+/// starts with `LEAD` codes that make it decode the same under the BIOS's start-up and a
+/// cart player's (`lead_in`); a byte of silence goes on the end when no lead-in exists for
+/// that L.
 pub fn encode(pcm: &[f64]) -> Vec<u8> {
     let level = |x: f64| (128.0 + x.clamp(-1.0, 1.0) * 110.0).round() as u8;
     let mut target: Vec<u8> = pcm.iter().map(|&x| level(x)).collect();
     if target.len() % 2 == 1 {
         target.push(0x80);
     }
-    let data_len = target.len() / 2;
-    target.extend([0x80u8; 6]);
-    let codes = encode_codes(&target);
-    let len = 3 + data_len;
-    let mut out = vec![(len >> 16) as u8, (len >> 8) as u8, len as u8];
-    out.extend(codes.chunks(2).map(|p| p[0] | (p[1] << 4)));
-    out
+    loop {
+        let data_len = (LEAD + target.len()) / 2;
+        let len = 3 + data_len;
+        if let Some((lead, v, s)) = lead_in(len as u8) {
+            let mut t = target.clone();
+            t.extend([0x80u8; 6]);
+            let mut codes = lead.to_vec();
+            codes.extend(encode_codes(&t, v, s));
+            let mut out = vec![(len >> 16) as u8, (len >> 8) as u8, len as u8];
+            out.extend(codes.chunks(2).map(|p| p[0] | (p[1] << 4)));
+            return out;
+        }
+        target.extend([0x80u8; 2]);
+    }
 }
 
 /// Deterministic noise in -1..1.
@@ -283,17 +345,55 @@ mod tests {
     fn encoder_tracks_its_input() {
         let pcm = synth(0.05, |t, _| 0.6 * (std::f64::consts::TAU * 500.0 * t).sin());
         let s = encode(&pcm);
+        let code = |i: usize| if i % 2 == 0 { s[3 + i / 2] & 15 } else { s[3 + i / 2] >> 4 };
         let (mut v, mut st) = (0x80u8, 9u8);
+        for i in 0..LEAD {
+            (v, st) = decode(v, st, code(i));
+        }
         let mut err = 0.0;
         for (i, &x) in pcm.iter().enumerate() {
-            let b = s[3 + i / 2];
-            (v, st) = decode(v, st, if i % 2 == 0 { b & 15 } else { b >> 4 });
+            (v, st) = decode(v, st, code(LEAD + i));
             if i >= 8 {
                 err += (f64::from(v) - (128.0 + x * 110.0)).powi(2);
             }
         }
         let rms = (err / (pcm.len() - 8) as f64).sqrt();
         assert!(rms < 12.0, "rms error {rms}");
+    }
+
+    #[test]
+    fn samples_start_the_same_under_both_start_ups() {
+        // Decode each of our samples as the BIOS player does (state byte 7F) and as a cart's
+        // own player does (state byte = L's low byte): after the lead-in the levels agree, and
+        // both end at silence, so neither start-up leaves a DC offset under the sound.
+        let t = decode_table();
+        for (name, s) in [("click", click()), ("blip", blip()), ("chime", chime())] {
+            let l = (usize::from(s[0]) << 16) | (usize::from(s[1]) << 8) | usize::from(s[2]);
+            let codes: Vec<u8> = s[3..].iter().flat_map(|&b| [b & 15, b >> 4]).collect();
+            assert_eq!(codes.len(), 2 * l);
+            let play = |sb: u8| {
+                let (mut v, mut sb) = (0x80u8, sb);
+                codes.iter().map(|&c| { (v, sb) = walk(&t, v, sb, c); v }).collect::<Vec<_>>()
+            };
+            let (bios, cart) = (play(0x7F), play(s[2]));
+            assert_eq!(bios[LEAD - 1..], cart[LEAD - 1..], "{name}: L low byte {:02X}", s[2]);
+            for (i, &v) in bios[..LEAD].iter().chain(&cart[..LEAD]).enumerate() {
+                assert!(v.abs_diff(0x80) <= 0x60, "{name}: lead-in level {i} = {v:02X}");
+            }
+            let end = *bios.last().unwrap();
+            assert!(end.abs_diff(0x80) <= 4, "{name}: ends at {end:02X}");
+        }
+    }
+
+    #[test]
+    fn lead_in_exists_for_every_l() {
+        // Not needed for every L (encode adds silence until one exists), but no more than a
+        // 8 bytes of it may ever be needed; 78-7F always have one (the start-up entries).
+        let ok: Vec<bool> = (0..=255u8).map(|l| lead_in(l).is_some()).collect();
+        assert!(ok[0x78..0x80].iter().all(|&o| o) && ok[0xF8..].iter().all(|&o| o));
+        for l in 0..256 {
+            assert!((0..9).any(|k| ok[(l + k) % 256]), "no lead-in from L low byte {l:02X} on");
+        }
     }
 
     #[test]

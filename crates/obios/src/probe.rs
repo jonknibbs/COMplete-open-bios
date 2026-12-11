@@ -24,6 +24,12 @@ pub struct Def {
     /// Kernel RAM ranges (`"0130-014F"`) a cart can see, compared like cart RAM.
     #[serde(default)]
     pub watch: Vec<String>,
+    /// Register-file ranges (`"38-40"`: offsets in the CPU's register RAM, as `PS0` selects a
+    /// bank) a cart can see, such as the sample player's bank `38` (spec 6, Sound). Cleared
+    /// before each case and recorded with the RAM under `R` and the offset (`"R038"`); a case's
+    /// `ram` writes them the same way.
+    #[serde(default)]
+    pub watch_regfile: Vec<String>,
     /// `exact` (default): the VRAM must end up the same. `shape`: the same bytes changed, any
     /// values (text in another font). `ignore`.
     #[serde(default)]
@@ -126,6 +132,9 @@ pub fn check(def: &Def, got: &Results) -> Vec<String> {
         }
         let regs: Vec<&str> = g.regs.split(' ').collect();
         for (i, &w) in want.iter().enumerate() {
+            if def.ignore_regs.iter().any(|r| r == &format!("r{i}")) {
+                continue; // undefined after the call (`ignore_regs`), as `conform` treats it
+            }
             let w = format!("{w:02X}");
             if regs.get(i) != Some(&w.as_str()) {
                 out.push(format!("{}: r{i}: expected {w}, got {:?}", c.name, regs.get(i)));
@@ -298,7 +307,33 @@ fn visible(sys: &System, watch: &[(u16, u16)]) -> Vec<(u16, u8)> {
     v
 }
 
+/// Write register-file byte `off` as the CPU would: select its bank in PS0, write the
+/// register, and put PS0 back.
+fn set_regfile(sys: &mut System, off: u16, v: u8) {
+    let ps0 = sys.peek(0x1E);
+    let base = if off >= 0xF8 { 0xF8 } else { off & 0xF8 };
+    sys.poke(0x1E, base as u8);
+    sys.poke(off - base, v);
+    sys.poke(0x1E, ps0);
+}
+
+/// The register-file bytes the probe watches, as (offset, byte).
+fn visible_regfile(sys: &System, watch: &[(u16, u16)]) -> Vec<(u16, u8)> {
+    let file = &sys.cpu().reg_ram;
+    let mut v = Vec::new();
+    for &(a, b) in watch {
+        for i in a..=b {
+            v.push((i, file.get(usize::from(i)).copied().unwrap_or(0)));
+        }
+    }
+    v
+}
+
 fn runs(changes: &[(u16, u8)]) -> BTreeMap<String, String> {
+    runs_named(changes, "")
+}
+
+fn runs_named(changes: &[(u16, u8)], prefix: &str) -> BTreeMap<String, String> {
     let mut out = BTreeMap::new();
     let mut i = 0;
     while i < changes.len() {
@@ -308,7 +343,8 @@ fn runs(changes: &[(u16, u8)]) -> BTreeMap<String, String> {
             i += 1;
             bytes.push(changes[i].1);
         }
-        out.insert(format!("{start:04X}"), hex(&bytes));
+        let key = if prefix.is_empty() { format!("{start:04X}") } else { format!("{prefix}{start:03X}") };
+        out.insert(key, hex(&bytes));
         i += 1;
     }
     out
@@ -316,6 +352,11 @@ fn runs(changes: &[(u16, u8)]) -> BTreeMap<String, String> {
 
 pub fn run(name: &str, def: &Def, bios: Bios, probe: &Probe) -> Result<Results, String> {
     let watch = def.watch.iter().map(|s| parse_range(s)).collect::<Result<Vec<_>, _>>()?;
+    let watch_rf = def.watch_regfile.iter().map(|s| parse_range(s)).collect::<Result<Vec<_>, _>>()?;
+    let rf_size = gc_core::cpu::REGISTER_RAM_SIZE as u16;
+    if watch_rf.iter().any(|&(_, b)| b >= rf_size) {
+        return Err(format!("watch_regfile: the register file ends at {:03X}", rf_size - 1));
+    }
     let mut sys = boot(bios, probe)?;
     let snapshot = sys.save_state();
     let mut cases = Vec::new();
@@ -358,7 +399,22 @@ pub fn run(name: &str, def: &Def, bios: Bios, probe: &Probe) -> Result<Results, 
                 sys.poke(addr, 0);
             }
         }
+        for &(a, b) in &watch_rf {
+            for i in a..=b {
+                set_regfile(&mut sys, i, 0);
+            }
+        }
         for (addr, bytes) in &case.ram {
+            if let Some(off) = addr.strip_prefix(['R', 'r']) {
+                let a = u16::from_str_radix(off, 16).map_err(|_| format!("bad offset `{addr}`"))?;
+                if usize::from(a) + bytes.len() > usize::from(rf_size) {
+                    return Err(format!("`{addr}` runs past the register file"));
+                }
+                for (i, &b) in bytes.iter().enumerate() {
+                    set_regfile(&mut sys, a + i as u16, b);
+                }
+                continue;
+            }
             let a = u16::from_str_radix(addr, 16).map_err(|_| format!("bad address `{addr}`"))?;
             for (i, &b) in bytes.iter().enumerate() {
                 sys.poke(a.wrapping_add(i as u16), b);
@@ -373,6 +429,7 @@ pub fn run(name: &str, def: &Def, bios: Bios, probe: &Probe) -> Result<Results, 
             return Err(format!("{}: the probe never reached the call", case.name));
         }
         let before_mem = visible(&sys, &watch);
+        let before_rf = visible_regfile(&sys, &watch_rf);
         let before_io: Vec<u8> = (0x10..0x80).map(|a| sys.peek(a)).collect();
         let before_vram = sys.bus().vram().to_vec();
         let start = sys.cycles();
@@ -400,6 +457,11 @@ pub fn run(name: &str, def: &Def, bios: Bios, probe: &Probe) -> Result<Results, 
         let after_mem = visible(&sys, &watch);
         let changes: Vec<(u16, u8)> =
             before_mem.iter().zip(&after_mem).filter(|(a, b)| a.1 != b.1).map(|(_, b)| *b).collect();
+        let after_rf = visible_regfile(&sys, &watch_rf);
+        let changes_rf: Vec<(u16, u8)> =
+            before_rf.iter().zip(&after_rf).filter(|(a, b)| a.1 != b.1).map(|(_, b)| *b).collect();
+        let mut ram = runs(&changes);
+        ram.extend(runs_named(&changes_rf, "R"));
         let vram = sys.bus().vram();
         let mut changed = 0;
         let mut area = Vec::new();
@@ -446,7 +508,7 @@ pub fn run(name: &str, def: &Def, bios: Bios, probe: &Probe) -> Result<Results, 
             sp: format!("{:02X}{:02X}", sp[0], sp[1]),
             mmu: hex(&mmu),
             io,
-            ram: runs(&changes),
+            ram,
             vram_changed: changed,
             vram_area: area,
             vram_crc: crcs.join(" "),

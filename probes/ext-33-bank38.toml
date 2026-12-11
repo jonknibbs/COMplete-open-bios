@@ -1,0 +1,11 @@
+service = 0x33
+note = "33's bank-38 contract (spec 6, Sound, `33` and the player's register table): r0 = header byte 2, r1 = header byte 3 (L's low byte, which cart players start decoding from), r2:r3/r4 the first data byte, r5 L's high byte, r6:r7/r8 the end. The console's 33 probe (33.toml) cannot see bank 38 as recorded, so this is checked under ours by obios check, from the spec"
+watch_regfile = ["38-40"]
+
+# Cart image offset 8000 (bank 24) holds the probe's pattern: header bytes 00 0B 16, so L = 0B16.
+# Data from 48003 (bank 24, 6003); the end at 48003 + 0B16 = 48B19 (bank 24, 6B19).
+[[case]]
+name = "cart address: r0, r1 = header bytes 2, 3"
+regs = { r0 = 0x55, r1 = 0x04, rr2 = 0x8000 }
+expect = { r4 = 0x24 }
+expect_ram = { "R038" = [0x0B, 0x16, 0x60, 0x03, 0x24], "R03E" = [0x6B, 0x19, 0x24] }

@@ -1,0 +1,17 @@
+service = 0x34
+note = "34 start (mode 1) leaves bank-38 r1 = 7F, the state byte of the two start-up steps (spec 6, Sound, `34` and 'The decode table carts read directly'). Called with interrupts off (PS1 = 00 before the call), so the player never runs and r1 is read as 34 left it. Not recorded under the console's BIOS (34.toml does not start the player), so checked by obios check, from the spec"
+watch_regfile = ["38-40"]
+# r0:r1 = the new Timer1 vector, the open BIOS's own player address (spec 34).
+ignore_regs = ["r0", "r1"]
+
+[[case]]
+name = "start: r1 = 7F"
+regs = { r0 = 0x01 }
+ram = { "001F" = [0x00] }
+expect_ram = { "R039" = [0x7F] }
+
+[[case]]
+name = "start with r1 = 16 before: r1 = 7F"
+regs = { r0 = 0x05 }
+ram = { "001F" = [0x00], "R039" = [0x16] }
+expect_ram = { "R039" = [0x7F] }

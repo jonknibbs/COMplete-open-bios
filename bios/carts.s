@@ -1,10 +1,15 @@
 ; Finding the carts (kernel bank 3): which slots hold a runnable cart (spec 2.1).
 
 ; Find the carts: a header (TigerDMGC at +5, and the checksum) in bank 20, 40 or 80 of each
-; slot. Sets 017C-017E (spec 1.6, 2.1).
+; slot. Sets 017C-017E (spec 1.6, 2.1). A cart is present (its header bank in 017D/017E) when
+; the header passes; it is runnable only if its header's +04 allows the slot it is in (bit 0
+; slot 1, bit 1 slot 2), and only a runnable cart sets its bits in 017C. Bits 3/4 (+04 bit 2)
+; are written only for a runnable cart, otherwise left as they were.
 detect_carts:
-        clr r0
+        mov r0, CART_PRESENT
+        and r0, #$18
         mov CART_PRESENT, r0
+        clr r0
         mov SLOT1_BANK, r0
         mov SLOT2_BANK, r0
         call p3_slot1            ; slot 1
@@ -12,40 +17,34 @@ detect_carts:
         br nc, .s2
         mov SLOT1_BANK, r0
         call header_flags
-        bbc r1, #0, .s1flag
-        bset r4, #0
-.s1flag:
-        bbc r1, #2, .s2pre
-        bset r4, #3
-.s2pre: mov r5, CART_PRESENT
-        or r5, r4
-        mov CART_PRESENT, r5
+        bbc r1, #0, .s2         ; present, but not runnable from slot 1
+        mov r5, CART_PRESENT
+        bset r5, #0
+        bclr r5, #3
+        bbc r1, #2, .s1set
+        bset r5, #3
+.s1set: mov CART_PRESENT, r5
 .s2:    call p3_slot2            ; slot 2
         call find_header
         br nc, .done
         mov SLOT2_BANK, r0
         call header_flags
-        clr r4
-        bbc r1, #1, .s2flag
-        bset r4, #1
-.s2flag:
+        bbc r1, #1, .done       ; present, but not runnable from slot 2 (Centipede)
+        mov r5, CART_PRESENT
+        bset r5, #1
+        bclr r5, #4
         bbc r1, #2, .s2set
-        bset r4, #4
-.s2set: mov r5, CART_PRESENT
-        or r5, r4
-        mov CART_PRESENT, r5
-        bbs r5, #0, .done       ; slot 2 the only runnable one
-        bbc r5, #1, .done
+        bset r5, #4
+.s2set: bbs r5, #0, .keep       ; slot 2 the only runnable one: bit 2
         bset r5, #2
-        mov CART_PRESENT, r5
+.keep:  mov CART_PRESENT, r5
 .done:  call p3_slot1
         ret
 
-; r1 = the header flags of the bank in r0 (mapped at MMU2), r4 = 0.
+; r1 = the header flags (+04) of the bank in r0 (mapped at MMU2).
 header_flags:
         mov MMU2, r0
         mov r1, $4004
-        clr r4
         ret
 
 ; Look for a valid header in banks 20, 40, 80 of the selected slot: carry set and r0 = its
