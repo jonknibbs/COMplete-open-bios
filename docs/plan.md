@@ -1,7 +1,8 @@
 # A full open BIOS: plan
 
 Status (2026-12-11): phases 0-8 are built, on `main`. Phases 0-4 are done; 7's done-when holds
-in a scenario and needs a hand check; 5, 6 and 8 are partly done. The ten spec questions
+in a scenario and needs a hand check; 5 and 6 are partly done (6 needs the Williams and
+Centipede scenarios to pass: 36 of 42 pass under ours); 8 is partly done. The ten spec questions
 answered on 2026-12-10 are built in (phase 1). Section 5 has each phase's status and the open
 items. The plan moved here from the emulator repo (COMplete) so
 the BIOS work stays separate from it.
@@ -185,32 +186,47 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
   rule, and our player reads it: Sonic Jam's speech plays, correlating 0.98 with the console's.
   Our own key click and synthesized sounds are in `crates/obios/src/sound.rs`. The Terminal app
   (phase 8) drives the same UART services (`3C`-`42`) against the emulator's mock modem.
-- **5 Timing parity: partly; done-when not yet met.** Timing parts 1-3 are in. The gate
-  dispatches in place at `20F1`, and the sound, event, UART and short system services are within
-  10% of the console, each probe with a cycle budget. Parts 2 and 3 (`8c7a07a`) pad the text,
-  graphics and dialog services per unit of work to the console's recorded cycles, almost all
-  within 5%. The launch, the start screen and power-on follow spec 2.5's tick schedule, so `0112`,
-  the dividers and Timer1's phase at a cart's entry match the console's to within about 140
-  cycles. Profiles: Batman (27.7 vs 28.7) and Sonic Jam (8.4 vs 8.5) match within 4%. Every
-  other cart is within 10% except Mortal Kombat Trilogy (-19%) and Williams Arcade Classics
-  (-37%), which diverge in gameplay. `tools/profile.sh` needs no offset now.
-  `tools/smoke-compare.sh`: 12 of 23 carts end on identical final frames. The other 11 differ
-  by our font (1-9%), or, for Indy, Mortal Kombat Trilogy and Williams, by diverged gameplay.
-  Still open: the per-service cycle differences accumulate. The first single-frame differences
-  come at frames 1863-2408; Williams is fully apart by about frame 2432, and Mortal Kombat
-  Trilogy by about 3001. Service `47` is 10.7% over. The early tick after the last start-screen
-  sample is about 900 cycles later than the console's. The sample player's cost per interrupt is
-  a question in section 7 of `bios-spec.md`. `obios cycles --over PCT` lists the probe cases
-  still off by more than PCT. Also open: `84`'s call cost (354 cycles in its probe on the
-  console, 435 ours; the spec's figure is a question) and `4C`'s record (29,161 cycles on the
-  console, 27,611 ours). The done-when needs the three diverging carts to match, and a ruling on
-  whether our font's 1-9% counts as "outside BIOS screens".
+- **5 Timing parity: partly; done-when not yet met.** Timing parts 1-3 are in, and the
+  per-service and per-interrupt costs are in (`ba92e4f`). The gate dispatches in place at
+  `20F1`. `conform` passes 117/117 and `check` 8/8. The key scan (`2F`), `1D`, the fills
+  (`26`/`27`), `7A` and `4F` are padded to the console's recorded cycle counts (`26`, `27` and
+  `7A` within a cycle; `2F` within 0.4%, except "B new, touch off"). The sample player's cost
+  per interrupt is now in spec section 6 ("Timing per interrupt" and "Lost Timer1 requests"):
+  87 cycles for a divider-only interrupt, 214-265 for an output/decode one, and the system
+  tick's cost on top of that. Software timers are counted inline in the tick at section 6's
+  per-timer cost. The launch, the start screen and power-on follow spec 2.5's tick schedule, so
+  `0112`, the dividers and Timer1's phase at a cart's entry match the console's to within about
+  140 cycles. The profiles below were measured before `ba92e4f` and are not re-run since.
+  Batman (27.7 vs 28.7) and Sonic Jam (8.4 vs 8.5) matched within 4%; every other cart was
+  within 10% except Mortal Kombat Trilogy (-19%) and Williams Arcade Classics (-37%).
+  `tools/profile.sh` needs no offset. `tools/smoke-compare.sh` (also before `ba92e4f`): 12 of 23
+  carts ended on identical final frames. The first single-frame difference from the console's
+  BIOS moved earlier or later with this commit: Mortal Kombat Trilogy 2408 to 2412, Williams
+  2123 to 1980, Centipede 1862 to 1584 (a single frame with a 17-pixel difference). So the
+  first differences now fall at frames 1584-2412. The differences come from cumulative frame
+  timing, not from one service. Williams is fully apart by about frame 2432 and Mortal Kombat
+  Trilogy by about 3001 (not re-measured since the commit). Still open: service `47` is 10.7%
+  over, and the early tick after the last start-screen sample is about 900 cycles later than
+  the console's (neither re-measured since the commit). The sample player's cost is answered for
+  the common cases; the rest are in section 7 of `bios-spec.md`. `obios cycles --over PCT` lists
+  the probe cases still off by more than PCT. Also open: `84`'s call cost (354 cycles in its
+  probe on the console, 435 ours; the spec's figure is a question) and `4C`'s record (29,161
+  cycles on the console, 27,611 ours). Next:
+  - a compat-triage run on Williams around frames 1980-2010 (single frames where a screen change
+    lands one frame apart, so the cause is cumulative frame timing);
+  - probes for timers 0, 6 and 7 in the inlined timer loop;
+  - a probe for the sample player's output.
+  The done-when needs the three diverging carts to match, and a ruling on whether our font's
+  1-9% counts as "outside BIOS screens".
 - **6 The rest: written; done-when not yet met.** Far memory and banks, dialogs `79`/`81`, the
   cross-slot services `70`-`75`, slot 2 and the battery stores are in. 36 of the emulator's
   scenarios are ported into `tests/scenarios/carts` with `obios port`, 42 cart scenarios in all.
-  All 42 pass under the console's BIOS. Under ours 39-41 pass; the misses are Williams's
-  high-refresh and timed-walk scenarios, which depend on timing and vary from run to run.
-  `tests/scenarios/open/` passes 8/8. The done-when holds once Williams passes.
+  All 42 pass under the console's BIOS. Under ours 36 pass (38 before `ba92e4f`). The six
+  misses are the Williams high-refresh scenarios (defender, joust, robotron), which still fail,
+  and three that `ba92e4f` made fail from changed gameplay timing: Centipede-from-fixture,
+  centipede-two-cart and williams-robotron-timed-walk. Centipede's script runs about 300 frames
+  ahead of the console's BIOS under ours. `tests/scenarios/open/` passes 8/8. The done-when
+  holds once the Williams and Centipede scenarios pass.
 - **7 Shell: done-when holds in a scenario; hand check to do.** The start screen (cart title and
   a progress bar), the menu with saves, a test screen with a link loopback on C, settings (key
   click and your name), a power-on and wake greeting with the name, date and time, and power off
