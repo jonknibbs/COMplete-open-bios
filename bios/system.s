@@ -174,6 +174,15 @@ svc_vram_read:                  ; 76
         far2 vram_read_far
 svc_vram_write:                 ; 77
         far2 vram_write_far
+
+; The ADPCM decode table, where carts' sample players read it (spec 6, "The decode table
+; carts read directly"): 256 bytes at 36D4 in kernel bank 2, made by crates/obios/src/sound.rs
+; from the spec's step and next-state tables.
+        .if $ > ADPCM_TABLE
+        .error "kernel bank 2 code has reached the ADPCM table at 36D4: move code after it"
+        .endif
+        .org ADPCM_TABLE
+        .incbin "adpcmtab.bin"
 svc_exit_dialog:                ; 79
         far2 exit_dialog_far
 svc_key_lines:                  ; 7A

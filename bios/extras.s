@@ -11,8 +11,21 @@ svc_identify:
         clrc
         ret
 
-; 86: rr0 = the next state of a 16-bit xorshift (7, 9, 8); 0000 starts from ACE1.
+; 86-89 run in kernel bank 8 (far2, gate.s): kernel bank 2 keeps 36D4-37D3 for the ADPCM
+; decode table (sound.s), so code that needn't be there lives elsewhere.
 svc_random:
+        far2 random_far
+svc_decimal:
+        far2 decimal_far
+svc_draw_number:
+        far2 draw_number_far
+svc_wait_ticks:
+        far2 wait_ticks_far
+
+; ---------------------------------------------------------------- kernel bank 8 (after uart.s's)
+        .data
+; 86: rr0 = the next state of a 16-bit xorshift (7, 9, 8); 0000 starts from ACE1.
+random_far:
         pushw rr2
         push r4
         cmpw rr0, #0
@@ -41,7 +54,7 @@ svc_random:
 
 ; 87: rr0 to decimal: r4 = ten-thousands, r2 = thousands and hundreds (BCD), r3 = tens and
 ; units (BCD).
-svc_decimal:
+decimal_far:
         pushw rr0
         clr r4
 .d10k:  cmpw rr0, #10000
@@ -72,13 +85,13 @@ svc_decimal:
         ret
 
 ; 88: draw rr0 in decimal at the text cursor, right-aligned in r2 places (0: no padding).
-svc_draw_number:
+draw_number_far:
         pushw rr2
         pushw rr4
         pushw rr6
         push r10
         push r2                 ; the width
-        call svc_decimal        ; r4, r2, r3: five digits
+        call decimal_far        ; r4, r2, r3: five digits
         mov r5, #5              ; r5 = digits needed (at least 1)
         cmp r4, #0
         br nz, .pad
@@ -134,7 +147,7 @@ digit:  and r10, #$0F
         jmp svc_put_char
 
 ; 89: wait r0 system ticks.
-svc_wait_ticks:
+wait_ticks_far:
         pushw rr0
         push r2
         cmp r0, #0
@@ -148,3 +161,5 @@ svc_wait_ticks:
         popw rr0
         clrc
         ret
+
+        .program

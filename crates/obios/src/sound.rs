@@ -18,8 +18,8 @@ const STEP: [[u8; 8]; 8] = [
     [7, 15, 23, 39, 55, 71, 103, 125],
 ];
 
-/// The player's state numbering: 0-7 the table's states, 9 the first start-up step (55),
-/// 8 the second (38), then state 0.
+/// The encoder's model of the player's state: 0-7 the table's states, 9 the first start-up
+/// step (55), 8 the second (38), then state 0. `decode_table` builds the player's table from it.
 fn step(s: u8, m: u8) -> (u8, u8) {
     match s {
         9 => (0x55, 8),
@@ -36,6 +36,29 @@ fn step(s: u8, m: u8) -> (u8, u8) {
             (d, n.min(7))
         }
     }
+}
+
+/// The ADPCM decode table carts read at 02:36D4 (spec section 6, "The decode table carts read
+/// directly"), generated from the spec's rule: 128 two-byte entries (step, next state byte). Entry
+/// 8s + m (s, m = 0-7) is (step[s][m], 8 x next[s][m]) from the spec's step and next-state tables;
+/// entries 64-127 copy 0-63, except 77 = (38, 80) and 7F = (55, F7), the player's two start-up
+/// steps (state bytes 7F, F7, then 80, which reads as state 0).
+pub fn decode_table() -> Vec<u8> {
+    let mut t = vec![0u8; 256];
+    for s in 0..8u8 {
+        for m in 0..8u8 {
+            let (d, n) = step(s, m);
+            let i = usize::from(s * 8 + m);
+            t[2 * i] = d;
+            t[2 * i + 1] = n * 8;
+        }
+    }
+    t.copy_within(0..128, 128);
+    t[2 * 0x77] = 0x38;
+    t[2 * 0x77 + 1] = 0x80;
+    t[2 * 0x7F] = 0x55;
+    t[2 * 0x7F + 1] = 0xF7;
+    t
 }
 
 /// One code through the decoder: (level, state) to (level, state).
@@ -139,20 +162,13 @@ pub fn chime() -> Vec<u8> {
 /// The tables the BIOS reads in kernel bank 1F (at 8000 through MMU4); bios/sound.s names the
 /// offsets:
 ///
-/// - `000` ADPCM step, `050` next state: 10 rows of 8 (states 0-7, then 8 and 9, the
-///   start-up steps), indexed by state * 8 + magnitude;
+/// - `000`-`09F` unused (the ADPCM decode table is in kernel bank 2: see `decode_table`);
 /// - `0A0` the power-on waveform, 16 bytes (32 four-bit steps, low nibble first);
 /// - `100` the note table: 256 big-endian words, the SGnT value of each note byte;
 /// - `400`, `500`, `600` the envelopes of instruments 1, 2 and 3, 256 bytes each.
 pub fn tables() -> Vec<u8> {
+    // 0000-009F unused (the ADPCM table is in kernel bank 2: `decode_table`).
     let mut t = vec![0u8; 0x700];
-    for s in 0..10u8 {
-        for m in 0..8u8 {
-            let (d, n) = step(s, m);
-            t[(s * 8 + m) as usize] = d;
-            t[0x50 + (s * 8 + m) as usize] = n;
-        }
-    }
     // A full-scale single cycle, rounder than a sine at the top (our own shape).
     for i in 0..32 {
         let x = (std::f64::consts::TAU * i as f64 / 32.0).sin();
@@ -224,6 +240,43 @@ mod tests {
         assert_eq!(note(0x3A), 355);
         assert_eq!(note(0x30), 631);
         assert_eq!(note(0x0F), 0xFFFF);
+    }
+
+    #[test]
+    fn decode_table_matches_the_decoder() {
+        // The player's walk through the table (state byte S, entry at 2 x (S | m) mod 256)
+        // gives the same levels as `decode`, start-up steps included, from S = 7F (34 start)
+        // and from any low byte of L (carts' players start from 33's r1).
+        let t = decode_table();
+        let walk = |mut s8: u8, codes: &[u8]| {
+            let mut v = 0x80u8;
+            codes.iter().map(|&c| {
+                let i = usize::from(((s8 | (c >> 1)) << 1) & 0xFF);
+                let d = t[i];
+                s8 = t[i + 1];
+                v = if c & 1 == 0 { v.saturating_add(d) } else { v.saturating_sub(d) };
+                (v, s8)
+            }).collect::<Vec<_>>()
+        };
+        let codes: Vec<u8> = (0..200u32).map(|i| ((i * 7 + i / 3) % 16) as u8).collect();
+        let (mut v, mut st) = (0x80u8, 9u8);
+        for (i, &(tv, ts)) in walk(0x7F, &codes).iter().enumerate() {
+            (v, st) = decode(v, st, codes[i]);
+            assert_eq!(tv, v, "code {i}");
+            if st < 8 {
+                assert_eq!(ts & 0x7F, st * 8, "code {i}");
+            }
+        }
+        for l in 0..=255u8 {
+            if matches!((l | (codes[0] >> 1)) & 0x7F, 0x77 | 0x7F) {
+                continue; // the start-up entries, which the spec allows there
+            }
+            let (mut v, mut st) = (0x80u8, (l >> 3) & 7);
+            for (i, &(tv, ts)) in walk(l, &codes).iter().enumerate() {
+                (v, st) = decode(v, st, codes[i] | if i == 0 { (l & 7) << 1 } else { 0 });
+                assert_eq!((tv, ts), (v, st * 8), "L low byte {l:02X}, code {i}");
+            }
+        }
     }
 
     #[test]

@@ -2,9 +2,11 @@
 ; 4F, 84; the tone sequencer, 48, 49, 4A, 4B and the default tick hook.
 ;
 ; The player state is register bank 38 as the spec lays it out (carts run their own players
-; on it): r1 decoder state (0-7; 9 and 8 are the two start-up steps), rr2/r4 the next data
-; byte, r5 L's high byte, rr6/r8 the end, r9-r11 the Timer1 handler to put back. The ADPCM,
-; note and envelope tables and the waveform are in kernel bank SND_BANK, read through MMU4.
+; on it): r1 the decoder's state byte (8 x state; 7F, F7, 80 for the two start-up steps), rr2/r4
+; the next data byte, r5 L's high byte, rr6/r8 the end, r9-r11 the Timer1 handler to put back.
+; The ADPCM decode table is at 36D4 in kernel bank 2 (system.s places it; carts' players read
+; it there, spec 6, "The decode table carts read directly"); the note and envelope tables and
+; the waveform are in kernel bank SND_BANK, read through MMU4.
 
 ; ---------------------------------------------------------------- 34 sound control
 ; r0 bit 2 -> 00A8 bit 1; bits 0-1: 0 stop, 1 start, 2 stop without restore. Out: r0 & 3.
@@ -78,7 +80,7 @@ sample_start:
         mov r9, BANK_TIMER1
         movw rr12, #sample_irq
         movw VEC_TIMER1, rr12
-        mov r1, #9              ; the two start-up steps first
+        mov r1, #$7F            ; the two start-up steps first (table entries 7F, then 77)
         pop PS0
         mov BANK_TIMER1, #KERNEL_BANK
         mov TM1D, #$D0
@@ -126,19 +128,12 @@ sample_irq:
         inc r4
 .code:  and r0, #$0F
         mov r15, r0             ; bit 0: the sign
-        srl r0                  ; the magnitude
-        mov r13, r1
-        sll r13
-        sll r13
-        sll r13
-        add r13, r0
+        srl r0                  ; the magnitude m
+        or r0, r1               ; the entry at 2 x (S OR m), mod 256
+        sll r0
+        mov r13, r0
         clr r12
-        push MMU4
-        mov MMU4, #SND_BANK
-        mov r0, ADPCM_NEXT(rr12)
-        mov r1, r0
-        mov r0, ADPCM_STEP(rr12)
-        pop MMU4
+        movw rr0, ADPCM_TABLE(rr12)     ; r0 = the step, r1 = the next state byte
         mov r12, PLAY_LEVEL
         bbs r15, #0, .sub
         add r12, r0
@@ -577,53 +572,51 @@ sample_load_far:
         di
         bbc SYS_FLAGS, #0, .idle
         call sample_stop
-.idle:  push PS0                ; the work is done in bank 38 itself: r1:rr2 go over by the
-        push r1                 ; stack, r4 comes back the same way, and only bank 38's
-        pushw rr2               ; r0-r8 change (r0, r1 undefined, spec 6, 33)
+.idle:  mov r4, r2              ; r4 = A >> 13, the header's bank: worked out in the
+        swap r4                 ;   caller's bank, where it is returned, and passed to
+        srl r4                  ;   bank 38 by the stack with r1:rr2; only bank 38's r0-r8
+        and r4, #7              ;   change there (spec 6, 33)
+        push r1
+        sll r1
+        sll r1
+        sll r1
+        or r4, r1
+        pop r1
+        push PS0
+        push r4
+        pushw rr2
         mov PS0, #TICK_PS0
         popw rr2
-        pop r8
-        mov r4, r2              ; bank = A >> 13
-        swap r4
-        srl r4
-        and r4, #7
-        sll r8
-        sll r8
-        sll r8
-        or r4, r8
+        pop r4
         and r2, #$1F            ; the header in the 6000 window
         or r2, #$60
         push MMU3
         mov MMU3, r4
-        mov r5, (rr2)+          ; L, high byte first
-        mov r6, (rr2)+
-        mov r7, (rr2)+
+        mov r5, (rr2)+          ; L, high byte first: r0, r1 = its other two bytes, as
+        mov r0, (rr2)+          ;   carts' players start from them (spec 6, 33)
+        mov r1, (rr2)+
         pop MMU3
         and r2, #$1F            ; the first data byte, wrapped inside the header's bank
         or r2, #$60
-        movw rr0, rr2           ; the end: (offset of the data + L) in 8 KiB banks, plus
-        and r0, #$1F            ; L's high byte as banks (spec: Errors)
-        addw rr0, rr6
-        movw rr6, rr0
-        clr r0
-        rlc r0
-        sll r0
-        sll r0
-        sll r0
-        mov r1, r6
-        swap r1
-        srl r1
-        and r1, #7
-        add r0, r1
-        add r0, r5
-        add r0, r4
-        mov r8, r0
+        movw rr6, rr2           ; the end: (offset of the data + L) in 8 KiB banks, plus
+        and r6, #$1F            ; L's high byte as banks (spec: Errors)
+        addw rr6, rr0
+        clr r8
+        rlc r8
+        sll r8
+        sll r8
+        sll r8
+        add r8, r5
+        add r8, r4
+        push r6
+        swap r6
+        srl r6
+        and r6, #7
+        add r8, r6
+        pop r6
         and r6, #$1F
         or r6, #$60
-        pop r0                  ; the caller's PS0
-        push r4
-        mov PS0, r0
-        pop r4
+        pop PS0                 ; the caller's bank
         pop PS1
         jmp far2_ret
 

@@ -86,7 +86,7 @@
         .incbin "font-sheet-1.bin"
 
         .bank SND_BANK          ; the sound tables and the click (sound.rs; spec 6, Sound)
-        .org ADPCM_STEP
+        .org $8000
         .incbin "soundtab.bin"
         .org $8000 + $1DC6      ; kernel 3FDC6: the click 4E plays (and Duke Nukem 3D)
         .incbin "click.snd"

@@ -83,6 +83,7 @@ pub fn bios() -> Result<Images, String> {
     let load = |name: &str| match name {
         "font8.bin" => font8_rows(),
         "soundtab.bin" => Ok(crate::sound::tables()),
+        "adpcmtab.bin" => Ok(crate::sound::decode_table()),
         "click.snd" => Ok(crate::sound::click()),
         "blip.snd" => Ok(crate::sound::blip()),
         "chime.snd" => Ok(crate::sound::chime()),

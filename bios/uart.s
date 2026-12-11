@@ -100,11 +100,21 @@ ring_next:
         ret
 
 ; ---------------------------------------------------------------- the UART handler
-; Called on the interrupted code's registers; works on bank 28 (its r0-r7 only).
+; Called on the interrupted code's registers; works on bank 28 (its r0-r7 only: carts keep
+; data in its r8-r15, spec 1.5). Lives in kernel bank 2, so it works with any MMU2.
+;
+; Carts that put their own handler in front of this one do these first three instructions
+; themselves and jump to [0100] + 8 (spec 3.5, "Entering at + 8"), so they must take exactly
+; 8 bytes and leave: PS0 pushed, bank 28 (PS0 bits 0-2 kept), r7 = URTS, the only read of it.
 uart_irq:
-        push PS0
-        mov PS0, #UART_PS0
-        mov r1, URTS
+        push PS0                        ; 2 bytes
+        movm PS0, #$07, #UART_PS0       ; 4
+        mov r7, URTS                    ; 2
+uart_irq8:                              ; + 8: s in r7, URTS not read again
+        .if uart_irq8 - uart_irq != 8
+        .error "the UART handler's + 8 entry must be 8 bytes in"
+        .endif
+        mov r1, r7
         mov r0, r1
         and r0, #$1F
         br z, .out
