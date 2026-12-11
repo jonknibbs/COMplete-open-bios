@@ -578,7 +578,8 @@ progress (frame *n* ends at vblank *n* + 1, as in 2.4). *P* is one regular tick 
 7. **Sample lengths in cycles** (from the `TM1C = 80` write to the restart) come to about
    3,650 cycles (the start's ramp-up, `34` mode 1) plus about 692 cycles a code: the
    player's nominal period is 690.1 cycles (3 interrupts of 230.04), stretched by passes
-   that overrun (Questions, "the sample player's cost per interrupt"). The tables give the
+   that lose Timer1 requests (section 6, "The BIOS sample player", timing and lost
+   requests: about 1.9 per 10 ticks with only timer 7 running). The tables give the
    measured lengths.
 
 **Power-on to the menu going idle.** The tick starts (`TM1C = 81`, restart) right after the
@@ -2126,6 +2127,59 @@ Started by `34` with `r0` bits 0-1 = 1, on whatever `33` (or the last stop) left
   generators are not touched by the player.
 - **System tick**: runs from the player every 40 samples (3.1), with the key-scan flag and
   timers. The clock timer does nothing while `00A8` bit 0 is set (3.3).
+- **Timing per interrupt** (measured on the boot intro sample, about 60,000 interrupts, in the
+  emulator's model, where taking an interrupt costs no cycles itself; each figure runs from
+  the interrupt being taken to the first instruction after its return, and covers the whole
+  time interrupts stay masked). Interrupts are **never re-enabled inside** any of these
+  interrupts, tick included.
+  - **Divider-only** interrupts (2 of every 3): **87 cycles**, always. About 73 of them are
+    the Timer1 entry and the `2142` tail (1.2) that every Timer1 handler pays.
+  - **Output/decode** interrupt (every 3rd: `SGDA` write, then the next code decoded):
+    **214** for the first (low-nibble) code of a byte, **238** for the second (high-nibble)
+    code, which also advances the read position; **+4** when the code's sign is down;
+    **+6 to +10** when *V* clamps at `00` or `FF`; **+19** while the read position is in the
+    same MMU bank as the end position (the end test is then made in full). So 214-265, mean
+    235.5 on the intro sample. Not measured: the interrupt that crosses into the next 8 KiB
+    bank, the two start-up codes, and the last one (which runs the stop and posts `A0`).
+  - **The system tick runs in the output/decode interrupt**, after that interrupt's output and
+    decode, with interrupts still masked; the two divider-only interrupts never carry it. The
+    tick adds, on top of the output/decode cost above:
+
+    | Tick | Added cycles |
+    |---|---|
+    | Plain tick (not a 4th, not a 10th) | **155** |
+    | Every 4th tick (key-scan flag set), `00BD` bits 5 and 6 clear | **+26** (181) |
+    | Every 10th tick (software timers count), counting only | 155 + **16 + 38 per timer that is not running + 94 per running timer** (8 timers; with only timer 7 running: **531**; each further running timer **+56**) |
+    | A timer 0-6 that reaches 0 and posts `90 + n` (queue not full) | about **+288** over its running count |
+    | Timer 7 reaching 0 (restart at 10, no event) | about **+385** over its running count |
+
+    So with only timer 7 running (the BIOS's own case) a tick interrupt keeps interrupts
+    masked for **369-420 cycles** plain or on a 4th tick, **745-831** on a 10th tick, about
+    **1,080-1,210** on the 10th tick where timer 7 restarts, and about **1,090-1,500** on a
+    10th tick where a timer posts (the upper end when timer 7 restarts in the same tick).
+    Which ticks are 4th and 10th follows the dividers `00B5` and `00B4` (3.1). Not measured: the 4th tick with
+    `00BD` bit 5 or 6 set (the touch and repeat counters), a tick hook that is on (`0169`
+    bit 0 or 4, the tone sequencer), the ticks skipped by `00A8` bit 4 or 7, and a post into a
+    full queue.
+- **Lost Timer1 requests**: Timer1 keeps requesting every 230.04 cycles while an interrupt is
+  masked. One request stays pending and is taken right after the return; any further request
+  in the same masked stretch is lost. The player counts only the interrupts it takes, so each
+  lost request delays the next sample (and every later one, and the next tick) by one period
+  (230 cycles). Measured, as the time between consecutive ticks against the ideal 120
+  periods (27,604.8 cycles):
+  - plain and 4th ticks (369-420 masked): **0 lost**. Output/decode interrupts longer than
+    230 cycles only make the next divider-only interrupt come at once; nothing is lost;
+  - 10th ticks, counting only (745-831 masked): **2 lost**;
+  - 10th tick with timer 7 restarting (1,080-1,210 masked): **3 or 4 lost**; with a timer
+    posting its event (about 1,500 masked): **6 lost**.
+
+  In other words a tick interrupt loses about floor((*lag* + *M*) / 230.04) - 1 requests,
+  where *M* is its masked length and *lag* (0 to about one period) is how late it was taken
+  after its request. Over the intro sample, every 10 ticks took **276,489-276,498 cycles**
+  (1,200 interrupts taken, 1,201.9 periods: **1.9 requests lost per 10 ticks**), and
+  276,949 cycles (3.9 lost) for the 10 ticks that hold a timer-7 restart. More running timers,
+  or timers that post, raise this (a 10th tick reaches 3 lost from about 4 running timers);
+  this is consistent with about 2.4 lost per 10 ticks measured on a cart's title sample.
 - **RAM used**: `00AC` (interrupt divider, counts 3), `00AD` (tick divider: 118 after a
   start, then 40), `00B0` (the level *V*). `00A8` bit 0 = playing; bit 2 = nibble phase (set:
   the next code is the high nibble of the current byte). Cart players reuse `00AC`, `00AD`
@@ -3132,12 +3186,12 @@ above and removes them.)
   Menu? a touch?), does the cart get message 2 first when an application starts, and does the
   BIOS return to the step loop afterwards? Does any cart return 1? The open BIOS ignores
   `r1` and calls again with 1 until this is answered.
-- **Sound, the sample player's cost per interrupt** (build room, 2026-12-11): section 6 "The
-  BIOS sample player" gives no timing. A black-box average over a title-screen sample
-  (Williams Arcade Classics, frames 1810-2010, about 80,000 Timer1 interrupts) is about 135.5
-  cycles an interrupt on the console against 137.3 under ours. How many cycles does the player
-  take for an interrupt that only counts the divider, for one that outputs a sample (low and
-  high nibble), and for one that also runs the system tick?
+- **Sound, the sample player's cost per interrupt, remaining cases** (build room, 2026-12-11;
+  mostly answered 2026-12-11 in section 6 "The BIOS sample player", timing and lost
+  requests): still not measured are the output/decode interrupt that crosses an 8 KiB bank,
+  the two start-up codes and the last code (stop and `A0`); the 4th tick with `00BD` bit 5 or
+  6 set; a tick with the tick hook on; a tick skipped by `00A8` bit 4 or 7; and a timer
+  post into a full queue.
 - **System, `78` pop-ups: the length of one polling pass** (build room, 2026-12-11): `78`
   "The two pop-ups" gives what each pass does but not its cost in cycles, and a recorded run
   showed the console making one dropping pass before the first key scan where the open BIOS

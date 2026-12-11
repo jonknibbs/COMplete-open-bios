@@ -1,5 +1,4 @@
-; The default vectors and bank bytes, and the default handlers. Power-on itself is in
-; power.s (kernel bank 3).
+; The default vectors and bank bytes, set at power-on (power.s); in kernel bank 3 with it.
 
 ; The default vectors and bank bytes (spec 1.4).
 set_vectors:

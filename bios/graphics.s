@@ -254,6 +254,7 @@ svc_copy_raw:
 ; ---------------------------------------------------------------- 1D draw image
 ; Arguments in register-file 08-0F whatever the caller's PS0 (pattern B): column, row, sheet
 ; line, position, width, height, sheet bank, flags. See the spec's entry.
+BLIT_MF = 14
 svc_blit:
         call spin
         .db 12
@@ -277,11 +278,14 @@ svc_blit:
         add r2, r4
         dec r2
         or r9, #$10
+        cyc BLIT_MF             ; timing parity (conformance/1d): mirrored or flipped, once
 .nomirror:
         bbc r7, #7, .noflip     ; flipped: from the last position backwards
         add r3, r5
         dec r3
         or r9, #$08
+        bbs r7, #6, .noflip
+        cyc BLIT_MF - 6
 .noflip:
         mov DMY1, r2
         mov DMX1, r3

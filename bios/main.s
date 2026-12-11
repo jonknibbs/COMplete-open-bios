@@ -29,7 +29,6 @@
         .include "graphics2.s"
         .include "timers.s"
         .include "system.s"
-        .include "boot.s"
         .include "shell.s"
         .include "sound.s"
         .include "uart.s"
@@ -41,6 +40,7 @@
         .include "power.s"
         .include "carts.s"
         .include "apps.s"
+        .include "boot.s"       ; power-on only
 
         .bank 4
         .org $4000

@@ -36,32 +36,6 @@ svc_set_vector:
         popw rr4
 .ret:   ret
 
-; 72: select the other slot (swap P3 bits 6 and 7).
-svc_swap_slot:
-        push r0
-        mov r0, P3
-        xor r0, #$C0
-        mov P3, r0
-        pop r0
-        ret
-
-; 73: the next 1D or 56 draws from the other slot.
-svc_cross_slot:
-        push r0
-        mov r0, #1
-        mov CROSS_SLOT, r0
-        pop r0
-        ret
-
-; 74: if cross-slot drawing is armed, swap slots. 75: disarm it and swap back.
-svc_slot_in:
-        push r0
-        mov r0, CROSS_SLOT
-        cmp r0, #0
-        pop r0
-        br z, .ret
-        jmp svc_swap_slot
-.ret:   ret
 svc_slot_out:
         push r0
         mov r0, CROSS_SLOT
@@ -149,6 +123,41 @@ svc_far_copy:
         popw rr0
         ret
 
+; The ADPCM decode table, where carts' sample players read it (spec 6, "The decode table
+; carts read directly"): 256 bytes at 36D4 in kernel bank 2, made by crates/obios/src/sound.rs
+; from the spec's step and next-state tables.
+        .if $ > ADPCM_TABLE
+        .error "kernel bank 2 code has reached the ADPCM table at 36D4: move code after it"
+        .endif
+        .org ADPCM_TABLE
+        .incbin "adpcmtab.bin"
+; 72: select the other slot (swap P3 bits 6 and 7).
+svc_swap_slot:
+        push r0
+        mov r0, P3
+        xor r0, #$C0
+        mov P3, r0
+        pop r0
+        ret
+
+; 73: the next 1D or 56 draws from the other slot.
+svc_cross_slot:
+        push r0
+        mov r0, #1
+        mov CROSS_SLOT, r0
+        pop r0
+        ret
+
+; 74: if cross-slot drawing is armed, swap slots. 75: disarm it and swap back.
+svc_slot_in:
+        push r0
+        mov r0, CROSS_SLOT
+        cmp r0, #0
+        pop r0
+        br z, .ret
+        jmp svc_swap_slot
+.ret:   ret
+
 ; 78: system keys. 88 powers off; 89, 8A and A8 are handled in kernel bank 6 (sysfar.s);
 ; any other code: nothing, carry clear.
 svc_sys_keys:
@@ -179,14 +188,6 @@ svc_vram_read:                  ; 76
 svc_vram_write:                 ; 77
         far2 vram_write_far
 
-; The ADPCM decode table, where carts' sample players read it (spec 6, "The decode table
-; carts read directly"): 256 bytes at 36D4 in kernel bank 2, made by crates/obios/src/sound.rs
-; from the spec's step and next-state tables.
-        .if $ > ADPCM_TABLE
-        .error "kernel bank 2 code has reached the ADPCM table at 36D4: move code after it"
-        .endif
-        .org ADPCM_TABLE
-        .incbin "adpcmtab.bin"
 svc_exit_dialog:                ; 79
         far2 exit_dialog_far
 svc_key_lines:                  ; 7A

@@ -133,13 +133,13 @@ queue_has:
 ; as the spec's 2F table gives them (kept if no scan ran; r2, r3 kept when an event returns).
 svc_get_event:
         pushw rr2               ; the caller's r2, r3: back when an event is returned
-.again: bbc INPUT_FLAGS, #3, .take
-        bbs INPUT_FLAGS, #6, .take
+.again: bbc INPUT_FLAGS, #3, .pad
+        bbs INPUT_FLAGS, #6, .pad
         bclr INPUT_FLAGS, #3
-        cyc 14                  ; timing parity (conformance/2f)
         call key_scan_rr0
-.take:  cyc 18
-        pushw rr8
+        br .take
+.pad:   cyc 18                  ; timing parity (conformance/2f): no scan
+.take:  pushw rr8
         push PS1
         di
         movw rr8, QUEUE_READ
@@ -192,6 +192,16 @@ svc_get_event:
 ; ---------------------------------------------------------------- the key scan (spec 4.3)
 ; Find the first pressed position, then post it if it is new (or repeats). r2-r7 as
 ; scan_matrix leaves them; r0, r1 kept (key_scan) or changed (key_scan_rr0, for 2F).
+SCAN_NONE = 22                  ; key scan timing (conformance/2f): both off
+SCAN_TOUCH_COL = 6              ;   each touch column
+SCAN_TOUCH_END = 10             ;   all 13 touch columns read, none pressed
+SCAN_BOTH = 183                 ;   both read, nothing pressed: more
+SCAN_NOTHING = 14               ;   anything read, nothing pressed
+SCAN_COL13 = 89                 ;   column 13 read, nothing pressed in it
+SCAN_D = 87                     ;   found in column 14 (Power more)
+SCAN_POWER = 14
+SCAN_HELD = 57                  ;   the same position as the last scan
+SCAN_NEW = 13                   ;   a new position
 key_scan:
         pushw rr0
         call key_scan_rr0
@@ -202,6 +212,7 @@ key_scan_rr0:
         bbc INPUT_FLAGS, #1, .scan
         mov r3, #13             ; touch and buttons both off: nothing to read (scan_matrix's
         mov LAST_KEY, #0        ;   results for that, without the calls)
+        cyc SCAN_NONE
         mov P1, #$FF
         mov P2, #$FF
         bset P3, #4
@@ -213,6 +224,7 @@ key_scan_rr0:
         cmp r0, r1
         br z, .held
         mov LAST_KEY, r0        ; a new position
+        cyc SCAN_NEW
         clr r1
         mov REPEAT_COUNT, r1
         bclr INPUT_FLAGS, #7
@@ -223,7 +235,8 @@ key_scan_rr0:
         mov HOLD_COUNT, r1      ; (the count first: the tick ends the lock-out at 0)
         bset INPUT_FLAGS, #6
         br .done
-.held:  bbc INPUT_FLAGS, #4, .done
+.held:  cyc SCAN_HELD
+        bbc INPUT_FLAGS, #4, .done
         bbs INPUT_FLAGS, #5, .done
         mov r1, REPEAT_COUNT
         inc r1
@@ -264,12 +277,14 @@ scan_matrix:
         inc r4
         cmp r4, #13
         br nz, .col
+        cyc SCAN_TOUCH_END      ; timing parity (conformance/2f): the touch columns read
 .buttons:
         bbs INPUT_FLAGS, #1, .nothing
         movw rr0, #$7FFF        ; column 13
         call read3_buttons
         call .look
         br c, .found
+        cyc SCAN_COL13          ; timing parity: column 13 read, nothing pressed
         inc r4                  ; column 14: Power, D
         movw rr0, #$FFFF
         call read3_buttons
@@ -284,8 +299,11 @@ scan_matrix:
         popw rr4
         mov r0, INPUT_FLAGS     ; anything scanned: r4 = r5 = FF
         and r0, #3
-        cmp r0, #3
+        br nz, .one
+        cyc SCAN_BOTH - 4       ; timing parity: both read, nothing pressed
+.one:   cmp r0, #3
         br z, .kept
+        cyc SCAN_NOTHING
         mov r4, #$FF
         mov r5, #$FF
 .kept:  pop r2
@@ -325,11 +343,7 @@ scan_matrix:
         cmp r0, #13             ; r0 = the event code
         br c, .touch
         br z, .button
-        mov r0, #EV_POWER       ; column 14
-        cmp r1, #0
-        br z, .idle
-        mov r0, #$8E
-        br .idle
+        br .col14
 .button:
         mov r0, button_codes(rr6)   ; rr6 = the line
         br .idle
@@ -346,6 +360,14 @@ scan_matrix:
         mov P2, #$FF
         bset P3, #4
         ret
+.col14: mov r0, #EV_POWER       ; column 14
+        cyc SCAN_D - 8
+        cmp r1, #0
+        br z, .pwr
+        mov r0, #$8E
+        br .idle
+.pwr:   cyc SCAN_POWER
+        br .idle
 ; Carry set if column r4 has a pressed line (r2 lines 0-7, r3 lines 8-9): r5 = the line.
 .look:  mov r6, r2
         or r6, r3
@@ -374,6 +396,7 @@ read3:  pushw rr0
         pushw rr4
         pushw rr6
         mov r4, #12             ; let the lines settle (and match the console's scan time)
+        cyc SCAN_TOUCH_COL
         br read3_buttons.settle
 read3_buttons:                  ; the button columns: shorter, as the console's are
         pushw rr0

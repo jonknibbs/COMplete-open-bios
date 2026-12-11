@@ -5,7 +5,10 @@ far2_start:
 
 ; Timing parity (docs/plan.md phase 5; conformance/*.toml): cycles added per unit of work.
 TILE_PAD = 99                   ; 1C, per tile
-FILL_PAD = 222                  ; 26, 27
+FILL_C1 = 14
+FILL_C2 = 10
+FILL_C3 = 10
+FILL_PAD = 190                  ; 26, 27
 CWC_PAD = 324                   ; 69
 CWC_ROWS_PAD = 130              ; 69, the rows above (0088 not 0)
 CLC_PAD = 99                    ; 6A
@@ -201,6 +204,7 @@ fill27:
         pushw rr6
         mov r4, r10
         mov r5, r12
+        nops 2                  ; 27 costs a little more than 26 (conformance/27)
 fill_wh:
         cyc FILL_PAD            ; timing parity (conformance/26, 27)
         bset ZP_TEXT_FLAGS, #6
@@ -215,7 +219,17 @@ fill_wh:
         cmp r3, #3
         br c, .c
         mov r3, #3
-.c:     clr r2
+.c:     cmp r3, #1              ; timing parity (conformance/26, 27): the console's fill costs
+        br c, .k                ;   more for colours 1, 2 and 3
+        br z, .k1
+        cmp r3, #2
+        br z, .k2
+        cyc FILL_C3
+        br .k
+.k2:    cyc FILL_C2
+        br .k
+.k1:    cyc FILL_C1
+.k:     clr r2
         mult rr2, #$55
         mov DMPL, r3
         call fill_core
@@ -836,6 +850,7 @@ blit_other:
 ; ---------------------------------------------------------------- start-screen pacing
 ; The Timer1 handler while the start screen paces Timer1 as a sample would (menu.s,
 ; pace_start): bank 38's rr2 counts the samples left. Entered at MMU2 = PACE_BANK.
+PACE_TIMERS = 120
 pace_irq:
         dec PLAY_DIV
         br z, .smp
@@ -850,7 +865,10 @@ pace_irq:
         br z, .sys
         jmp irq_tail
 .sys:   mov PLAY_TICK, #40
-        jmp systick
+        cmp TIMER_DIV, #1       ; a 10th tick: the timers count (systick)
+        br nz, .go
+        cyc PACE_TIMERS         ; timing parity: the start-screen samples' lengths (spec 2.5)
+.go:    jmp systick
 
 ; At power-on, the system tick until the console's last menu sample would end (menu.s,
 ; boot_tick): counts bank 48's rr10 down on each tick, then restarts the tick as that sample's

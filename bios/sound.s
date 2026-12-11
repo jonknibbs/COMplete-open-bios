@@ -80,6 +80,7 @@ sample_start:
         mov r9, BANK_TIMER1
         movw rr12, #sample_irq
         movw VEC_TIMER1, rr12
+        clr r12                 ; r12 = 0 while it plays: the table index's high byte
         mov r1, #$7F            ; the two start-up steps first (table entries 7F, then 77)
         pop PS0
         mov BANK_TIMER1, #KERNEL_BANK
@@ -108,8 +109,12 @@ sample_start:
 ; the next code into V; at the end stop and post A0; every 40 samples, the system tick.
 sample_irq:
         dec PLAY_DIV
-        br nz, .tail            ; two interrupts in three: only the divider
-        mov PLAY_DIV, #3
+        br z, .out              ; two interrupts in three: only the divider, 87 cycles with
+        nops 9                  ;   the Timer1 entry (spec 6, the player's timing per interrupt)
+.tail:  mov MMU2, r14             ; irq_tail in place (2142): a jump less on every interrupt
+        mov PS0, SAVED_PS0
+        iret
+.out:   mov PLAY_DIV, #3
         mov SGDA, PLAY_LEVEL
         mov r15, MMU3
         mov MMU3, r4
@@ -125,34 +130,29 @@ sample_irq:
         br nz, .code
         mov r2, #$60
         inc r4
-.code:  and r0, #$0F
-        mov r15, r0             ; bit 0: the sign
-        srl r0                  ; the magnitude m
-        or r0, r1               ; the entry at 2 x (S OR m), mod 256
-        sll r0
-        mov r13, r0
-        clr r12
+.code:  mov r15, r0             ; bit 0: the sign
+        and r0, #$0E            ; 2 x the magnitude m
+        mov r13, r1             ; the entry at 2 x (S OR m) = 2S OR 2m, mod 256
+        sll r13
+        or r13, r0
         movw rr0, ADPCM_TABLE(rr12)     ; r0 = the step, r1 = the next state byte
-        mov r12, PLAY_LEVEL
         bbs r15, #0, .sub
-        add r12, r0
+        add PLAY_LEVEL, r0      ; the level in place
         br nc, .level
-        mov r12, #$FF
+        mov PLAY_LEVEL, #$FF
         br .level
-.sub:   sub r12, r0
+.sub:   sub PLAY_LEVEL, r0
         br nc, .level
-        clr r12
-.level: mov PLAY_LEVEL, r12
-        cmp r4, r8
+        mov PLAY_LEVEL, #0
+.level: cmp r4, r8
         br nz, .tick
+        nops 4                  ; timing parity: the full end test (spec 6, +19)
         cmpw rr2, rr6
         br c, .tick
         call sample_stop
         mov r0, #EV_SAMPLE      ; the parameter (r1) is the decoder state
         call event_post
-.tail:  mov MMU2, r14             ; irq_tail in place (2142): a jump less on every interrupt
-        mov PS0, SAVED_PS0
-        iret
+        br .tail
 .tick:  dec PLAY_TICK
         br nz, .tail
         mov PLAY_TICK, #40
@@ -262,8 +262,10 @@ svc_sample_load:
 ; 4F: a sample playing: carry clear; otherwise remove the oldest A0 and set carry. 4A, 4B:
 ; channel 0 / 1 still running: carry clear; otherwise remove the oldest A5 / A6.
 svc_sample_done:
-        bbs SYS_FLAGS, #0, tone_busy.clr
-        push r0
+        bbc SYS_FLAGS, #0, .done        ; playing: the short way (conformance/4f)
+        clrc
+        ret
+.done:  push r0
         mov r0, #EV_SAMPLE
 done_remove:
         call queue_remove_one

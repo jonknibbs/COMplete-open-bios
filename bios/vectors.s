@@ -33,6 +33,7 @@ irq_timer1:
         mov PS0, #TICK_PS0
         mov r14, MMU2
         mov MMU2, BANK_TIMER1
+        nops 3
         jmp @VEC_TIMER1
 
 ; The other routed sources: call the handler with its bank at MMU2, then put MMU2 back.

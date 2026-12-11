@@ -5,14 +5,13 @@
 ; Entered by the Timer1 stub on register bank 38; runs on bank 48 and ends at 2142.
 systick:
         mov PS0, #SYSTICK_PS0
-        mov r0, SCAN_DIV        ; every 4th tick: a key scan is due, and the hold timers run
-        dec r0
+        dec SCAN_DIV            ; every 4th tick: a key scan is due, and the hold timers run
         br nz, .noscan
         bset INPUT_FLAGS, #3
         call hold_timers
-        mov r0, #4
+        mov SCAN_DIV, #4
 .noscan:
-        mov SCAN_DIV, r0
+        nop                     ; timing parity: with the Timer1 stub's pad, the tick's cost
         mov r0, SYS_FLAGS       ; bits 4 and 7 stop the tick count and the timers
         and r0, #$90
         br nz, .stopped
@@ -22,7 +21,37 @@ systick:
         mov r0, TIMER_DIV       ; every 10th tick: the software timers count
         dec r0
         br nz, .notimers
-        call count_timers
+        movw rr2, #TIMERS       ; count every running timer down (inline: its cost is the
+        mov r4, #8              ;   console's, spec 6, the sample player's timing per interrupt)
+.timer: mov r0, @rr2
+        dec r0
+        br nz, .next
+        movw rr0, 1(rr2)
+        decw rr0
+        nops 5                  ; timing parity: a running timer
+        br nz, .store
+        cmp r4, #1
+        br z, .system
+        mov r0, #EV_TIMER + 8   ; timers 0-6 post 90+n at zero and stop (or stay at 1 if the
+        sub r0, r4              ;   queue is full); timer 7 restarts at 10 and ends a 5E wait
+        clr r1
+        call event_post
+        movw rr0, #1
+        br c, .store
+        clr r0
+        mov @rr2, r0
+        clr r1
+        br .store
+.system:
+        clr r0
+        mov DELAY_WAIT, r0
+        movw rr0, #10
+.store: movw 1(rr2), rr0
+.next:  add r3, #3               ; (the block is in one page: no carry)
+        .if ((TIMERS + 23) >> 8) != (TIMERS >> 8)
+        .error "the timer block crosses a page: systick's add r3 needs a carry"
+        .endif
+        dbnz r4, .timer
         mov r0, #10
 .notimers:
         mov TIMER_DIV, r0
@@ -56,40 +85,6 @@ hold_timers:
         mov r1, #40
         mov HOLD_COUNT, r1
 .ret:   ret
-
-; Count every running timer down. Timers 0-6 post 90+n at zero and stop (or stay at 1 if the
-; queue is full); timer 7 restarts at 10 and ends a 5E wait.
-count_timers:
-        movw rr2, #TIMERS
-        clr r4
-.timer: mov r0, @rr2
-        cmp r0, #1
-        br nz, .next
-        movw rr0, 1(rr2)
-        decw rr0
-        br nz, .store
-        cmp r4, #7
-        br z, .system
-        mov r0, #EV_TIMER
-        add r0, r4
-        clr r1
-        call event_post
-        movw rr0, #1
-        br c, .store
-        clr r0
-        mov @rr2, r0
-        clr r1
-        br .store
-.system:
-        clr r0
-        mov DELAY_WAIT, r0
-        movw rr0, #10
-.store: movw 1(rr2), rr0
-.next:  addw rr2, #3
-        inc r4
-        cmp r4, #8
-        br nz, .timer
-        ret
 
 ; ---------------------------------------------------------------- the clock (once a second)
 ; Called on the interrupted code's registers. While a sample plays it does nothing; the entry

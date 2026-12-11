@@ -679,6 +679,35 @@ blink_frame:
         popw rr8
         ret
 
+; The machine as a cart finds it at the start message (spec 2.4), set just after the start
+; screen with interrupts off; launch (shell.s, bank 2) then sets the stack and enables them.
+start_state:
+        movw rr2, $4002
+        movw CART_ENTRY, rr2
+        mov r1, $4001
+        mov LAUNCH_BANK, r1
+        mov r0, #4
+        mov ACTIVE_APP, r0
+        di
+        mov LCH, #$07
+        mov LCV, #$27
+        mov LCDC, #$B0
+        mov DMPL, #$E4
+        mov SGC, #0
+        mov MMU3, #0
+        mov MMU4, #3
+        mov r0, #4
+        mov INPUT_FLAGS, r0
+        bset SYS_FLAGS2, #0
+        clr r0
+        mov SYS_FLAGS, r0
+        call svc_systimer_restart2
+        call queue_clear        ; the queue is empty at the start message
+        bset TEXT_FLAGS, #6     ; as the start screen's drawing leaves it
+        mov IE0, #0
+        mov IE1, #$50
+        ret
+
 ; The cartridge-start screen, between the launch init and the start message, on the
 ; console's schedule from the tick restart before the init (spec 2.5, "The tick at the start
 ; message"; 2.6): 263 ticks; then Timer1 paced as a sample of START_N1 samples (231 ticks);
@@ -695,7 +724,7 @@ START_X1 = 9083                 ; cycles from tick 263 to the first paced stretc
 START_N1 = 9324                 ; its samples
 START_X2 = 0                    ; cycles from tick 581 to the second
 START_N2 = 6972
-START_X3 = 9950                 ; cycles from tick 803 to the start message
+START_X3 = 9928                 ; cycles from tick 803 to the start message
 start_screen:
         push r3
         movw rr12, #str_title

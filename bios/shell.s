@@ -116,32 +116,9 @@ launch: push r0
         pop r0
         mov MMU2, r0
         call start_screen       ; bank 3, at MMU4 still; r3 = the tick count at the restart
-        movw rr2, $4002
-        movw CART_ENTRY, rr2
-        mov r1, $4001
-        mov LAUNCH_BANK, r1
-        mov r0, #4
-        mov ACTIVE_APP, r0
-        di                      ; the machine as a cart finds it at the start message
-        mov SPH, #$03
+        call start_state        ; bank 3: the machine as a cart finds it at the start message
+        mov SPH, #$03           ;   (interrupts off), then the stack, here
         mov SPL, #$FF
-        mov LCH, #$07
-        mov LCV, #$27
-        mov LCDC, #$B0
-        mov DMPL, #$E4
-        mov SGC, #0
-        mov MMU3, #0
-        mov MMU4, #3
-        mov r0, #4
-        mov INPUT_FLAGS, r0
-        bset SYS_FLAGS2, #0
-        clr r0
-        mov SYS_FLAGS, r0
-        call svc_systimer_restart2
-        call queue_clear        ; the queue is empty at the start message
-        bset TEXT_FLAGS, #6     ; as the start screen's drawing leaves it
-        mov IE0, #0
-        mov IE1, #$50
         ei
         mov r0, LAUNCH_BANK     ; start: called with SP = 03FF, so the cart sees 03FD
         mov MMU2, r0
