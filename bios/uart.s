@@ -18,7 +18,6 @@ svc_link_send:
         di
         pushw rr2
         pushw rr4
-        pushw rr6
         movw rr2, TX_WRITE
         movw rr4, TX_READ
         cmpw rr2, rr4
@@ -26,18 +25,20 @@ svc_link_send:
         bbc URTS, #1, .queue
         mov URTT, r0
         br .ok
-.queue: movw rr6, #0
+.queue: pushw rr6
+        movw rr6, #0
         call ring_next
         movw rr4, TX_READ
         cmpw rr2, rr4
         br z, .full
+        cyc 140                 ; timing parity (conformance/3f)
         movw rr4, TX_WRITE
         mov @rr4, r0
         movw TX_WRITE, rr2
-        bbc URTS, #1, .ok
+        bbc URTS, #1, .ok6
         call tx_next
-.ok:    popw rr6
-        popw rr4
+.ok6:   popw rr6
+.ok:    popw rr4
         popw rr2
         pop PS1
         clrc
@@ -248,6 +249,7 @@ link_open_far:
 
 ; ---------------------------------------------------------------- 3E reset rings
 link_reset_far:
+        cyc 39                  ; timing parity (conformance/3e)
         push PS1
         di
         pushw rr2

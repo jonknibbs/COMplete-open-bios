@@ -50,7 +50,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "run, A on yes"
 returned = true
-cycles = 499906
+cycles = 554238
 regs = "00 -- -- -- -- -- -- -- -- -- -- -- -- -- -- --"
 carry = false
 zero = false
@@ -69,7 +69,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "run, A on no"
 returned = true
-cycles = 499902
+cycles = 554234
 regs = "01 -- -- -- -- -- -- -- -- -- -- -- -- -- -- --"
 carry = false
 zero = false
@@ -88,7 +88,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "run, B passed back"
 returned = true
-cycles = 52978
+cycles = 107310
 regs = "8C -- -- -- -- -- -- -- -- -- -- -- -- -- -- --"
 carry = true
 zero = false

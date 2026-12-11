@@ -2981,6 +2981,10 @@ above and removes them.)
   normally). So for the scan and timers both bytes are written at the write pointer and
   neither pointer moves. Still open: `22FA` called directly, `A0`, `A5`, whether the timer
   retries (and rewrites) at later ticks, and whether any cart reads the entry.
+  The open BIOS (build room, 2026-12-11) posts every event through one routine, so `22FA`,
+  `A0` and `A5` now behave as the scan and timers do: code and parameter written at the
+  write pointer, neither pointer moved, carry set. That is our choice, not a finding about
+  the console's other paths; this question stays open for them.
 - **Battery RAM, the power-on reformat: what to implement** (build room, 2026-12-11): 1.7
   "Clearing" gives the effect (reformat `E000-F3FF`, free every record in `FC60-FEDF`, zero
   `FEE0-FEE1`) but not enough to build it. Needed as behaviour: (a) the exact test for
@@ -3005,3 +3009,10 @@ above and removes them.)
   carts compared). What does the console do in that time (a launch screen, a sound, a fixed
   wait, a check of the cart), and should the open BIOS take the same time? Carts don't seem to
   depend on it; it shifts every fixed-frame test script by that much.
+- **System, `78` pop-ups: the length of one polling pass** (build room, 2026-12-11): `78`
+  "The two pop-ups" gives what each pass does but not its cost in cycles, and a recorded run
+  showed the console making one dropping pass before the first key scan where the open BIOS
+  makes two (its passes are slower). The `78*` probes' totals match within 1% (the time is
+  set by the click and the scan, not the passes), so they cannot measure it. How many cycles
+  does one pass take on the console, with nothing queued and with a key event to drop? The
+  open BIOS's passes are not padded until this is known.

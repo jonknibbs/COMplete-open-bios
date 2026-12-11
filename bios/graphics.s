@@ -190,11 +190,18 @@ svc_fill_rect:
 
 ; 23: clear the rectangle r8, r9, r10 x r11 on the shown page, if r10 and r11 aren't 0.
 svc_clear_rect:
+        pad 5                   ; timing parity (conformance/23)
+        cmp r10, #0
+        br z, .no
+        cmp r11, #0
+        br z, .no
         pushw rr12
         clr r12
         mov r13, SHOWN_PAGE
-        call fill_rect_checked
+        call fill_rect
         popw rr12
+        ret
+.no:    pad 8
         ret
 
 fill_rect_checked:
@@ -208,6 +215,7 @@ fill_rect_checked:
 ; ---------------------------------------------------------------- copies within VRAM
 ; 20: copy column r8, row r9, r10 x r11 to column r12, row r13 on the shown page, opaque.
 svc_copy_shown:
+        pad 8                  ; timing parity (conformance/20)
         pushw rr0
         mov r0, SHOWN_PAGE
         cmp r0, #0
@@ -248,7 +256,7 @@ svc_copy_raw:
 ; line, position, width, height, sheet bank, flags. See the spec's entry.
 svc_blit:
         call spin
-        .db 10
+        .db 12
         push PS0
         mov PS0, #BLIT_PS0      ; r0-r7 = the arguments; r8-r15 = this service's
         push DMPL
@@ -328,6 +336,7 @@ svc_blit:
 ; ---------------------------------------------------------------- pages and palette
 ; 57: flip the shown page. r0 = the page now shown, r10 = DMVP for the hidden one.
 svc_flip:
+        pad 1                  ; timing parity (conformance/57)
         mov r0, LCDC
         xor r0, #$40
         mov LCDC, r0

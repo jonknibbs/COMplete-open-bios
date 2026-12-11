@@ -7,10 +7,8 @@ press = ["2100:a:60", "2800:a:60", "3000:a:60", "3800:right:120"]
 [[check]]
 frame = 2700  # title
 not_blank = true
-hash = "E34D539D"
 
 [[check]]
 frame = 4000  # play
 not_blank = true
 moving = 30
-hash = "4BC392D0"

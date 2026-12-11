@@ -95,18 +95,23 @@ case "$cmd" in
     cli check --out "$here/out/check" "$@" ;;
   scenarios)
     # This repo's scenarios (tests/scenarios): carts/ runs under either BIOS (no hashes), open/
-    # is the open BIOS's shell and apps (hashes). --bless writes only these files. --console
-    # runs carts/ under the console's BIOS instead (the emulator's own ROM folder).
+    # is the open BIOS's shell and apps (hashes). --bless writes only open/ (carts/ must keep no
+    # hashes). --console runs carts/ under the console's BIOS instead (its own ROM folder).
     console=0
     args=()
     for a in "$@"; do
       if [ "$a" = "--console" ]; then console=1; else args+=("$a"); fi
     done
+    cargs=()
+    for a in "${args[@]}"; do [ "$a" = "--bless" ] || cargs+=("$a"); done
     if [ "$console" = 1 ]; then
-      bash "$emu/tools/agent-cli.sh" check --out "$here/out/check" --dir "$here/tests/scenarios/carts" "${args[@]}"
+      bash "$emu/tools/agent-cli.sh" check --out "$here/out/check" --dir "$here/tests/scenarios/carts" "${cargs[@]}"
     else
-      cli check --out "$here/out/check" --dir "$here/tests/scenarios/carts" "${args[@]}" && \
-        cli check --out "$here/out/check" --dir "$here/tests/scenarios/open" "${args[@]}"
+      # Both folders run even if the first fails; the exit status is 1 if either failed.
+      rc=0
+      cli check --out "$here/out/check" --dir "$here/tests/scenarios/carts" "${cargs[@]}" || rc=1
+      cli check --out "$here/out/check" --dir "$here/tests/scenarios/open" "${args[@]}" || rc=1
+      exit "$rc"
     fi ;;
   run)
     name="$1"; shift

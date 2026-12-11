@@ -2,18 +2,21 @@
 
 ; ---------------------------------------------------------------- the queue
 ; Post event r0 with parameter r1. Carry clear: posted; set: the queue was full. Keeps every
-; register; safe from handlers (interrupts off while the queue changes).
+; register; safe from handlers (interrupts off while the queue changes). The entry at the
+; write pointer is written either way: a post into a full queue writes code and parameter
+; into the unused entry and moves neither pointer (spec 4.1; conformance/2f-wrap, 32-fullq).
+; The key scan, timers, A0, A5 and 22FA all post through here.
 event_post:
         push PS1
         di
         pushw rr2
         movw rr2, QUEUE_WRITE
+        movw @rr2, rr0          ; the event at the write pointer
         cmpw rr2, #QUEUE_END - 2
         br z, .wrap
         addw rr2, #2            ; rr2 = the write pointer after this event
         cmpw rr2, QUEUE_READ
         br z, .full
-        movw $FFFE(rr2), rr0    ; the event at the old write pointer
 .done:  movw QUEUE_WRITE, rr2
         popw rr2
         pop PS1
@@ -21,9 +24,7 @@ event_post:
         ret
 .wrap:  movw rr2, #QUEUE
         cmpw rr2, QUEUE_READ
-        br z, .full
-        movw QUEUE_END - 2, rr0
-        br .done
+        br nz, .done
 .full:  popw rr2
         pop PS1
         setc
@@ -135,36 +136,34 @@ svc_get_event:
 .again: bbc INPUT_FLAGS, #3, .take
         bbs INPUT_FLAGS, #6, .take
         bclr INPUT_FLAGS, #3
+        cyc 14                  ; timing parity (conformance/2f)
         call key_scan_rr0
-.take:  pushw rr8
-        pushw rr10
+.take:  cyc 18
+        pushw rr8
         push PS1
         di
         movw rr8, QUEUE_READ
-        movw rr10, QUEUE_WRITE
-        cmpw rr8, rr10
+        cmpw rr8, QUEUE_WRITE
         br z, .empty
         mov r0, (rr8)+
         mov r1, (rr8)+
         cmpw rr8, #QUEUE_END    ; carry comes back set, unless the read pointer wrapped
         br nz, .s
+        cyc 17
         movw rr8, #QUEUE
         movw QUEUE_READ, rr8
         pop PS1
-        popw rr10
         popw rr8
         popw rr2
         cmp r0, r0              ; zero set, carry clear, as the console leaves them on a wrap
         ret
 .s:     movw QUEUE_READ, rr8
         pop PS1
-        popw rr10
         popw rr8
         popw rr2
         setc
         ret
 .empty: pop PS1
-        popw rr10
         popw rr8
         bbs INPUT_FLAGS, #2, .none
         bbs SYS_FLAGS, #0, .again       ; a sample plays: no halt
@@ -183,7 +182,7 @@ svc_get_event:
         pop IE1
         pop IE0
         pop PS1
-        br .again
+        jmp .again
 .none:  popw rr0                ; drop the saved r2, r3: they stay as the scan left them
         clr r0
         clr r1

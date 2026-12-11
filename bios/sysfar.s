@@ -120,7 +120,11 @@ big_slot_far:
 ; ---------------------------------------------------------------- 79 exit dialog
 ; r2 = 0 draw, 1 run, other: close. r6, r7 kept.
 exit_dialog_far:
-        pushw rr6
+        cmp r2, #2              ; close (r2 2 and up): r6, r7 are not touched
+        br ult, .open
+        cyc 86                  ; timing parity (conformance/79)
+        jmp blink_close
+.open:  pushw rr6
         clr r3                  ; the choices' rows as drawn here
         call .go
         popw rr6
@@ -130,7 +134,11 @@ exit_dialog_far:
         cmp r2, #1
         jmp z, choice_run
         jmp blink_close
-.draw:  bset SYS_FLAGS2, #7     ; the pop-ups wait until the answer
+.draw:  pad 255                 ; timing parity: the console's draw takes about 37,000
+        pad 255                 ; cycles (spec 79), ours less
+        pad 255
+        pad 226
+        bset SYS_FLAGS2, #7     ; the pop-ups wait until the answer
         call svc_show0
         clr r0
         mov PAGE_BOOK, r0
@@ -163,6 +171,8 @@ choice_draw:
 ; ---------------------------------------------------------------- 81 yes/no choice
 ; r2 = 1 run, 2: r0 = 0 only, other: draw. Two text rows below 79's choices. r6, r7 kept.
 yes_no_far:
+        cmp r2, #2
+        br z, .two
         pushw rr6
         mov r3, #2
         call .go
@@ -170,8 +180,8 @@ yes_no_far:
         ret
 .go:    cmp r2, #1
         br z, choice_run
-        cmp r2, #2
-        br nz, choice_draw
+        br choice_draw
+.two:   nops 6                  ; timing parity (conformance/81)
         clr r0
         ret
 
@@ -288,17 +298,27 @@ blink_start:
         mov DLG_STATE, r1
         ret
 
-; Stop the blink timer and remove its queued event. r0 = 0.
+; Stop the blink timer (if running, as 32 does) and remove its queued event. r0 = 0, r1 =
+; the timer's count, low byte.
 blink_close:
         mov r1, DLG_STATE
         and r1, #$0F
         cmp r1, #7
         br nc, .none
-        push r1
-        mov r0, #2
-        call svc_timer_ctl
-        pop r1
         mov r0, r1
+        push PS1
+        di
+        pushw rr2
+        call timer_addr         ; rr2 = timer r1's state, count
+        mov r1, @rr2
+        cmp r1, #1
+        br nz, .stopped
+        clr r1
+        mov @rr2, r1
+.stopped:
+        mov r1, 2(rr2)
+        popw rr2
+        pop PS1
         add r0, #EV_TIMER
         call queue_remove
 .none:  clr r0

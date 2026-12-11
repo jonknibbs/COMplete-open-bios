@@ -245,4 +245,5 @@ svc_auto_off_off:
         bset SYS_FLAGS, #5
         ret
 svc_auto_off_reset:
+        pad 2                  ; timing parity (conformance/7f)
         jmp auto_off_reload

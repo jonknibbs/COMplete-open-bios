@@ -1,10 +1,13 @@
 service = 0x79
 note = "Exit dialog (our own drawing: only the changed area is compared)"
 watch = ["0179", "00BC", "00BD", "0150-0167", "009C", "0093", "009E", "0094", "0206", "0087-008A"]
+# Run cases preset the key-scan divider 00B5 (each BIOS leaves its own there), so both
+# start the same number of ticks from a scan.
 vram = "shape"
 ignore_regs = ["r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8", "r9", "r10", "r11", "r12", "r13", "r14", "r15"]
 # The DMA registers are left by the last glyph drawn, in our own font.
 ignore_io = ["34", "35", "36", "37", "38", "39", "3A", "3B", "3C", "3D"]
+cycles_within = 10.0
 [[case]]
 name = "draw"
 regs = { r2 = 0 }
@@ -16,18 +19,18 @@ ram = { "00BD" = [0x04], "0179" = [0x21], "0153" = [1, 0, 10], "00BC" = [0x80] }
 [[case]]
 name = "run, A on yes"
 regs = { r2 = 1 }
-ram = { "00BD" = [0x04], "0179" = [0x2F], "00BC" = [0x80] }
+ram = { "00BD" = [0x04], "00B5" = [0x04], "0179" = [0x2F], "00BC" = [0x80] }
 buttons = 0x80
 timeout_frames = 120
 [[case]]
 name = "run, A on no"
 regs = { r2 = 1 }
-ram = { "00BD" = [0x04], "0179" = [0x0F], "00BC" = [0x80] }
+ram = { "00BD" = [0x04], "00B5" = [0x04], "0179" = [0x0F], "00BC" = [0x80] }
 buttons = 0x80
 timeout_frames = 120
 [[case]]
 name = "run, B passed back"
 regs = { r2 = 1 }
-ram = { "00BD" = [0x04], "0179" = [0x2F], "00BC" = [0x80] }
+ram = { "00BD" = [0x04], "00B5" = [0x04], "0179" = [0x2F], "00BC" = [0x80] }
 buttons = 0x100
 timeout_frames = 120

@@ -11,6 +11,64 @@
         pop r0
         .endm
 
+; Waste about n cycles (to 1), keeping every register and flag; nothing for n = 0. For timing
+; parity where the spec gives a cost per unit of work (a character, a tile, a column).
+        .macro cyc n
+        .if (\n) >= 31
+        pad ((\n) - 21) / 10
+        nops (((\n) - 21) % 10) / 2
+        .else
+        nops (\n) / 2
+        .endif
+        .endm
+        .macro nops k
+        .if (\k) >= 1
+        nop
+        .endif
+        .if (\k) >= 2
+        nop
+        .endif
+        .if (\k) >= 3
+        nop
+        .endif
+        .if (\k) >= 4
+        nop
+        .endif
+        .if (\k) >= 5
+        nop
+        .endif
+        .if (\k) >= 6
+        nop
+        .endif
+        .if (\k) >= 7
+        nop
+        .endif
+        .if (\k) >= 8
+        nop
+        .endif
+        .if (\k) >= 9
+        nop
+        .endif
+        .if (\k) >= 10
+        nop
+        .endif
+        .if (\k) >= 11
+        nop
+        .endif
+        .if (\k) >= 12
+        nop
+        .endif
+        .if (\k) >= 13
+        nop
+        .endif
+        .if (\k) >= 14
+        nop
+        .endif
+        .if (\k) >= 15
+        nop
+        .endif
+        .endm
+
 ; ---------------------------------------------------------------- kernel RAM (spec 1.6)
 TEXT_COL = $0080                ; text cursor column, row
 TEXT_ROW = $0081

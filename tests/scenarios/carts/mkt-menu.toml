@@ -6,9 +6,7 @@ press = ["2200:a:5", "2450:right:5", "2500:right:5", "2560:a:5"]
 [[check]]
 frame = 1800  # title
 not_blank = true
-hash = "034873DF"
 
 [[check]]
 frame = 2900  # options
 not_blank = true
-hash = "18847A7C"

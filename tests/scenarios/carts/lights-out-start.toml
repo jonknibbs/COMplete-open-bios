@@ -5,10 +5,8 @@ tap = ["1200:30:40:60"]
 [[check]]
 frame = 1200  # the BIOS's menu
 not_blank = true
-hash = "AD20AC32"
 
 [[check]]
 frame = 2200  # the cart
 not_blank = true
 moving = 120
-hash = "5BF180C7"

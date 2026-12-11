@@ -3,14 +3,36 @@
 ; A glyph is one DMA from the font sheet (FONT_BANK) to a page, with DMPL set for that one DMA
 ; so glyph pen 0 draws the background colour and pen 3 the foreground (swapped for inverse).
 
+; Timing parity (docs/plan.md phase 5): cycles added so the costs scale as the console's
+; (spec, Text, Timing; conformance/01-0C): per inverse character, per wrap, per character
+; at a cell, and per single-character call.
+INV_PAD = 198
+WRAP_PAD = 0
+CELL_PAD = 151
+PUT_PAD = 30
+CUR_PAD = 78             ; the cursor (0D, 0E, 5A, 67, 68)
+CUR_RPAD = 20
+CUR_ON_PAD = 15
+CUR_OFF_PAD = 15
+BLINK_SET_PAD = 34
+BLINK_BLOCK_PAD = 16
+BLINK_OFF_PAD = 17
+
 ; ---------------------------------------------------------------- the glyph engine
 ; Draw character r2 with its top-left pixel at column r0, row r1 of page r3 (0 or other = 1);
 ; r4 = 0 normal, else inverse. Keeps every register.
 glyph_at:
         pushw rr0
         pushw rr2
-        pushw rr4
         pushw rr6
+        call glyph_core
+        popw rr6
+        popw rr2
+        popw rr0
+        ret
+
+; glyph_at's work: keeps r4, r5 and r8-r15; changes r0-r3, r6, r7.
+glyph_core:
         push DMPL
         mov DMY2, r0
         mov DMX2, r1
@@ -33,15 +55,16 @@ glyph_at:
         mov r1, r0
         and r0, #$C0
         and r1, #3
-        mov r5, #$83            ; opaque
+        mov r3, #$83            ; opaque
         cmp r4, #0
         br nz, .inverse
         cmp r1, #0              ; transparent only if 0093 bit 0 is clear and B = 0
         br nz, .pal
         bbs BLIT_DMC, #0, .pal
-        mov r5, #$82
+        mov r3, #$82
         br .pal
 .inverse:
+        cyc INV_PAD             ; timing parity: an inverse character costs more (spec, Text)
         mov r2, r0              ; pen 3 = B, pen 0 = F
         mov r0, r1
         swap r0
@@ -56,14 +79,10 @@ glyph_at:
         or r2, r0
         or r2, r1
         mov DMPL, r2
-        mov r0, r5
+        mov r0, r3
         call dma_run
         mov NEXT_CELL, CELL_H   ; 009A is left holding the cell height
         pop DMPL
-        popw rr6
-        popw rr4
-        popw rr2
-        popw rr0
         ret
 
 ; Where character r2 is on the font sheet: r0 = line, r1 = position. Changes r2, r6, r7.
@@ -150,34 +169,27 @@ cell_pixel:
 
 ; The text cursor in pixels: r0 = column, r1 = row. Changes r6, r7.
 cursor_pixel:
-        mov r0, TEXT_COL
-        mov r1, TEXT_ROW
-        call cell_pixel
+        clr r6
+        mov r7, TEXT_COL
+        mult rr6, CELL_W
+        mov r0, r7
         add r0, TEXT_WIN
+        clr r6
+        mov r7, TEXT_ROW
+        mult rr6, CELL_H
+        mov r1, r7
         add r1, TEXT_WIN + 1
         ret
 
 ; Advance cell r0, r1 in a window r2 x r3 pixels wide and high: next column, wrapping to the
-; next row at exactly W div w, and staying on the last row at exactly H div h. Keeps r2-r7.
+; next row at exactly W div w, and staying on the last row at exactly H div h (x div 0 = 0).
+; Keeps r2-r7.
 advance:
-        pushw rr4
+        pushw rr2
         pushw rr6
-        inc r0
-        mov r5, r2
-        mov r7, CELL_W
-        call quot
-        cmp r0, r5
-        br nz, .done
-        clr r0
-        inc r1
-        mov r5, r3
-        mov r7, CELL_H
-        call quot
-        cmp r1, r5
-        br nz, .done
-        dec r1
-.done:  popw rr6
-        popw rr4
+        call advance_core
+        popw rr6
+        popw rr2
         ret
 
 ; r5 = r5 div r7 (0 if r7 is 0). Changes r4, r6.
@@ -189,96 +201,129 @@ quot:   clr r4
 .zero:  clr r5
         ret
 
+; advance's work: changes r2, r3, r6, r7. q = W div w exactly when q w <= W < q w + w.
+advance_core:
+        inc r0
+        mov r7, r0
+        cmp CELL_W, #0
+        br z, .w0
+        clr r6
+        mult rr6, CELL_W        ; (column + 1) x w
+        cmp r6, #0
+        br nz, .done
+        cmp r2, r7
+        br ult, .done
+        sub r2, r7
+        cmp r2, CELL_W
+        br uge, .done
+.wrap:  cyc WRAP_PAD            ; timing parity: a wrap costs more (spec, Text)
+        clr r0
+        inc r1
+        mov r7, r1
+        cmp CELL_H, #0
+        br z, .h0
+        clr r6
+        mult rr6, CELL_H        ; (row + 1) x h
+        cmp r6, #0
+        br nz, .done
+        cmp r3, r7
+        br ult, .done
+        sub r3, r7
+        cmp r3, CELL_H
+        br uge, .done
+.last:  dec r1
+.done:  ret
+.w0:    cmp r0, #0
+        br z, .wrap
+        ret
+.h0:    cmp r1, #0
+        br z, .last
+        ret
+
 ; Draw r2 (r4 = inverse) at the text cursor on the drawing page (0206), then advance the
-; cursor. Keeps every register.
-put_at_cursor:
-        pushw rr0
-        pushw rr2
-        pushw rr6
+; cursor. Keeps r4, r5, r8-r15; changes r0-r3, r6, r7.
+cursor_put:
         call cursor_pixel
         mov r3, PAGE_BOOK
-        call glyph_at
+        call glyph_core
         mov r0, TEXT_COL
         mov r1, TEXT_ROW
         mov r2, TEXT_WIN + 2
         mov r3, TEXT_WIN + 3
-        call advance
+        call advance_core
         mov TEXT_COL, r0
         mov TEXT_ROW, r1
         bclr TEXT_FLAGS, #6
-        popw rr6
-        popw rr2
-        popw rr0
         ret
 
-; Draw r2 (r4 = inverse) at cell r0, r1 of the whole screen on the drawing page. r0, r1 come
-; back as the next cell, also left in 009A-009B. Keeps the other registers.
-put_at_cell:
-        pushw rr2
-        pushw rr6
-        call save_text
+; Draw r2 (r4 = inverse) at the screen cell in 009A-009B on the drawing page; 009A-009B
+; become the next cell. Keeps r4, r5, r8-r15; changes r0-r3, r6, r7.
+cell_put:
+        cyc CELL_PAD            ; timing parity: a character at a cell costs more (spec, Text)
+        movw TEXT_SAVE, TEXT_WIN        ; the window and cursor into 008B-0090
+        movw TEXT_SAVE + 2, TEXT_WIN + 2
+        movw TEXT_SAVE + 4, TEXT_COL
+        mov r0, NEXT_CELL
+        mov r1, NEXT_CELL + 1
         pushw rr0
         call cell_pixel
         mov r3, PAGE_BOOK
-        call glyph_at
+        call glyph_core
         popw rr0
         movw rr2, #$C8A0
-        call advance
+        call advance_core
         mov NEXT_CELL, r0
         mov NEXT_CELL + 1, r1
         bclr TEXT_FLAGS, #6
-        popw rr6
-        popw rr2
-        ret
-
-; The window and cursor into 008B-0090, as the services that draw at a cell keep them.
-save_text:
-        movw TEXT_SAVE, TEXT_WIN
-        movw TEXT_SAVE + 2, TEXT_WIN + 2
-        movw TEXT_SAVE + 4, TEXT_COL
         ret
 
 ; ---------------------------------------------------------------- 01-0C, 2A, 2B
 ; 01, 02: character r10 at the cursor (02 inverse).
 svc_put_char:
-        push r4
-        clr r4
         mov TEXT_SCRATCH + 1, #1
+        pushw rr4
+        clr r4
         br put_char
 svc_put_char_inv:
-        push r4
-        mov r4, #1
         mov TEXT_SCRATCH + 2, #1
+        pushw rr4
+        mov r4, #1
 put_char:
+        cyc PUT_PAD             ; timing parity
         mov TEXT_SCRATCH, #1
-        push r2
+        pushw rr0
+        pushw rr2
+        pushw rr6
         mov r2, r10
-        call put_at_cursor
-        pop r2
-        pop r4
+        call cursor_put
+put_done:
+        popw rr6
+        popw rr2
+        popw rr0
+        popw rr4
         ret
 
 ; 03, 04: character r10 at screen cell r8, r9 (04 inverse).
 svc_put_cell:
-        push r4
-        clr r4
         mov TEXT_SCRATCH + 3, #1
+        pushw rr4
+        clr r4
         br put_cell
 svc_put_cell_inv:
-        push r4
-        mov r4, #1
         mov TEXT_SCRATCH + 4, #1
+        pushw rr4
+        mov r4, #1
 put_cell:
+        cyc PUT_PAD             ; timing parity
         mov TEXT_SCRATCH, #1
         pushw rr0
-        push r2
-        movw rr0, rr8
+        pushw rr2
+        pushw rr6
+        mov NEXT_CELL, r8
+        mov NEXT_CELL + 1, r9
         mov r2, r10
-        call put_at_cell
-        pop r2
-        popw rr0
-        pop r4
-        ret
+        call cell_put
+        br put_done
 
 ; 05-0C: strings. r4 = inverse, r5 bit 0 = length in r14, bit 1 = at screen cell r8, r9.
 svc_string:
@@ -315,6 +360,7 @@ svc_string_cell_n_inv:
 string:
         pushw rr0
         pushw rr2
+        pushw rr6
         mov r2, #$FF            ; characters left: FF = until the 00
         bbc r5, #0, .left
         cmp r14, #0
@@ -323,7 +369,6 @@ string:
 .left:  mov TEXT_LEFT, r2
         bset TEXT_FLAGS, #6     ; stays set if nothing is drawn
         movw rr14, rr12         ; rr14 reads the string and ends past the last byte read
-        movw rr0, rr8
         bbc r5, #1, .loop
         mov NEXT_CELL, r8       ; 009A-009B start as the first cell
         mov NEXT_CELL + 1, r9
@@ -334,15 +379,17 @@ string:
         cmp r2, #0
         br z, .end
         bbs r5, #1, .cell
-        call put_at_cursor
+        call cursor_put
         br .count
-.cell:  call put_at_cell
-.count: cmp r3, #$FF
+.cell:  call cell_put
+.count: mov r3, TEXT_LEFT
+        cmp r3, #$FF
         br z, .loop
         dec r3
         mov TEXT_LEFT, r3
         br .loop
-.end:   popw rr2
+.end:   popw rr6
+        popw rr2
         popw rr0
         popw rr4
         ret
@@ -430,14 +477,6 @@ text_row_rect:
         mov r11, CELL_H
         ret
 
-; 14: clear to the end of the cursor's row.
-svc_clear_eol:
-        bset TEXT_FLAGS, #6
-        pushw rr12
-        pushw rr6
-        call rest_of_row
-        br clear_done
-
 ; 15: clear the window.
 svc_clear_window:
         call spin
@@ -449,23 +488,6 @@ svc_clear_window:
         movw rr10, TEXT_WIN + 2
         br clear_done
 
-; 16: clear to the end of the window.
-svc_clear_eow:
-        bset TEXT_FLAGS, #6
-        pushw rr12
-        pushw rr6
-        call rest_of_row
-        call clear_shown
-        mov r7, TEXT_ROW        ; then every row below the cursor's
-        inc r7
-        clr r6
-        mult rr6, CELL_H
-        mov r8, TEXT_WIN
-        mov r9, TEXT_WIN + 1
-        add r9, r7
-        mov r10, TEXT_WIN + 2
-        mov r11, TEXT_WIN + 3
-        sub r11, r7
 clear_done:
         call clear_shown
         popw rr6
@@ -483,83 +505,11 @@ svc_clear_shown:
         popw rr12
         ret
 
-; 12: scroll the window r9 text rows (0 = 256), up if r8 = 0, else down, waiting 10 timer
-; counts between steps. The copy is on page 0 over screen rows 0 .. H-1.
-svc_scroll:
-        bset TEXT_FLAGS, #6
-        pushw rr0
-        pushw rr2
-        pushw rr4
-        pushw rr6
-        pushw rr12
-        mov r0, #1
-        mov SCROLLING, r0
-        call cursor_off
-        mov r5, TEXT_WIN + 3    ; r4 = text rows in the window
-        mov r7, CELL_H
-        call quot
-        mov r4, r5
-        mov r2, r9              ; r2 = steps left
-        mov r3, r8              ; r3 = direction
-.step:  mov r5, r4              ; copy r4 - 1 rows, each one cell high
-        dec r5
-        br z, .copied
-        clr r1                  ; up: row k+1 to row k, k = 0 ..
-        cmp r3, #0
-        br z, .row
-        mov r1, r5              ; down: row k-1 to row k, k = last ..
-.row:   clr r6
-        mov r7, r1
-        mult rr6, CELL_H        ; r7 = row k in pixels
-        mov r0, TEXT_WIN
-        mov DMY1, r0
-        mov DMY2, r0
-        mov DMX2, r7
-        cmp r3, #0
-        br nz, .down
-        add r7, CELL_H
-        inc r1
-        br .copy
-.down:  sub r7, CELL_H
-        dec r1
-.copy:  mov DMX1, r7
-        mov r0, TEXT_WIN + 2
-        dec r0
-        mov DMDY, r0
-        mov r0, CELL_H
-        dec r0
-        mov DMDX, r0
-        clr DMVP
-        mov r0, #$81
-        call dma_run
-        dbnz r5, .row
-.copied:
-        clr r8                  ; clear the row left behind
-        cmp r3, #0
-        br nz, .clear
-        mov r8, r4
-        dec r8
-.clear: call text_row_rect
-        call clear_shown
-        dec r2
-        br z, .done
-        mov r0, #10             ; wait between steps, as 5E (r0 = low byte)
-        clr r1
-        call svc_system_delay
-        br .step
-.done:  clr r0
-        mov SCROLLING, r0
-        popw rr12
-        popw rr6
-        popw rr4
-        popw rr2
-        popw rr0
-        ret
-
 ; ---------------------------------------------------------------- fonts
 ; 18: font mode r8. Modes 0-2 are on the built-in sheet; 3 and up copy the descriptor 1A
 ; registered (read with MMU2 set to the bank saved with it).
 svc_font_mode:
+        pad 4                  ; timing parity (conformance/18)
         call font_mode
         bset TEXT_FLAGS, #6
         ret
@@ -612,6 +562,7 @@ font_mode:
 
 ; 1A: register the descriptor at rr10 (and the bank at MMU2) for font mode r8.
 svc_font_register:
+        pad 4                  ; timing parity (conformance/1a)
         pushw rr0
         push r2
         clr r0
@@ -655,27 +606,6 @@ svc_cursor:
         bclr TEXT_FLAGS, #6
         ret
 
-; 11: text window r8, r9, r10 x r11.
-svc_window:
-        mov TEXT_WIN, r8
-        mov TEXT_WIN + 1, r9
-        mov TEXT_WIN + 2, r10
-        mov TEXT_WIN + 3, r11
-        ret
-
-; 19: foreground colour: 009C bits 6-7 = r8 bits 0-1.
-svc_text_attr:
-        push r0
-        mov r0, r8
-        swap r0
-        sll r0
-        sll r0
-        and r0, #$C0
-        and TEXT_ATTR, #$3F
-        or TEXT_ATTR, r0
-        pop r0
-        ret
-
 ; 2D: background colour: 009C bits 0-1 = r8 (not masked).
 svc_text_back:
         and TEXT_ATTR, #$FC
@@ -699,7 +629,7 @@ svc_cell_to_pixel:
 
 ; ---------------------------------------------------------------- the cursor
 ; The cell under the cursor is kept on page 1 at column 168, row 128.
-; 68: save the cell at the cursor (page 0) there. 67: copy it back.
+; 68: save the cell at the cursor (page 0) there. 67: copy it back. Keep every register.
 svc_cursor_save:
         push r0
         mov r0, #2
@@ -708,6 +638,7 @@ svc_cursor_restore:
         push r0
         mov r0, #1
 cursor_copy:                    ; r0 = DMVP: 2 saves, 1 restores
+        cyc CUR_PAD             ; timing parity (conformance/67, 68)
         pushw rr6
         pushw rr2
         push r1
@@ -723,6 +654,7 @@ cursor_copy:                    ; r0 = DMVP: 2 saves, 1 restores
         mov DMX2, r7
         br .size
 .restore:
+        cyc CUR_RPAD
         mov DMY1, r6
         mov DMX1, r7
         mov DMY2, r0
@@ -741,52 +673,13 @@ cursor_copy:                    ; r0 = DMVP: 2 saves, 1 restores
         pop r0
         ret
 
-; 0D: cursor on (saves the cell; draws nothing).
-svc_cursor_on:
-        call spin
-        .db 3
-        bclr TEXT_FLAGS, #6
-        bset TEXT_FLAGS, #5
-        jmp svc_cursor_save
-
-; 0E: cursor off: puts the saved cell back if the cursor was on.
+; 0D, and 0E and 5A with the cursor on, run in kernel bank 5 (far2.s, the cursor); with the
+; cursor off, 0E and 5A return at once from here.
 svc_cursor_off:
 cursor_off:
-        bbc TEXT_FLAGS, #5, .no
-        bclr TEXT_FLAGS, #5
-        jmp svc_cursor_restore
-.no:    ret
-
-; 5A: blink: toggles 009D bit 6; set draws the cursor glyph over the saved cell, clear puts
-; the cell back.
-svc_cursor_blink:               ; (the spins and pads: timing parity)
-        bbc TEXT_FLAGS, #5, .no
-        xor TEXT_FLAGS, #$40
-        bbc TEXT_FLAGS, #6, .off
-        call svc_cursor_save
-        call spin
-        .db 3
-        pushw rr0
-        pushw rr2
-        pushw rr4
-        pushw rr6
-        mov r2, #$5F            ; underscore style: 5F normal
-        clr r4
-        bbs TEXT_FLAGS, #7, .draw
-        call spin
-        .db 4
-        mov r2, #$20            ; block style: a space, inverse
-        inc r4
-.draw:  call cursor_pixel
-        mov r3, PAGE_BOOK
-        call glyph_at
-        popw rr6
-        popw rr4
-        popw rr2
-        popw rr0
+        bbs TEXT_FLAGS, #5, svc_cursor_off_on
         ret
-.off:   call spin
-        .db 5
-        jmp svc_cursor_restore
-.no:    pad 11
+svc_cursor_blink:
+        bbs TEXT_FLAGS, #5, svc_blink_on
+        pad 11                  ; timing parity
         ret

@@ -7,4 +7,3 @@ press = ["1700:a:5"]
 [[check]]
 frame = 2400
 not_blank = true
-hash = "5E07F709"

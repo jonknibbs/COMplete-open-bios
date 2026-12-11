@@ -3,6 +3,20 @@
 
 far2_start:
 
+; Timing parity (docs/plan.md phase 5; conformance/*.toml): cycles added per unit of work.
+TILE_PAD = 99                   ; 1C, per tile
+FILL_PAD = 222                  ; 26, 27
+CWC_PAD = 324                   ; 69
+CWC_ROWS_PAD = 130              ; 69, the rows above (0088 not 0)
+CLC_PAD = 99                    ; 6A
+CLR_FILL_PAD = 112              ; 69, 6A, each rectangle not empty
+RLE_OTHER_PAD = 207             ; 70
+BLIT_OTHER_PAD = 95             ; 71
+WIN_PAD = 10                     ; 11
+ATTR_PAD = 0                    ; 19
+CEOL_PAD = 24                    ; 14
+CEOW_PAD = 336                    ; 16
+
 ; ================================================================ graphics (spec 6, Graphics)
 ; The services below draw with the DMA through dma_run (graphics.s, bank 2), which masks every
 ; interrupt but the DMA's for each transfer and restores the masks after it.
@@ -69,8 +83,11 @@ core:
         mov r8, r0
         mov r0, r9
         call dma_run
-        mov r0, r8
+        mov r0, CROSS_SLOT      ; cross-slot drawing armed (73): disarm it, swap slots back
+        cmp r0, #0
+        br z, .ran
         call slot_after
+.ran:   mov r0, r8
         pop DMPL
         and r7, #$C0
         pop r10
@@ -149,7 +166,8 @@ tile:
         cmp r4, r14
         br ule, .tw
         mov r4, r14
-.tw:    mov r7, ZP_TILE_FLAGS
+.tw:    cyc TILE_PAD            ; timing parity: about 600 cycles a tile (spec 1C)
+        mov r7, ZP_TILE_FLAGS
         call core               ; r2, r3 carry on from tile to tile when mirrored or flipped
         add r0, r4
         sub r14, r4
@@ -184,6 +202,7 @@ fill27:
         mov r4, r10
         mov r5, r12
 fill_wh:
+        cyc FILL_PAD            ; timing parity (conformance/26, 27)
         bset ZP_TEXT_FLAGS, #6
         mov r0, r8
         mov r1, r9
@@ -211,21 +230,21 @@ fill_wh:
 ; Column r8, row r9, width r10, height r11 of the shown page: copied to the hidden page with
 ; the pens reversed, then back (one column and one row less). Keeps every register.
 invert:
+        cyc 37                  ; timing parity (conformance/22)
         pushw rr0
         pushw rr2
         bset ZP_TEXT_FLAGS, #6
         mov ZP_BLIT_BANK, DMPL  ; 0091 = DMPL
-        mov r1, DMPL            ; r2 = DMPL with its four pens in reverse order
-        clr r2
-        mov r3, #4
-.rev:   sll r2
-        sll r2
-        mov r0, r1
-        and r0, #3
-        or r2, r0
-        srl r1
-        srl r1
-        dbnz r3, .rev
+        mov r1, DMPL            ; r2 = DMPL with its four pens in reverse order: swap the
+        swap r1                 ; nibbles, then the two pens within each
+        mov r2, r1
+        and r1, #$33
+        sll r1
+        sll r1
+        and r2, #$CC
+        srl r2
+        srl r2
+        or r2, r1
         mov DMY1, r8
         mov DMX1, r9
         mov DMY2, r8
@@ -415,6 +434,7 @@ page1_tiles:
 ; (column, row, width, height), as the console's BIOS leaves them (conformance/69.toml);
 ; other registers kept.
 clear_win_cursor:
+        cyc CWC_PAD             ; timing parity (conformance/69)
         pushw rr0
         pushw rr2
         pushw rr4
@@ -424,6 +444,7 @@ clear_win_cursor:
         mov r0, $88
         cmp r0, #0
         br z, cur_clear_done
+        cyc CWC_ROWS_PAD
         mov r0, $82
         mov r1, $83
         mov r4, $84
@@ -433,6 +454,7 @@ clear_win_cursor:
         call clear_cursor_rect
         br cur_clear_done
 clear_line_cursor:
+        cyc CLC_PAD             ; timing parity (conformance/6a)
         pushw rr0
         pushw rr2
         pushw rr4
@@ -461,18 +483,25 @@ clear_cursor_rect:              ; the rectangle is left in r8-r11, as the consol
         mov r10, r4
         mov r11, r5
         mov r7, #4              ; the shown page
-        jmp clear23
+        cmp r4, #0
+        br z, .skip
+        cmp r5, #0
+        br z, .skip
+        cyc CLR_FILL_PAD        ; timing parity: each rectangle filled (conformance/69, 6a)
+.skip:  jmp clear23
 
 ; ---------------------------------------------------------------- 56 draw compressed image
 ; Height r8, columns r9 (0: 256), flags r10, bank r11 (at MMU3, r11 + 1 at MMU4), data at
 ; rr12, destination column r14, row r15. Each column is decoded into FC00 and copied from
 ; there. Out: r8 = r9 = r11 = the column after the image, r12 = the height; others kept.
 rle:
+        cyc 120                 ; timing parity (conformance/56)
         pushw rr0
         pushw rr2
         pushw rr4
         pushw rr6
         push r13
+        push r14
         push MMU3
         push MMU4
         push DMPL
@@ -491,15 +520,22 @@ rle:
         and r0, #$0F
         br z, .pal
         cmp r0, #4
-        br uge, .black
+        br uge, .over
         mov r2, DMPL
 .shift: sll r2
         sll r2
         dbnz r0, .shift
         mov DMPL, r2
         br .pal
+.over:  cyc 130                 ; timing parity (conformance/56, a shift of 4 or more)
 .black: mov DMPL, #0
-.pal:   mov r1, r8              ; the height
+.pal:   mov r7, r14             ; r7 = the column
+        mov r14, #$85           ; r14 = DMC: extended RAM to VRAM, opaque
+        btst r10, #$06
+        br z, .opq
+        mov r14, #$84           ; flags bit 1 or 2: transparent
+.opq:   mov r1, r8              ; r1 = the height - 1
+        dec r1
         clr r11                 ; bytes a column: ceil(height / 4); height 0: 256
         cmp r8, #0
         br z, .n
@@ -509,7 +545,6 @@ rle:
         srl r11
         inc r11
 .n:     mov r5, r9              ; columns left (0: 256)
-        mov r7, r14             ; the column
         movw rr8, #0            ; bytes left in the current run
 .col:   movw rr2, #$FC00
         mov r4, r11
@@ -517,8 +552,10 @@ rle:
         or r0, r9
         br z, .code
         decw rr8                ; the run goes on (across columns too)
-        mov r0, r6
-        br .put
+        nops 3                  ; timing parity (conformance/56)
+        mov (rr2)+, r6
+        dbnz r4, .byte
+        br .colend
 .code:  mov r0, (rr12)+
         bbs r10, #3, .put       ; raw: every byte is data
         cmp r0, #$C0
@@ -537,23 +574,18 @@ rle:
         mov r6, r0
 .put:   mov (rr2)+, r0
         dbnz r4, .byte
+.colend:
         mov DMX1, #0            ; extended-RAM line F0 (FC00)
         mov DMY1, #$F0
         mov DMX2, r15
         mov DMY2, r7
-        mov r0, r1
-        dec r0
-        mov DMDX, r0
+        mov DMDX, r1
         mov DMDY, #0
         clr r0
         bbc r10, #0, .p0
         mov r0, #3
 .p0:    mov DMVP, r0
-        mov r0, #$85            ; extended RAM to VRAM, opaque
-        btst r10, #$06
-        br z, .opaque
-        mov r0, #$84
-.opaque:
+        mov r0, r14
         call dma_run
         inc r7
         dbnz r5, .col
@@ -561,6 +593,7 @@ rle:
         mov r9, r7
         mov r11, r7
         mov r12, r1
+        inc r12                 ; the height
         pop r0
         cmp r0, #0
         br z, .back
@@ -570,6 +603,7 @@ rle:
 .back:  pop DMPL
         pop MMU4
         pop MMU3
+        pop r14
         pop r13
         popw rr6
         popw rr4
@@ -577,14 +611,188 @@ rle:
         popw rr0
         ret
 
+; ---------------------------------------------------------------- 12 scroll (text.s helpers)
+; 12: scroll the window r9 text rows (0 = 256), up if r8 = 0, else down, waiting 10 timer
+; counts between steps. The copy is on page 0 over screen rows 0 .. H-1.
+scroll:
+        bset TEXT_FLAGS, #6
+        pushw rr0
+        pushw rr2
+        pushw rr4
+        pushw rr6
+        pushw rr12
+        mov r0, #1
+        mov SCROLLING, r0
+        call cursor_off         ; text.s (bank 2)
+        mov r5, TEXT_WIN + 3    ; r4 = text rows in the window
+        mov r7, CELL_H
+        call quot
+        mov r4, r5
+        mov r2, r9              ; r2 = steps left
+        mov r3, r8              ; r3 = direction
+.step:  mov r5, r4              ; copy r4 - 1 rows, each one cell high
+        dec r5
+        br z, .copied
+        clr r1                  ; up: row k+1 to row k, k = 0 ..
+        cmp r3, #0
+        br z, .row
+        mov r1, r5              ; down: row k-1 to row k, k = last ..
+.row:   clr r6
+        mov r7, r1
+        mult rr6, CELL_H        ; r7 = row k in pixels
+        mov r0, TEXT_WIN
+        mov DMY1, r0
+        mov DMY2, r0
+        mov DMX2, r7
+        cmp r3, #0
+        br nz, .down
+        add r7, CELL_H
+        inc r1
+        br .copy
+.down:  sub r7, CELL_H
+        dec r1
+.copy:  mov DMX1, r7
+        mov r0, TEXT_WIN + 2
+        dec r0
+        mov DMDY, r0
+        mov r0, CELL_H
+        dec r0
+        mov DMDX, r0
+        clr DMVP
+        mov r0, #$81
+        call dma_run
+        dbnz r5, .row
+.copied:
+        clr r8                  ; clear the row left behind
+        cmp r3, #0
+        br nz, .clear
+        mov r8, r4
+        dec r8
+.clear: call text_row_rect
+        call clear_shown
+        dec r2
+        br z, .done
+        mov r0, #10             ; wait between steps, as 5E (r0 = low byte)
+        clr r1
+        call svc_system_delay
+        br .step
+.done:  clr r0
+        mov SCROLLING, r0
+        popw rr12
+        popw rr6
+        popw rr4
+        popw rr2
+        popw rr0
+        ret
+
+; ---------------------------------------------------------------- text state and clears (text.s)
+; 11: text window r8, r9, r10 x r11.
+text_window:
+        cyc WIN_PAD             ; timing parity (conformance/11)
+        mov TEXT_WIN, r8
+        mov TEXT_WIN + 1, r9
+        mov TEXT_WIN + 2, r10
+        mov TEXT_WIN + 3, r11
+        ret
+
+; 19: foreground colour: 009C bits 6-7 = r8 bits 0-1.
+text_attr:
+        cyc ATTR_PAD            ; timing parity (conformance/19)
+        push r0
+        mov r0, r8
+        swap r0
+        sll r0
+        sll r0
+        and r0, #$C0
+        and TEXT_ATTR, #$3F
+        or TEXT_ATTR, r0
+        pop r0
+        ret
+
+; 14: clear to the end of the cursor's row.
+clear_eol:
+        cyc CEOL_PAD            ; timing parity (conformance/14)
+        bset TEXT_FLAGS, #6
+        pushw rr12
+        pushw rr6
+        call rest_of_row
+        jmp clear_done          ; text.s (bank 2)
+
+; 16: clear to the end of the window.
+clear_eow:
+        cyc CEOW_PAD            ; timing parity (conformance/16)
+        bset TEXT_FLAGS, #6
+        pushw rr12
+        pushw rr6
+        call rest_of_row
+        call clear_shown
+        mov r7, TEXT_ROW        ; then every row below the cursor's
+        inc r7
+        clr r6
+        mult rr6, CELL_H
+        mov r8, TEXT_WIN
+        mov r9, TEXT_WIN + 1
+        add r9, r7
+        mov r10, TEXT_WIN + 2
+        mov r11, TEXT_WIN + 3
+        sub r11, r7
+        jmp clear_done          ; text.s (bank 2)
+
+; ---------------------------------------------------------------- the cursor (text.s)
+; The cell under the cursor is kept on page 1 at column 168, row 128.
+; 67 and 68 (svc_cursor_restore, svc_cursor_save) are in text.s, in bank 2.
+
+; 0D: cursor on (saves the cell; draws nothing).
+cursor_on:
+        cyc CUR_ON_PAD
+        bclr TEXT_FLAGS, #6
+        bset TEXT_FLAGS, #5
+        jmp svc_cursor_save
+
+; 0E with the cursor on: puts the saved cell back.
+cursor_off_on:
+        bclr TEXT_FLAGS, #5
+        cyc CUR_OFF_PAD
+        jmp svc_cursor_restore
+
+; 5A with the cursor on: toggles 009D bit 6; set draws the cursor glyph over the saved cell,
+; clear puts the cell back. (The cyc lines: timing parity.)
+blink_on:
+        xor TEXT_FLAGS, #$40
+        bbc TEXT_FLAGS, #6, .off
+        call svc_cursor_save
+        cyc BLINK_SET_PAD
+        pushw rr0
+        pushw rr2
+        pushw rr4
+        pushw rr6
+        mov r2, #$5F            ; underscore style: 5F normal
+        clr r4
+        bbs TEXT_FLAGS, #7, .draw
+        cyc BLINK_BLOCK_PAD
+        mov r2, #$20            ; block style: a space, inverse
+        inc r4
+.draw:  call cursor_pixel
+        mov r3, PAGE_BOOK
+        call glyph_at
+        popw rr6
+        popw rr4
+        popw rr2
+        popw rr0
+        ret
+.off:   cyc BLINK_OFF_PAD
+        jmp svc_cursor_restore
+
 ; ---------------------------------------------------------------- 70, 71 other-slot images
 ; 56 / 1D with the image read from the other cartridge slot.
 rle_other:
+        cyc RLE_OTHER_PAD       ; timing parity (conformance/70)
         xor P3, #$C0
         call rle
         xor P3, #$C0
         ret
 blit_other:
+        cyc BLIT_OTHER_PAD      ; timing parity (conformance/71)
         xor P3, #$C0
         call svc_blit
         xor P3, #$C0

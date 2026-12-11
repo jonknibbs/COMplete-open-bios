@@ -94,6 +94,7 @@ svc_power_off:
 ; 43, 46: r0 = the byte at rr8 with bank r10 mapped in the window holding rr8: MMU3 for
 ; 6000-7FFF, MMU4 for any other address. The MMU is put back.
 svc_far_read:
+        pad 5                  ; timing parity (conformance/43, 46)
         mov r0, r8
         and r0, #$E0
         cmp r0, #$60
@@ -113,12 +114,14 @@ svc_far_read:
 ; rr2; at the window's end the copy goes on at its start with the next bank. Keeps every
 ; register.
 svc_far_copy:
+        pad 1                   ; timing parity (spec 47: about 330 plus 46 a byte)
         pushw rr0
         pushw rr2
         pushw rr8
         pushw rr10
         push MMU3
         push MMU4
+        mov r1, r11             ; bytes left (0: 256)
 .map:   mov r0, r8
         and r0, #$E0
         cmp r0, #$60
@@ -128,15 +131,16 @@ svc_far_copy:
 .m4:    mov MMU4, r10
 .byte:  mov r0, (rr8)+
         mov (rr2)+, r0
-        dec r11
-        br z, .done
-        mov r0, r8
+        cmp r9, #0              ; at the window's end?
+        br z, .edge
+.next:  dbnz r1, .byte
+        br .done
+.edge:  mov r0, r8
         and r0, #$1F
-        or r0, r9
-        br nz, .byte
+        br nz, .next
         subw rr8, #$2000
         inc r10
-        br .map
+        dbnz r1, .map
 .done:  pop MMU4
         pop MMU3
         popw rr10
@@ -149,7 +153,7 @@ svc_far_copy:
 ; any other code: nothing, carry clear.
 svc_sys_keys:
         cmp r0, #EV_POWER
-        br z, svc_power_off
+        jmp z, svc_power_off
         cmp r0, #$89
         br z, .far
         cmp r0, #$8A

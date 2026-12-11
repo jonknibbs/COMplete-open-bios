@@ -8,4 +8,3 @@ press = ["2400:a:5", "2700:a:5", "3000:a:5", "3300:a:5", "3600:a:5"]
 frame = 3800  # in play
 not_blank = true
 moving = 10
-hash = "5BB715E2"
