@@ -177,16 +177,25 @@ pub fn encode(pcm: &[f64]) -> Vec<u8> {
     }
 }
 
-/// `encode` to exactly L = `len`: the sound cut or padded with silence to fit, behind the
+/// `encode` to exactly L = `len`: the sound cut or padded with silence (80) to fit, behind the
 /// shortest lead-in (4 to 6 codes) that exists for that L. Its level may swing as far as the
 /// sound itself (the click is a burst: a cart's own player starts it with a sharper edge).
-pub fn encode_len(pcm: &[f64], len: usize) -> Vec<u8> {
+/// The last `FADE` levels blend from the sound to `end`, and the 6 codes after them hold `end`:
+/// the level the player stops at.
+pub fn encode_len(pcm: &[f64], len: usize, end: u8) -> Vec<u8> {
     let level = |x: f64| (128.0 + x.clamp(-1.0, 1.0) * 110.0).round() as u8;
     for k in LEAD..=LEAD + 2 {
         if let Some((lead, v, s)) = lead_in_n(len as u8, k, 0x7E) {
             let mut t: Vec<u8> = pcm.iter().map(|&x| level(x)).collect();
-            t.resize(2 * (len - 3) - k, 0x80);
-            t.extend([0x80u8; 6]);
+            let n = 2 * (len - 3) - k;
+            t.resize(n, 0x80);
+            let m = FADE.min(n);
+            for i in 0..m {
+                let f = (i + 1) as f64 / m as f64;
+                let j = n - m + i;
+                t[j] = (f64::from(t[j]) * (1.0 - f) + f64::from(end) * f).round() as u8;
+            }
+            t.extend([end; 6]);
             return assemble(len, lead, &t, v, s);
         }
     }
@@ -226,11 +235,19 @@ pub fn click() -> Vec<u8> {
         let env = (-t / 0.004).exp();
         env * (0.55 * (std::f64::consts::TAU * 1800.0 * t).sin() + 0.35 * noise.next())
     });
-    encode_len(&pcm, CLICK_L)
+    encode_len(&pcm, CLICK_L, CLICK_END)
 }
 
 /// The click's L (spec 2.5, the launch: *N* = 638, *L* = 319).
 const CLICK_L: usize = 319;
+
+/// The level the click ends at. The stop ramps the DAC down from it at 32 cycles a step (spec
+/// 6, 34 mode 0), and the two early ticks after the click come once the ramp is done: spec 2.5's
+/// launch table has them at +1,572 and +1,758 after the restart.
+const CLICK_END: u8 = 0x26;
+
+/// Codes over which a fixed-length sample glides to its end level (`encode_len`).
+const FADE: usize = 160;
 
 /// A short rising blip (kernel 16:1023): 60 ms, a sweep from 700 to 1400 Hz.
 pub fn blip() -> Vec<u8> {
@@ -399,7 +416,8 @@ mod tests {
     fn samples_start_the_same_under_both_start_ups() {
         // Decode each of our samples as the BIOS player does (state byte 7F) and as a cart's
         // own player does (state byte = L's low byte): after the lead-in the levels agree, and
-        // both end at silence, so neither start-up leaves a DC offset under the sound.
+        // both end at the same level (silence, or the click's stop-ramp level), so neither
+        // start-up leaves a DC offset under the sound.
         let t = decode_table();
         for (name, s) in [("click", click()), ("blip", blip()), ("chime", chime())] {
             let l = (usize::from(s[0]) << 16) | (usize::from(s[1]) << 8) | usize::from(s[2]);
@@ -418,7 +436,8 @@ mod tests {
                 assert!(v.abs_diff(0x80) <= swing, "{name}: lead-in level {i} = {v:02X}");
             }
             let end = *bios.last().unwrap();
-            assert!(end.abs_diff(0x80) <= 4, "{name}: ends at {end:02X}");
+            let want = if name == "click" { CLICK_END } else { 0x80 }; // the click: its stop ramp
+            assert!(end.abs_diff(want) <= 4, "{name}: ends at {end:02X}");
         }
     }
 
