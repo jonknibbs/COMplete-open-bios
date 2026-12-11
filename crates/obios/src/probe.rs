@@ -350,18 +350,63 @@ fn runs_named(changes: &[(u16, u8)], prefix: &str) -> BTreeMap<String, String> {
     out
 }
 
-pub fn run(name: &str, def: &Def, bios: Bios, probe: &Probe) -> Result<Results, String> {
+/// Boot `bios` with the probe cart and save the state every case of every probe starts from.
+/// Booting is most of a probe's time (the BIOS's launch runs about as long as the console's),
+/// so a run of many probes boots once and starts each probe from this state.
+pub fn boot_state(bios: &Bios, probe: &Probe) -> Result<Vec<u8>, String> {
+    Ok(boot(bios.clone(), probe)?.save_state())
+}
+
+/// A machine with `bios` and the probe cart, in the state `boot_state` saved. Fails if the
+/// state was saved with another BIOS or probe cart (gc-core checks both).
+fn start(bios: &Bios, probe: &Probe, state: &[u8]) -> Result<System, String> {
+    let mut sys = System::new(bios.clone());
+    sys.insert_cart(0, Cart::from_bytes(&probe.rom).map_err(|e| format!("{e:?}"))?);
+    sys.load_state(state).map_err(|e| format!("{e:?}"))?;
+    Ok(sys)
+}
+
+/// `boot_state`, kept between runs in `path`. The file is used only if gc-core accepts it for
+/// this BIOS and probe cart and it was written by this build of obios (a new emulator could boot
+/// differently); otherwise the BIOS is booted and the file written again.
+pub fn cached_boot_state(bios: &Bios, probe: &Probe, path: &std::path::Path) -> Result<Vec<u8>, String> {
+    let stamp = std::env::current_exe()
+        .and_then(std::fs::metadata)
+        .and_then(|m| m.modified())
+        .ok()
+        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+        .map_or(0, |d| d.as_nanos() as u64)
+        .to_le_bytes();
+    if let Ok(file) = std::fs::read(path)
+        && let Some(state) = file.strip_prefix(&stamp[..])
+        && stamp != [0; 8]
+        && start(bios, probe, state).is_ok()
+    {
+        return Ok(state.to_vec());
+    }
+    let state = boot_state(bios, probe)?;
+    // Written whole and renamed, so a run alongside never reads half a file.
+    let tmp = path.with_extension(format!("tmp{}", std::process::id()));
+    let mut file = stamp.to_vec();
+    file.extend_from_slice(&state);
+    if std::fs::write(&tmp, &file).is_err() || std::fs::rename(&tmp, path).is_err() {
+        let _ = std::fs::remove_file(&tmp);
+    }
+    Ok(state)
+}
+
+/// Run a probe's cases under `bios`, each from `state` (`boot_state`).
+pub fn run(name: &str, def: &Def, bios: &Bios, probe: &Probe, state: &[u8]) -> Result<Results, String> {
     let watch = def.watch.iter().map(|s| parse_range(s)).collect::<Result<Vec<_>, _>>()?;
     let watch_rf = def.watch_regfile.iter().map(|s| parse_range(s)).collect::<Result<Vec<_>, _>>()?;
     let rf_size = gc_core::cpu::REGISTER_RAM_SIZE as u16;
     if watch_rf.iter().any(|&(_, b)| b >= rf_size) {
         return Err(format!("watch_regfile: the register file ends at {:03X}", rf_size - 1));
     }
-    let mut sys = boot(bios, probe)?;
-    let snapshot = sys.save_state();
+    let mut sys = start(bios, probe, state)?;
     let mut cases = Vec::new();
     for case in &def.cases {
-        sys.load_state(&snapshot).map_err(|e| format!("{e:?}"))?;
+        sys.load_state(state).map_err(|e| format!("{e:?}"))?;
         sys.set_breakpoints(vec![]);
         // Registers the case doesn't set hold A0-AF, so a clobbered one shows.
         let mut regs: [u8; 16] = std::array::from_fn(|n| 0xA0 + n as u8);

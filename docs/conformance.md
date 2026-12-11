@@ -21,6 +21,21 @@ service groups. A service is a plain subroutine: the dispatcher restores the cal
 and returns to the cart. Service code outside kernel bank 2 lives in banks 5-8 and runs at
 MMU2 through a `far2` stub (`gate.s`); bank 3 holds the BIOS's own screens.
 
+## One test round
+
+```sh
+bash tools/test.sh [--scenarios] [--smoke] [--all] [PROBE...]
+```
+
+Builds, then runs `conform` and `check` (the named probes, or all of them) and reports the
+cycles. It prints one line per stage when everything passes, and only the failing lines (at
+most 30 per stage) when something fails. Each stage's full output is in `target/test/`,
+overwritten by the next run. With probes named, the cycle report lists those probes' cases
+that differ from the console at all. With none named, it gives only the count of cases off by
+more than 10%. The cycle report never fails the run. `--scenarios` adds this repo's
+scenarios, `--smoke` the smoke baseline and `--all` both. Without those, a full run takes a
+second or two. Prefer it to running the commands below one by one: its output is short.
+
 ## Conformance probes
 
 A probe calls one service with a list of argument sets and records what a cart can see
@@ -35,9 +50,17 @@ the gate, exactly as a cart does.
 
 ```sh
 ./target/release/obios record NAME     # under the console's BIOS (its dumps, found as gc-cli finds them)
-./target/release/obios conform [NAME]  # under ours, compared with conformance/; exit 1 on a difference
+./target/release/obios conform [--cycles PCT] [NAME]  # under ours, compared with conformance/; exit 1 on a difference
 ./target/release/obios show NAME       # ours, printed
 ```
+
+`obios` boots the BIOS with the probe cart once per run and starts every probe from that
+state, running the probes in parallel (one thread per core; `OBIOS_JOBS=N` sets how many).
+The output is in the same order either way. For the open BIOS the booted state is also kept in
+`target/obios-boot.state`. It is used again only for the same BIOS images, the same probe cart
+and the same build of `obios`; otherwise the BIOS is booted again. The console BIOS's state is
+never written to disk. `conform --cycles PCT` also prints the cycle report (`obios cycles`
+below) from the same run, after the pass/fail summary, without changing the exit status.
 
 Each case starts from the same machine state: the probe cart running, the cart's RAM
 (`E100-F7FF`) cleared, the save records (`FC60-FEDF`) all `FF`, VRAM cleared, and registers the

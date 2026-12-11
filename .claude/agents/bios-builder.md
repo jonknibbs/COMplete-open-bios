@@ -27,8 +27,9 @@ assembler docs (`../Game.com development tooling/docs/assembly.md`) and the emul
 1. Read the spec entries for your task and the probe results for them.
 2. Write the code in the matching `bios/` file. Keep to the cart-facing conventions in the spec
    (registers preserved, carry, interrupt masking, banks restored).
-3. Build the images and run the conformance probes for the services you touched. Report each
-   difference you could not resolve.
+3. Build the images and run the conformance probes for the services you touched with
+   `bash tools/test.sh PROBE...`, which prints only what fails (full output in `target/test/`).
+   Report each difference you could not resolve.
 4. Add a line to `docs/provenance.md`: date, "build", what you read, what you changed.
 5. Never commit, and never bless or re-record the real BIOS's conformance results.
 
