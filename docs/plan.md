@@ -209,8 +209,10 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
   +1,572 and +1,758).
   Profiles (not re-run since `ba92e4f`): Batman 27.7 against 28.7 and Sonic Jam 8.4 against 8.5,
   within 4%; every other cart within 10% except Mortal Kombat Trilogy (-19%) and Williams Arcade
-  Classics (-37%). `tools/profile.sh` needs no offset. `tools/smoke-compare.sh` (not re-run since
-  `ba92e4f`): 12 of 23 carts end on identical final frames.
+  Classics (-37%). `tools/profile.sh` needs no offset. `tools/smoke-compare.sh` (2026-12-11,
+  after `4754b8b`): 13 of 23 carts end on identical final frames (Jeopardy! joined). The ten
+  that differ: Centipede, Duke Nukem 3D, Frogger, Game.com Internet, Indy 500, Lights Out, The
+  Lost World, Mortal Kombat Trilogy, Quiz Wiz and Williams Arcade Classics.
   The first single-frame difference from the console's BIOS is now at Williams frame 2059,
   Centipede 2085 (was 1584) and Mortal Kombat Trilogy 2412 (unchanged). Williams differs in
   single frames at 2059, 2105, 2196, 2249, 2284, 2302, 2337 and 2390. From 2431 only a 7x7-pixel
@@ -306,12 +308,13 @@ Open items:
   cycles is still unmeasured.
 - Code-review note, not changed: `00A8` bit 1 is cleared after `SGDA` = `88` rather than before
   `SGC` = `8B`. Carts cannot see the difference.
-- Smoke against the dumps: 12 of 23 carts identical; Indy, Mortal Kombat Trilogy and Williams
+- Smoke against the dumps: 13 of 23 carts identical; Indy, Mortal Kombat Trilogy and Williams
   diverge in gameplay (phase 5).
-- The smoke baseline `tests/smoke-open.tsv` is stale: about 16 carts differ from it, mostly from
-  commits between 15:02 and 19:23. The click and ramp commits changed the final screens of Mortal
-  Kombat Trilogy and Williams Arcade Classics. Check that each difference is expected, then
-  re-bless (`bash tools/carts.sh smoke --bless`). Not re-blessed yet.
+- The smoke baseline `tests/smoke-open.tsv` was re-blessed on 2026-12-11 after `4754b8b`. Six
+  carts' final frames changed (Centipede, Frogger, Jeopardy!, The Lost World, Mortal Kombat
+  Trilogy, Williams). All six differed from the console's BIOS before, Jeopardy! now matches it,
+  and every final frame is ordinary gameplay or a menu. The rest moved by a frame or two in
+  their distinct-frame count.
 
 ## 6. Better than the original
 
