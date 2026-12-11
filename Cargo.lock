@@ -19,6 +19,15 @@ version = "0.1.0"
 source = "git+https://github.com/jonknibbs/COMplete?tag=v0.1.0#4e2c908b23152c818b77c3947bfa14f65cb13dcb"
 
 [[package]]
+name = "gc-host"
+version = "0.1.0"
+source = "git+https://github.com/jonknibbs/COMplete?tag=v0.1.0#4e2c908b23152c818b77c3947bfa14f65cb13dcb"
+dependencies = [
+ "gc-core",
+ "toml_edit",
+]
+
+[[package]]
 name = "gc-pack"
 version = "0.1.0"
 source = "git+https://github.com/jonknibbs/gamecom-studio?rev=100f6e796f2db8cb2afc58d43b3f395798212060#100f6e796f2db8cb2afc58d43b3f395798212060"
@@ -40,6 +49,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "memchr"
+version = "2.8.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
+
+[[package]]
 name = "obios"
 version = "0.1.0"
 dependencies = [
@@ -48,6 +63,14 @@ dependencies = [
  "gc-pack",
  "serde",
  "toml",
+]
+
+[[package]]
+name = "online"
+version = "0.1.0"
+dependencies = [
+ "gc-core",
+ "gc-host",
 ]
 
 [[package]]
@@ -143,6 +166,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "toml_edit"
+version = "0.25.21+spec-1.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "88497dab46de5bf343ec66b05c251e48c6213f3e9170c70a70a823f7abe886a4"
+dependencies = [
+ "indexmap",
+ "toml_datetime",
+ "toml_parser",
+ "toml_writer",
+ "winnow",
+]
+
+[[package]]
 name = "toml_parser"
 version = "1.1.7+spec-1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -168,3 +204,6 @@ name = "winnow"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8c3b93199df0ab874cdf0c6a94f0a0dc3423fe41f1cafb62b8bd7b1deb277aef"
+dependencies = [
+ "memchr",
+]

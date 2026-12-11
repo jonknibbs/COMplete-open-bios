@@ -11,6 +11,8 @@ license = "MIT"
 [workspace.dependencies]
 # The emulator, COMplete, pinned to a release, as the studio pins it.
 gc-core = { git = "https://github.com/jonknibbs/COMplete", tag = "v0.1.0" }
+# Its host side: the Hayes modem the score service answers behind (crates/online).
+gc-host = { git = "https://github.com/jonknibbs/COMplete", tag = "v0.1.0" }
 # The studio's assembler and cart packer, which build the BIOS and the probe cart.
 gc-asm = { git = "https://github.com/jonknibbs/gamecom-studio", rev = "100f6e796f2db8cb2afc58d43b3f395798212060" }
 gc-pack = { git = "https://github.com/jonknibbs/gamecom-studio", rev = "100f6e796f2db8cb2afc58d43b3f395798212060" }
