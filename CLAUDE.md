@@ -48,6 +48,15 @@ compare bytes. No other session or agent here may.
   main session, and is deleted when the task ends unless the user asked to keep it. Built images
   go in `out/` (git-ignored). Nothing is left in other repos.
 
+## Tests
+
+- `tools/test.sh` runs a test round (see its header for the options).
+- While working on a change, run only the tests it touches: name the probes it affects, and
+  leave scenarios and smoke for when the change could reach them. The full round (`--all`) is
+  for before a commit.
+- Just before each commit, review the tests for ways to make them faster (share a boot, run in
+  parallel, trim what they repeat), and suggest or make the fix.
+
 ## Repo
 
 - No console dumps or cart images are committed (`.gitignore`).
