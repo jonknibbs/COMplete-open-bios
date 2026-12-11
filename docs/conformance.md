@@ -72,6 +72,8 @@ and `34`); their expectations come from the spec, not from the console.
 bash tools/carts.sh smoke [--frames N --sheet out/x.png]   # every cart under our images
 bash tools/carts.sh smoke --bless                          # re-record our baseline
 bash tools/carts.sh check [SCENARIO...]                    # the emulator's scenarios
+bash tools/carts.sh scenarios [--bless|--console] [NAME...]  # this repo's tests/scenarios
+bash tools/profile.sh [--images DIR] [--offset N]           # pacing under both BIOSes
 bash tools/carts.sh run FRAGMENT [run args]                # one cart
 ```
 
@@ -80,6 +82,13 @@ BIOS at the default frames and input. It prints only the carts that differ and e
 differ. `--bless` rewrites the baseline; the script handles it itself, so gc-cli never writes the
 emulator repo's baseline (recorded under the console's BIOS). A run with other frames or input
 is not compared with the baseline.
+
+`scenarios` runs this repo's own scenarios: `tests/scenarios/carts/` (no screen hashes, so they
+run under either BIOS; `--console` runs them under the console's) and `tests/scenarios/open/`
+(the shell and apps under ours, with hashes; `--bless` rewrites only these files). Failure
+images go to `out/check/`. `profile.sh` compares every cart's pacing (flips per second, irq
+time, late flips) under the two BIOSes from gc-cli's `profile --all-carts` summary rows, keeping
+only aggregates; our run is moved by the 64-frame launch offset (`--offset`).
 
 The script builds the images and makes `out/roms-PID/` (one per run, removed after) holding
 them and links to the carts (never the BIOS dumps), then runs the emulator's gc-cli through its

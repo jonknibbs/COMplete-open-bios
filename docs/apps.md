@@ -126,7 +126,8 @@ first, then do what they always do. A row with your initials is marked `<`.
 Carts' scores go up with the initials last entered (`FEE4`), because a save record has no
 name. Mines' top 5 go up with their own. The service and its protocol are ours: nothing like
 this existed for the console. An emulator session or a server has to provide the service
-side; the emulator's mock online service doesn't have it yet. Under that service, the
+side: `crates/online` is ours (`cargo run -p online -- test` runs it behind the emulator's
+modem, end to end). The emulator's own mock online service doesn't speak it; under that one the
 console waits 10 seconds, then says "No score service there".
 
 **The call.** The console sends `ATZ`, waits half a second, sends `ATDT0` (the number doesn't

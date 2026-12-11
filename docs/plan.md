@@ -1,7 +1,7 @@
 # A full open BIOS: plan
 
-Status (2026-12-11): phases 0-8 are built, on `main`. Phases 0-3 are done; 7 is built and
-needs a hand check; 4, 5, 6 and 8 are partly done or still to confirm. The ten spec questions
+Status (2026-12-11): phases 0-8 are built, on `main`. Phases 0-4 are done; 7's done-when holds
+in a scenario and needs a hand check; 5, 6 and 8 are partly done. The ten spec questions
 answered on 2026-12-10 are built in (phase 1). Section 5 has each phase's status and the open
 items. The plan moved here from the emulator repo (COMplete) so
 the BIOS work stays separate from it.
@@ -120,15 +120,21 @@ new tag there). It:
 3. Runs the same probe under the open BIOS and diffs.
 
 Built: the `obios` tool (`crates/obios`) has `build`, `record`, `conform`, `show` and `check`,
-and `docs/conformance.md` says how to use them. `conform` passes all 112 recorded probes under
-our BIOS. `check` runs the extension probes `ext-85` to `ext-89` (`docs/extensions.md`), which
-have no console results to record. `tools/carts.sh` runs the carts under our images.
+and `docs/conformance.md` says how to use them. `conform` passes the recorded probes under our
+BIOS except `2f-wrap` and `32-fullq` (a post into a full queue, in progress). `check` runs the
+extension probes `ext-85` to `ext-89` (`docs/extensions.md`), which have no console results to
+record, and the checks `ext-33-bank38`, `ext-34-bank38` and `ext-4c-dates`. `tools/carts.sh`
+runs the carts under our images.
 
 Some services have state (timers, the event queue, UART, sound), so a probe can also be a
 script: call, wait N frames, call, press a key, call. The scenario format may do for those.
 
-Beyond the per-service probes, the end-to-end test is the 24 carts: every scenario and every
-smoke run passes under both BIOSes, with the same frames where the BIOS is not on screen.
+Beyond the per-service probes, the end-to-end tests are the carts and our own scenarios. Every
+smoke run and every scenario should pass under both BIOSes, with the same frames where the BIOS
+is not on screen. `tools/carts.sh smoke` runs every cart under our images against our baseline;
+`tools/carts.sh scenarios` runs `tests/scenarios` (`carts/` under either BIOS, `open/` under
+ours). `tools/profile.sh` compares every cart's pacing under both BIOSes (phase 5).
+
 The emulator's `--roms DIR` already picks BIOS images by size, so pointing `check` and `smoke`
 at a folder holding our images needs no emulator change; a script here does it in one command.
 
@@ -162,32 +168,45 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
   codes, the pop-ups' event handling, and the sequencer's step phase. The questions that remain
   are in section 7 of `bios-spec.md`.
 - **2 Core services: done.** Graphics, blits, page flip, events, timers and the tick are in.
-  Smoke at the default 4000 frames: 19 OK and 4 STATIC (Henry, Lights Out, Wheel of Fortune,
-  Wheel of Fortune 2), the same statuses as the emulator's console-BIOS baseline. Resident
-  Evil 2 is OK. Run `bash tools/carts.sh smoke`: it compares each cart with our own baseline,
-  `tests/smoke-open.tsv`, prints only the carts that differ, and exits 1 if any differ.
+  Smoke at the default 4000 frames: 21 OK and 2 STATIC (Wheel of Fortune 1 and 2, which end on
+  the same screen under the console's BIOS, only later). Run `bash tools/carts.sh smoke`: it
+  compares each cart with our own baseline, `tests/smoke-open.tsv`, prints only the carts that
+  differ, and exits 1 if any differ.
   `--bless` re-records the baseline (it is never passed to gc-cli). The baseline was recorded
   on 2026-12-11; runs are deterministic.
 - **3 Text and fonts: done.** Our own fonts for modes 0-2 (`assets/font8*.txt`, drawn from
   scratch), and text services `01`-`19` with their extras. Text draws in our font.
-- **4 Sound and link: partly.** The ADPCM player (`33/34`), `4E`, the tone helper `49` and the
-  UART services `3C`-`42` are written. Our own key click and synthesized sounds are in
-  `crates/obios/src/sound.rs`. Still open: a link between two consoles through `gc-cli link`
-  is untested. Sonic Jam's speech was not checked in this round. The Terminal app (phase 8)
-  drives the same UART services (`3C`-`42`) against the emulator's mock modem, but that is one
-  console and a modem, not two consoles.
-- **5 Timing parity: partly.** Most services are within a few percent of the console. Still
-  off: too fast are `20`, `11`, `19`, `14`, `16`, `69`/`6A`, `5A`, `67`/`68`; too slow are
-  `01`, `06`, `22`, `56`, `30`/`33`/`48`/`4F`. `84`'s step timing and the `34`/`84` stop ramp
-  now keep the spec's figures (checked on our core, not yet by a probe). The smoke comparison
-  with the dumps and the Batman and Sonic Jam profiles are not yet done.
-- **6 The rest: written; done-when not yet confirmed.** Far memory and banks, dialogs `79`/`81`,
-  the cross-slot services `70`-`75`, slot 2 and the battery stores are in. Scenarios under both
-  BIOSes have not been reported as passing.
-- **7 Shell: built; to confirm.** The start screen (cart title and a progress bar), the menu
-  with saves, a test screen, settings (key click and your name), a power-on and wake greeting
-  with the name, date and time, and power off and wake (`6E`). Whether the
-  menu launches either slot and comes back on exit still needs checking by hand.
+- **4 Sound and link: done.** The ADPCM player (`33/34`), `4E`, the tone helper `49` and the
+  UART services `3C`-`42` are written. The UART's default handler is entered at + 8, as carts
+  do, so Mortal Kombat Trilogy links under `gc-cli link` and reaches fighter select and a fight
+  on both consoles. The ADPCM decode table carts read at `02:36D4` is generated from the spec's
+  rule, and our player reads it: Sonic Jam's speech plays, correlating 0.98 with the console's.
+  Our own key click and synthesized sounds are in `crates/obios/src/sound.rs`. The Terminal app
+  (phase 8) drives the same UART services (`3C`-`42`) against the emulator's mock modem.
+- **5 Timing parity: partly.** Timing part 1 is done. The gate dispatches in place at `20F1`
+  (9 cycles off every service), and the sound, event, UART and short system services are within
+  10% of the console, each probe with a cycle budget. `tools/profile.sh` compares every cart's
+  pacing under both BIOSes, with our run moved by the 64-frame launch offset. Only Batman
+  (-10%), Jeopardy! and Mortal Kombat Trilogy are outside 10%. A triage found they swing with
+  CPU speed and random content, and that our BIOS runs about 2% fast because services `1C`,
+  `26`, `27`, `57` and `1D` are slightly cheap. Sonic Jam's profile matches. Timing parts 2 and
+  3 are in progress. Also open: `84`'s call cost (354 cycles in its probe on the console, 435
+  ours; the spec's figure is a question) and `4C`'s record (29,161 cycles on the console, 27,611
+  ours). The per-service list from before part 1 (too fast: `20`, `11`, `19`, `14`, `16`,
+  `69`/`6A`, `5A`, `67`/`68`; too slow: `01`, `06`, `22`, `56`, `30`/`33`/`48`/`4F`) has not
+  been measured again. The smoke comparison with the dumps is not yet done.
+- **6 The rest: written; done-when partly confirmed.** Far memory and banks, dialogs `79`/`81`,
+  the cross-slot services `70`-`75`, slot 2 and the battery stores are in. The six `carts/`
+  scenarios pass under both BIOSes. The done-when says every scenario, and the emulator's own
+  `tools/carts.sh check` scenarios have not been reported as passing, so it is not confirmed.
+- **7 Shell: done-when holds in a scenario; hand check to do.** The start screen (cart title and
+  a progress bar), the menu with saves, a test screen with a link loopback on C, settings (key
+  click and your name), a power-on and wake greeting with the name, date and time, and power off
+  and wake (`6E`), which works on every shell screen. The menu launches either slot and comes
+  back on exit (`slots-launch-exit`). Carts that cannot run from their slot (header `+04`) are
+  left out of the menu and the saves screen (`slot2-not-runnable`,
+  `slot1-only-cart-plus-slot2`). A held B no longer carries into the next shell screen. A hand
+  check on hardware is still to do.
 - **8 Extras: partly.** Extension services `85`-`89` are in and pass `obios check` (ext-85 to
   ext-89; see `docs/extensions.md`). Apps: Menu in the main menu (or `M APPS`) opens the apps
   screen, which holds three apps (see `docs/apps.md`): Mines (bank 9, a top 5 with initials),
@@ -196,46 +215,54 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
   Hayes modem on the link port, 32 × 18 with a few ANSI codes and an on-screen keyboard; it
   answers the first log-in prompt of each call with your name when one is set). High scores
   also has online scores: **A** dials a modem and uploads and downloads score
-  lists with our own line protocol (`docs/apps.md`). None of the apps has a scenario yet, so
-  the done-when is not confirmed. Not started: the clock and alarm, a calculator, notes, and the other homebrew services (the UART ring buffer, a sound mixer,
-  sprite helpers, a text window). The test screen has no link loopback yet.
+  lists with our own line protocol (`docs/apps.md`). `online test` (`crates/online`) runs that
+  end to end against our score service: it boots the open BIOS, goes online, uploads and
+  downloads, hangs up, and checks the lines, what was stored and the ranking. Scenarios in
+  `tests/scenarios/open/` cover Mines and High scores (`apps-high-scores-mines`), the Terminal's
+  log-in answer (`terminal-login`) and the greeting with your name (`name-greeting`). Online
+  scores have no scenario in `tests/scenarios` yet, so the done-when is not confirmed for every
+  feature. Not started: the clock and alarm, a calculator, notes, and the other homebrew
+  services (the UART ring buffer, a sound mixer, sprite helpers, a text window).
 
 Open items:
 
-- The link between two consoles through `gc-cli link` is untested.
-- The test screen has no link loopback.
-- Your name (Settings), the greeting and the Terminal's log-in answer are built, with no
-  scenario, and not checked on hardware.
-- Online scores are built but untested end to end: no score service exists yet (the
-  emulator's mock online service doesn't speak the protocol), and nothing has been tried on a
-  real modem. The Terminal's rate is an open question (spec section 7).
+- The test screen's link loopback (C) is built, but the emulator has no handshake model, so
+  its DTR and RTS lines do not follow. Not verified beyond the no-cable case
+  (`test-link-no-cable`).
+- Your name (Settings), the greeting and the Terminal's log-in answer are built and have
+  scenarios (`name-greeting`, `terminal-login`), but are not checked on hardware.
+- Online scores pass `online test` against our score service. Nothing has been tried on a real
+  modem. The Terminal's rate is an open question (spec section 7).
 - The power-on reformat in spec 1.7 ("Clearing": `E000-F3FF` and the signature at `F3FC-F3FF`,
-  then `FC60-FEDF` and the Solitaire best score) is not in the open BIOS yet.
-- The `4C` probe (`probes/4c.toml`) has no cycle budget, and nothing probes the writes that `4C`
-  makes to the open BIOS's date table at `FEE2-FFE5`.
-- Section 7 of `bios-spec.md` still holds these open questions: the idle level of `P3` bits 2-3
-  on hardware (the emulator's port model says 1 with no cable), `6E` wake on hardware, the `81`
-  layout (no coverage run has reached it), power-off during a sample, the DMA time of `76`/`77`
-  and whether hardware applies `DMPL` to them, extended RAM as a DMA surface, overlapping
-  copies in `20`/`5C`, the battery RAM clearing with the power-on reformat, February on
-  hardware, mode-1 glyph meanings, direct reads of the text state, sound rates on hardware,
-  kernel samples reached other than through `33`, and `84` with an odd frame address.
-- No `84` conformance probe yet. It should be recorded black-box under the console's BIOS, and
-  cover: wave RAM `0060-007F`, `00A8`, the event queue, a frame that crosses `7FFF`/`8000`, and
-  an odd frame address (the spec question above). Our `84` timing is not checked by a probe.
+  then `FC60-FEDF` and the Solitaire best score) is not in the open BIOS yet. The spec room has
+  a question on what to implement (spec section 7). Its last run could not read the kernel
+  (the permission system refused it), so the answer is pending.
+- Full-queue posts: `2f-wrap` and `32-fullq` fail under ours. The console writes the entry at
+  the write pointer, and ours does not yet. `22FA` called directly, `A0` and `A5` are still
+  unchecked (spec section 7).
+- Step result 1 (spec 2.2): the open BIOS ignores `r1` and calls again with 1 until the spec
+  answers.
+- The console's longer launch: about 64 frames from the tap to the cart's first frame. A spec
+  question. `tools/profile.sh` moves our run by that offset.
+- `4C`: `probes/4c.toml` has no cycle budget (29,161 cycles on the console, 27,611 ours).
+  The writes to the date table at `FEE2-FFE5` are checked by `ext-4c-dates`.
+- `84`: `probes/84.toml` matches the console except for the call's cycles (354 against 435).
+  The spec's 540 is a question. `84` with an odd frame address is also a question.
+- Section 7 of `bios-spec.md` still holds these open questions, mostly hardware checks: the
+  idle level of `P3` bits 2-3 (the emulator's port model says 1 with no cable), `6E` wake,
+  the `81` layout (no coverage run has reached it), power-off during a sample, the DMA time of
+  `76`/`77` and whether hardware applies `DMPL` to them, extended RAM as a DMA surface,
+  overlapping copies in `20`/`5C`, the battery RAM clearing with the power-on reformat,
+  February, mode-1 glyph meanings, direct reads of the text state, sound rates, kernel samples
+  reached other than through `33`, and `41` writing both lines.
 - Timing from the 2026-12-10 spec round, to compare against (phase 5): `20` and `5C` have
   measured costs of about 455 and 253 cycles, to compare with ours.
   One pass of a pop-up's polling is slower on the console than in the open BIOS: before the
   first key scan the console made one dropping pass where ours makes two. The pass's length in
   cycles is still unmeasured.
-- Code-review follow-up not done: the extension checks compare registers but not `SP`, `PS0`
-  or `MMU`.
 - Code-review note, not changed: `00A8` bit 1 is cleared after `SGDA` = `88` rather than before
   `SGC` = `8B`. Carts cannot see the difference.
-- The timing list in phase 5 and the smoke comparison with the dumps.
-- Known, pre-existing: a held B on the saves screen can carry back into the menu and open saves
-  again. Shell screens auto-repeat their keys. Apps avoid this with `next_event_with`
-  (`docs/apps.md`); the shell's screens do not yet.
+- The smoke comparison with the dumps (phase 5).
 
 ## 6. Better than the original
 
@@ -260,7 +287,8 @@ Ideas, in rough order of value:
 4. **Settings**, kept in battery RAM: auto-off time or off, key click on or off, start
    behaviour, date and time, and your name (the power-on greeting and the Terminal's log-in
    answer use it).
-5. **Diagnostics**: button and touch test, a battery RAM viewer, a link-port loopback test.
+5. **Diagnostics**: button and touch test, a battery RAM viewer, a link-port loopback test (the
+   test screen has one, on C).
    Useful on real hardware too.
 6. **Homebrew services** (`85` up), documented in the studio: the UART ring-buffer service the
    online plan wants (the emulator repo's `docs/online-plan.md`, section 7), a sound mixer, sprite helpers, a text
@@ -269,8 +297,8 @@ Ideas, in rough order of value:
 7. **Apps**, later and optional: a clock and alarm, a calculator, notes, a small game. New
    designs, not copies of Tiger's apps.
 
-Status (2026-12-10): the start screen (cart title and progress bar), the menu with saves (3),
-settings with key click (4), a test screen without link loopback (5), and the extension
+Status (2026-12-11): the start screen (cart title and progress bar), the menu with saves (3),
+settings with key click (4), a test screen with a link loopback (5), and the extension
 services `85`-`89` (6) are in. Our own art is drawn for the Lights Out screen (2). Apps (7):
 the apps screen, Mines (top 5), High scores with online scores, and Terminal are in. Settings
 has your name (kept in battery RAM, `FFE6-FFEF`), which the power-on greeting and the Terminal's
