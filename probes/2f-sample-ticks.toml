@@ -1,0 +1,67 @@
+service = 0x2F
+note = "When the system tick falls while a sample plays (spec 3.1, 'While a sample plays'): a sample is started (33, 34 mode 1), then 2F waits (wait mode, touch and button scans off) for timer 0 at count 1, with 00B4 = k so it expires on the k-th tick after the start. The call's length is the time from the call (which follows 34's return through the probe's gate) to the k-th tick, plus the return. Muted (00BC bit 5 before the start), 34 runs no ramp: the ticks against the unmuted cases show whether the ramp comes before or after the player's timer starts"
+watch = ["0130-014F", "0150-0152", "00B4-00BD"]
+ignore_carry = true
+# This probe measures; it does not guard: 0.5% is 400-1,650 cycles, more than the gaps it
+# shows (the scan-due ticks 4 and 8, 165-216 short under ours). Read them with --cycles 0.
+cycles_within = 0.5
+
+[[case]]
+name = "tick 1"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [4] }
+
+[[case]]
+name = "tick 2"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [2], "00B5" = [4] }
+
+[[case]]
+name = "tick 3"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [3], "00B5" = [4] }
+
+[[case]]
+name = "tick 4"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [4], "00B5" = [4] }
+
+[[case]]
+name = "tick 5"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [5], "00B5" = [4] }
+
+[[case]]
+name = "tick 6"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [6], "00B5" = [4] }
+
+[[case]]
+name = "tick 7"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [7], "00B5" = [4] }
+
+[[case]]
+name = "tick 8"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [8], "00B5" = [4] }
+
+[[case]]
+name = "tick 9"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [9], "00B5" = [4] }
+
+[[case]]
+name = "tick 10"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [10], "00B5" = [4] }
+
+[[case]]
+name = "muted, tick 1"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 }, ram = { "00BC" = [0x20] } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [4] }
+
+[[case]]
+name = "muted, tick 2"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 }, ram = { "00BC" = [0x20] } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [2], "00B5" = [4] }

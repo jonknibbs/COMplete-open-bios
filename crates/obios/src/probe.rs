@@ -60,6 +60,9 @@ pub struct SetupCall {
     pub service: u8,
     #[serde(default)]
     pub regs: BTreeMap<String, u16>,
+    /// RAM to write just before this call, as a case's `ram`.
+    #[serde(default)]
+    pub ram: BTreeMap<String, Vec<u8>>,
     /// Give up after this many frames (default 300).
     #[serde(default)]
     pub timeout_frames: Option<u32>,
@@ -286,6 +289,27 @@ fn run_to(sys: &mut System, at: u16, frames: u32) -> bool {
     false
 }
 
+/// Write a case's or a setup call's `ram`: addresses in hex, or `R` and a register-file offset.
+fn write_ram(sys: &mut System, ram: &BTreeMap<String, Vec<u8>>, rf_size: u16) -> Result<(), String> {
+    for (addr, bytes) in ram {
+        if let Some(off) = addr.strip_prefix(['R', 'r']) {
+            let a = u16::from_str_radix(off, 16).map_err(|_| format!("bad offset `{addr}`"))?;
+            if usize::from(a) + bytes.len() > usize::from(rf_size) {
+                return Err(format!("`{addr}` runs past the register file"));
+            }
+            for (i, &b) in bytes.iter().enumerate() {
+                set_regfile(sys, a + i as u16, b);
+            }
+            continue;
+        }
+        let a = u16::from_str_radix(addr, 16).map_err(|_| format!("bad address `{addr}`"))?;
+        for (i, &b) in bytes.iter().enumerate() {
+            sys.poke(a.wrapping_add(i as u16), b);
+        }
+    }
+    Ok(())
+}
+
 /// Write a call's registers (those not given hold A0-AF, so a clobbered one shows) and its
 /// service number where the probe cart reads them.
 fn load_call(sys: &mut System, service: u8, given: &BTreeMap<String, u16>) -> Result<(), String> {
@@ -476,6 +500,7 @@ pub fn run(name: &str, def: &Def, bios: &Bios, probe: &Probe, state: &[u8]) -> R
             }
         }
         for (n, call) in case.setup.iter().enumerate() {
+            write_ram(&mut sys, &call.ram, rf_size)?;
             load_call(&mut sys, call.service, &call.regs)?;
             sys.poke(0xE000, 1);
             if !run_to(&mut sys, probe.post, call.timeout_frames.unwrap_or(300)) {
@@ -484,22 +509,7 @@ pub fn run(name: &str, def: &Def, bios: &Bios, probe: &Probe, state: &[u8]) -> R
             sys.set_breakpoints(vec![]);
         }
         load_call(&mut sys, def.service, &case.regs)?;
-        for (addr, bytes) in &case.ram {
-            if let Some(off) = addr.strip_prefix(['R', 'r']) {
-                let a = u16::from_str_radix(off, 16).map_err(|_| format!("bad offset `{addr}`"))?;
-                if usize::from(a) + bytes.len() > usize::from(rf_size) {
-                    return Err(format!("`{addr}` runs past the register file"));
-                }
-                for (i, &b) in bytes.iter().enumerate() {
-                    set_regfile(&mut sys, a + i as u16, b);
-                }
-                continue;
-            }
-            let a = u16::from_str_radix(addr, 16).map_err(|_| format!("bad address `{addr}`"))?;
-            for (i, &b) in bytes.iter().enumerate() {
-                sys.poke(a.wrapping_add(i as u16), b);
-            }
-        }
+        write_ram(&mut sys, &case.ram, rf_size)?;
         sys.input_mut().buttons = case.buttons;
         for _ in 0..case.frames_before {
             sys.run_frame();

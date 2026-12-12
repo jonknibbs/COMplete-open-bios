@@ -1,0 +1,20 @@
+service = 0x34
+note = "Sound control mode 1, start: after 33 loaded the probe cart's long sample, with SGC clear (so the ramp up to 7F runs) and muted (00BC bit 5: no ramp)"
+watch = ["00A8", "00AC-00B0", "00BC"]
+ignore_carry = true
+# Mode 1 returns r0:r1 = the new Timer1 vector, a kernel address (spec 34): not compared.
+ignore_regs = ["r0", "r1"]
+# The console is 255 cycles longer with the ramp (3,654 against 3,399) and 16 shorter muted;
+# within the usual 10%. Slowing our ramp loop to match made Williams Arcade Classics diverge
+# sooner (frame 2124, from 2303), so the gap is left until its place in the call is known.
+cycles_within = 10.0
+
+[[case]]
+name = "start, ramp up"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }]
+regs = { r0 = 0x01 }
+[[case]]
+name = "start, muted"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }]
+regs = { r0 = 0x01 }
+ram = { "00BC" = [0x20] }

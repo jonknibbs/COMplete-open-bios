@@ -1,0 +1,52 @@
+# Service 34 under the console's BIOS, run as a black box by `obios record 34-start`.
+# Do not edit; record again.
+probe = "34-start"
+service = "34"
+
+[[case]]
+name = "start, ramp up"
+returned = true
+cycles = 3654
+regs = "-- -- A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+40 = "88"
+4E = "7F"
+52 = "80"
+
+[case.ram]
+00A8 = "01"
+00AC = "01 76"
+00B0 = "80"
+00BC = "40"
+
+[[case]]
+name = "start, muted"
+returned = true
+cycles = 375
+regs = "-- -- A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+52 = "80"
+
+[case.ram]
+00A8 = "01"
+00AC = "03 76"
+00B0 = "80"
+00BC = "60"

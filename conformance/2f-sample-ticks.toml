@@ -1,0 +1,302 @@
+# Service 2F under the console's BIOS, run as a black box by `obios record 2f-sample-ticks`.
+# Do not edit; record again.
+probe = "2f-sample-ticks"
+service = "2F"
+
+[[case]]
+name = "tick 1"
+returned = true
+cycles = 82110
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+4E = "00"
+
+[case.ram]
+00B4 = "0A 03"
+00B9 = "32"
+00BB = "32"
+0130 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "tick 2"
+returned = true
+cycles = 109720
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+4E = "00"
+
+[case.ram]
+00B4 = "0A 02"
+00B9 = "32"
+00BB = "32"
+0130 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "tick 3"
+returned = true
+cycles = 137330
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+4E = "00"
+
+[case.ram]
+00B4 = "0A 01"
+00B9 = "32"
+00BB = "32"
+0130 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "tick 4"
+returned = true
+cycles = 165355
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+4E = "00"
+
+[case.ram]
+00B4 = "0A"
+00B9 = "32"
+00BB = "32"
+0130 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "tick 5"
+returned = true
+cycles = 192528
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+4E = "00"
+
+[case.ram]
+00B4 = "0A 03"
+00B9 = "32"
+00BB = "32"
+0130 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "tick 6"
+returned = true
+cycles = 220138
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+4E = "00"
+
+[case.ram]
+00B4 = "0A 02"
+00B9 = "32"
+00BB = "32"
+0130 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "tick 7"
+returned = true
+cycles = 247748
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+4E = "00"
+
+[case.ram]
+00B4 = "0A 01"
+00B9 = "32"
+00BB = "32"
+0130 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "tick 8"
+returned = true
+cycles = 275773
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+4E = "00"
+
+[case.ram]
+00B4 = "0A"
+00B9 = "32"
+00BB = "32"
+0130 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "tick 9"
+returned = true
+cycles = 302946
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+4E = "00"
+
+[case.ram]
+00B4 = "0A 03"
+00B9 = "32"
+00BB = "32"
+0130 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "tick 10"
+returned = true
+cycles = 330556
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+4E = "00"
+
+[case.ram]
+00B5 = "02"
+00B9 = "32"
+00BB = "32"
+0130 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "muted, tick 1"
+returned = true
+cycles = 82868
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 03"
+00B9 = "32"
+00BB = "32"
+0130 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "muted, tick 2"
+returned = true
+cycles = 110478
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 02"
+00B9 = "32"
+00BB = "32"
+0130 = "90"
+0150 = "00"
+0152 = "00"

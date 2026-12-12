@@ -261,10 +261,19 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
   scenarios take the lives cheats, and their checks become hang checks (moving within 150 frames), as Defender II's did; both pass
   under either BIOS.
   Next:
-  - Williams Arcade Classics: when the system tick falls while a sample plays, against the
-    console (see the triage above; `2f-race` rules out `2F`'s order). A probe that times ticks
-    under a sample (e.g. `2F` waiting for a timer event, from a sample's start, over several
-    ticks) would show it. Then the same check for Mortal Kombat Trilogy's -10%;
+  - Williams Arcade Classics (see the triage above; `2f-race` rules out `2F`'s order).
+    Probe `2f-sample-ticks` (2026-12-12) times ticks 1-10 after a sample's start, from `34`'s
+    return, with `2F` waiting and the scans off: the two ticks with a scan due (4 and 8) are 216
+    and 165 cycles early under ours, the other eight within about 50 (muted, ticks 1-2 within
+    60). Probe `34-start`: `34` mode 1 with the ramp takes 3,654 cycles on the console
+    and 3,399 ours (muted 375 and 391). Slowing our ramp loop by 2 cycles a step matched the
+    call (3,655) but made Williams diverge sooner (first difference at frame 2124, 2,542 pixels
+    at 2303, against 154), and moved ticks 4-10 by up to 600 cycles, so it was not kept. The
+    muted case shows the ramp runs after the player's timer starts with interrupts masked
+    (the player's lost interrupts delay the ticks), under both BIOSes. Next: try the 255 cycles
+    before the timer starts instead (kernel bank 2 has no room for a pad: move some code out
+    first), and look at the scan on a scan-due tick during a sample (`2F` with scans off is 165
+    to 216 cycles short there). Then the same check for Mortal Kombat Trilogy's -10%;
   - a probe for the sample player's output.
   The done-when needs the diverging carts to match, and a ruling on whether our font's 1-9%
   counts as "outside BIOS screens".
