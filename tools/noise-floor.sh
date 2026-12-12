@@ -27,7 +27,8 @@
 # times (as it is, the tap and A presses a frame later, the A presses alone a frame later) and
 # under ours, and flags a cart whose flips/s under ours falls outside the console's three runs
 # by more than the larger of their own spread and --margin percent of the console's first run
-# (default 3), and by more than 0.5 flips/s. The summary's routine
+# (default 3), and by more than 0.5 flips/s. A flag only fails the run when our frames are fully
+# apart from the console's before frame 3600 (or the frames part was not run for that cart). The summary's routine
 # column (kernel routines under the console's BIOS) is cut before anything is kept, as in
 # tools/profile.sh.
 #
@@ -85,9 +86,10 @@ soonest() { if [ "$1" = - ]; then echo "$2"; elif [ "$2" = - ] || [ "$1" -le "$2
 printf '%-34s %-24s %-12s %s\n' "cart" "console: tap+1 A+1 tap+15" "ours" ""
 printf '%-34s %-24s %-12s %s\n' "" "first frame that differs" "first/apart" ""
 seen=" "
+apart_at=""   # lines "name<TAB>frame where ours is fully apart, or -"
 compared=0
 for c in "$dir"/*.tgc; do
-  name="$(basename "$c")"; name="${name%% (*}"
+  name="$(basename "$c" .tgc)"; name="${name%% (*}"; short="$name"
   picked "$name" || continue
   case "$seen" in *"|$name|"*) name="$(basename "$c" .tgc)" ;; esac
   seen="$seen|$name|"
@@ -110,6 +112,7 @@ for c in "$dir"/*.tgc; do
   elif [ "$floor" != "-" ] && [ "$of" -ge "$floor" ]; then v=within
   else v=OUTSIDE; status=1; fi
   printf '%-34s %-24s %-12s %s\n' "$name" "${firsts# }" "$of/$oa" "$v"
+  apart_at="$apart_at$short"$'\t'"$oa"$'\n'
 done
 rm -f "$dir"/*.pens
 [ "$compared" -gt 0 ] || { echo "no cart matched: ${want[*]}" >&2; exit 2; }
@@ -142,7 +145,22 @@ if [ "$pace" = 1 ]; then
       pct = (a > 0) ? 100 * off / a : 0
       flag = (pct > m && off > hi - lo && off > 0.5) ? sprintf("  <-- %+.1f%% outside", (o < lo ? -pct : pct)) : ""
       printf "%5.1f %5.1f %5.1f   %5.1f%s", a, b, c, o, flag }')"
-    case "$line" in *"<--"*) status=1 ;; esac
+    # The profiler counts a flip when the shown page differs from one vblank to the next, so a
+    # cart that flips more than once a frame (Batman) gets a count that depends on where its
+    # flips land against the vblank, not on its pace. If our frames are not fully apart from the
+    # console's by the window's end (3600), the player saw the same things at the same times:
+    # the pace matches whatever the count says, and the flag is only a note.
+    case "$line" in *"<--"*)
+      # Keyed by the short name; gc-cli names two dumps that share one "NAME [CRC]", so the CRC
+      # is cut, and the note needs every run under that name to stay together through 3600.
+      key="$(printf '%s' "$name" | sed 's/ \[[0-9A-Fa-f]\{8\}\]$//')"
+      ok="$(printf '%s' "$apart_at" | awk -F'\t' -v n="$key" -v f="$frames" '
+        $1 == n { seen = 1; if (!(($2 == "-" && f >= 3600) || ($2 != "-" && $2 + 0 > 3600))) bad = 1 }
+        END { print (seen && !bad) ? "yes" : "no" }')"
+      if [ "$ok" = yes ]; then
+        line="${line/<-- /(}, but frames match through 3600: flip count only)"
+      else status=1; fi ;;
+    esac
     printf '%-34s %s\n' "$name" "$line"
   done < "$dir/p0.tsv"
 fi

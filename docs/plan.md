@@ -338,16 +338,34 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
   done-when (table above) is now this floor, and the leads above are closed. First full run
   (2026-12-12): 19 of 23 carts `within`. `OUTSIDE`: Jeopardy! (ours parts at 1796, floor 1798) and
   Lights Out (1713, floor 1716) by 2-3 frames; Game.com Internet (1530, floor 1544) and Wheel of
-  Fortune (1867, floor 1917, fully apart at once) by more. Pace: every cart within except Batman
-  (29.1 against 27.7-27.8 flips/s, +4.7%). Batman's `1C` (32 tiles of 54 x 20, palette rotation,
+  Fortune (1867, floor 1917, fully apart at once) by more. Pace: every cart within; Batman's flip count
+  is 29.1 against 27.7-27.8 (+4.7%), but that count is not its pace (below). Batman's `1C` (32 tiles of 54 x 20, palette rotation,
   page 1) and `1D` flag mixes (silhouette and transparent, mirror, 92 x 58) are now probe cases:
   ours is 0-3.4% *slower* than the console in each, and the irq share is the same (12.2%), so its
-  faster pace is not a service's cost; how the cart paces itself (its wait loop; a sample plays,
-  about 61 player interrupts a frame) is next.
+  faster pace is not a service's cost. Then (same day) the flip count itself: Batman's loop draws
+  22 images and calls `57` once a pass, about every 27,500 cycles (36,000 with a key scan), so
+  about 3 flips a vblank, and the profiler counts a flip when `LCDC` bit 6 differs between
+  vblanks: a count of where flips land against the vblank, not of pace. Over the window (frames
+  2401-3600) our frames differ from the console's in 1 frame of 1,200 (745 pixels), fewer than
+  the console's own run with the tap a frame later (12). So Batman's pace matches, and
+  `noise-floor.sh` now fails a pace flag only when our frames are fully apart before 3600.
   Next:
-  - Batman's pace: find what its frame loop waits on, under ours (the cart's code), and probe it.
-  - Wheel of Fortune and Game.com Internet: triage at their first frame (compat-triage).
-  - Jeopardy! and Lights Out: 2-3 frames before the floor; look before deciding they are luck.
+  - Compat-triage (2026-12-12) found a cause for each `OUTSIDE` cart; none is luck:
+    - Wheel of Fortune: the gate (`bios/gate.s`) writes the service address to `012A` and
+      jumps through it with interrupts on. Wheel's own Timer1 handler re-enables interrupts and
+      calls `52`, which overwrites `012A` in that window, so the cart's `2F` runs `52`, returns
+      its leftover `r0 = 1` as an event, and the title jingle ends 119 frames early, every
+      time under ours and never in about 10 console variants. Spec question first (what the
+      console's gate does when a handler calls a service mid-dispatch), as a gate change moves
+      every service's cycles.
+    - Game.com Internet: `56` is about 8% slow on the cart's globe (3,849 codes for 8,000
+      bytes, mostly literals and short runs), and the cart waits on `56` once per animation
+      step. The `56` probe cases all use one kind of data; add mixed streams, record, refit
+      the padding in `rle` (`bios/far2.s`).
+    - Lights Out and Jeopardy!: tight polling loops. `4F` while playing, `30` and `35` are each
+      6 cycles over the console (within their 10% budgets), and Lights Out calls `4F` about
+      17,000 times per 120 frames: its animation drifts about 4%. Jeopardy! is likely the same
+      family (`2F` "B new, touch off" +84). Trim them and tighten the budgets.
   - Bounded costs left: `47` (10.7% over), `84` (354 against 435), `4C` (29,161 against 27,611).
 - **6 The rest: done.** Far memory and banks, dialogs `79`/`81`, the cross-slot services
   `70`-`75`, slot 2 and the battery stores are in. 36 of the emulator's scenarios are ported into
