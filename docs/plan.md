@@ -277,17 +277,19 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
     The sample player's own cost (2026-12-12): a key scan while a sample plays is up to 3.5%
     shorter under ours (`2f-scan-sample`), though the same scans match with no sample. Probe
     `2f-player-cost` measures the player per kind of code through that scan (four one-code
-    samples in the probe cart, six starts each): cycles per sample, console / ours, `00`
-    401.9 / 402.9, `11` 404.3 / 406.1, `EE` (clamps at `FF`) 405.7 / 413.5, `FF` (clamps at
-    `00`) 414.6 / 408.8. So the console's clamp at `00` costs about 10 and at `FF` about 4;
-    ours is the other way round (our clamp at `FF` takes a branch more). Moving our down
-    block out of line (no bytes added) brought all four within about 3, but made
+    samples in the probe cart, the scan started 92,000 cycles after the sample's start): cycles
+    per sample, console / ours, `00` 405.5 / 405.7, `11` 411.0 / 411.1, `EE` (clamps at `FF`)
+    412.4 / 415.3, `FF` (clamps at `00`) 421.3 / 412.5. So the console's clamp at `00` costs
+    about 10 and at `FF` about 7; ours about 1 and 10 (our clamp at `FF` takes a branch more).
+    Moving our down block out of line (no bytes added) brought the clamps close, but made
     `williams-robotron-timed-walk` fail ([`00DB`] at frame 4070, which passes under the
-    console) and left Williams' frames as they were, so it was reverted. Still to explain:
-    after a sample start and one frame, the player's tick counter (`00AD`) is about 35 samples
-    further on under ours (not seen without the frame between, `2f-sample-ticks`; a plain scan
-    after a vblank matches), and service `12` (scroll up 2) after a frame is 52,000 cycles
-    shorter under ours though probe `12` matches. Then the same check for Mortal Kombat
+    console) and left Williams' frames as they were, so it was reverted. A probe's
+    `frames_before` runs to each BIOS's own next vblank, which falls about 52,000 cycles
+    later after the setup calls under ours than under the console's BIOS (their booted
+    states sit at different points in the frame); with a sample playing that changes how far
+    it has got, so such probes use `cycles_before` (docs/conformance.md). That, not the BIOS,
+    was behind an apparent 35-sample lead of our player after a frame and a 52,000-cycle gap
+    in `12` after a frame. Then the same check for Mortal Kombat
     Trilogy's -10%;
   - a probe for the sample player's output.
   The done-when needs the diverging carts to match, and a ruling on whether our font's 1-9%

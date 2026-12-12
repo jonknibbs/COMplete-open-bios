@@ -6,7 +6,7 @@ service = "2F"
 [[case]]
 name = "code 00, both scanned, start +0"
 returned = true
-cycles = 20431
+cycles = 20675
 regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -20,12 +20,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "04"
 
 [[case]]
 name = "code 00, both scanned, start +29"
 returned = true
-cycles = 20431
+cycles = 20675
 regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -39,12 +38,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "04"
 
 [[case]]
 name = "code 00, both scanned, start +58"
 returned = true
-cycles = 20431
+cycles = 20675
 regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -58,12 +56,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "04"
 
 [[case]]
 name = "code 00, both scanned, start +87"
 returned = true
-cycles = 20431
+cycles = 20675
 regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -77,12 +74,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "04"
 
 [[case]]
 name = "code 00, both scanned, start +116"
 returned = true
-cycles = 20431
+cycles = 20675
 regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -96,12 +92,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "04"
 
 [[case]]
 name = "code 00, both scanned, start +145"
 returned = true
-cycles = 20431
+cycles = 20675
 regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -115,12 +110,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "04"
 
 [[case]]
 name = "code 00, buttons off, start +0"
 returned = true
-cycles = 17731
+cycles = 17975
 regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -134,12 +128,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "06"
 
 [[case]]
 name = "code 00, buttons off, start +29"
 returned = true
-cycles = 17731
+cycles = 17975
 regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -153,12 +146,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "06"
 
 [[case]]
 name = "code 00, buttons off, start +58"
 returned = true
-cycles = 17731
+cycles = 17975
 regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -172,12 +164,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "06"
 
 [[case]]
 name = "code 00, buttons off, start +87"
 returned = true
-cycles = 17731
+cycles = 17975
 regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -191,12 +182,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "06"
 
 [[case]]
 name = "code 00, buttons off, start +116"
 returned = true
-cycles = 17731
+cycles = 17975
 regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -210,12 +200,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "06"
 
 [[case]]
 name = "code 00, buttons off, start +145"
 returned = true
-cycles = 17731
+cycles = 17975
 regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -229,12 +218,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "06"
 
 [[case]]
 name = "code 11, both scanned, start +0"
 returned = true
-cycles = 20551
+cycles = 21013
 regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -248,12 +236,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "04"
 
 [[case]]
 name = "code 11, both scanned, start +29"
 returned = true
-cycles = 20551
+cycles = 21013
 regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -267,12 +254,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "04"
 
 [[case]]
 name = "code 11, both scanned, start +58"
 returned = true
-cycles = 20551
+cycles = 21013
 regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -286,12 +272,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "04"
 
 [[case]]
 name = "code 11, both scanned, start +87"
 returned = true
-cycles = 20551
+cycles = 21013
 regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -305,12 +290,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "04"
 
 [[case]]
 name = "code 11, both scanned, start +116"
 returned = true
-cycles = 20551
+cycles = 21013
 regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -324,12 +308,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "04"
 
 [[case]]
 name = "code 11, both scanned, start +145"
 returned = true
-cycles = 20551
+cycles = 21013
 regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -343,12 +326,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "04"
 
 [[case]]
 name = "code 11, buttons off, start +0"
 returned = true
-cycles = 17922
+cycles = 18384
 regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -362,12 +344,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "06"
 
 [[case]]
 name = "code 11, buttons off, start +29"
 returned = true
-cycles = 17922
+cycles = 18384
 regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -381,12 +362,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "06"
 
 [[case]]
 name = "code 11, buttons off, start +58"
 returned = true
-cycles = 17922
+cycles = 18384
 regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -400,12 +380,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "06"
 
 [[case]]
 name = "code 11, buttons off, start +87"
 returned = true
-cycles = 17922
+cycles = 18384
 regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -419,12 +398,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "06"
 
 [[case]]
 name = "code 11, buttons off, start +116"
 returned = true
-cycles = 17922
+cycles = 18384
 regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -438,12 +416,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "06"
 
 [[case]]
 name = "code 11, buttons off, start +145"
 returned = true
-cycles = 17922
+cycles = 18384
 regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -457,12 +434,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "06"
 
 [[case]]
 name = "code EE, both scanned, start +0"
 returned = true
-cycles = 20698
+cycles = 21162
 regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -476,12 +452,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "04"
 
 [[case]]
 name = "code EE, both scanned, start +29"
 returned = true
-cycles = 20698
+cycles = 21162
 regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -495,12 +470,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "04"
 
 [[case]]
 name = "code EE, both scanned, start +58"
 returned = true
-cycles = 20698
+cycles = 21162
 regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -514,12 +488,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "04"
 
 [[case]]
 name = "code EE, both scanned, start +87"
 returned = true
-cycles = 20698
+cycles = 21162
 regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -533,12 +506,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "04"
 
 [[case]]
 name = "code EE, both scanned, start +116"
 returned = true
-cycles = 20698
+cycles = 21162
 regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -552,12 +524,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "04"
 
 [[case]]
 name = "code EE, both scanned, start +145"
 returned = true
-cycles = 20698
+cycles = 21162
 regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -571,12 +542,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "04"
 
 [[case]]
 name = "code EE, buttons off, start +0"
 returned = true
-cycles = 17974
+cycles = 18438
 regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -590,12 +560,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "06"
 
 [[case]]
 name = "code EE, buttons off, start +29"
 returned = true
-cycles = 17974
+cycles = 18438
 regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -609,12 +578,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "06"
 
 [[case]]
 name = "code EE, buttons off, start +58"
 returned = true
-cycles = 17974
+cycles = 18438
 regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -628,12 +596,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "06"
 
 [[case]]
 name = "code EE, buttons off, start +87"
 returned = true
-cycles = 17974
+cycles = 18438
 regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -647,12 +614,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "06"
 
 [[case]]
 name = "code EE, buttons off, start +116"
 returned = true
-cycles = 17974
+cycles = 18438
 regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -666,12 +632,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "06"
 
 [[case]]
 name = "code EE, buttons off, start +145"
 returned = true
-cycles = 17974
+cycles = 18438
 regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -685,12 +650,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "06"
 
 [[case]]
 name = "code FF, both scanned, start +0"
 returned = true
-cycles = 21340
+cycles = 21836
 regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -704,12 +668,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "04"
 
 [[case]]
 name = "code FF, both scanned, start +29"
 returned = true
-cycles = 21340
+cycles = 21836
 regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -723,12 +686,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "04"
 
 [[case]]
 name = "code FF, both scanned, start +58"
 returned = true
-cycles = 21340
+cycles = 21836
 regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -742,12 +704,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "04"
 
 [[case]]
 name = "code FF, both scanned, start +87"
 returned = true
-cycles = 21340
+cycles = 21836
 regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -761,12 +722,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "04"
 
 [[case]]
 name = "code FF, both scanned, start +116"
 returned = true
-cycles = 21340
+cycles = 21836
 regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -780,12 +740,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "04"
 
 [[case]]
 name = "code FF, both scanned, start +145"
 returned = true
-cycles = 21340
+cycles = 21836
 regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -799,12 +758,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "04"
 
 [[case]]
 name = "code FF, buttons off, start +0"
 returned = true
-cycles = 18584
+cycles = 19080
 regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -818,12 +776,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "06"
 
 [[case]]
 name = "code FF, buttons off, start +29"
 returned = true
-cycles = 18584
+cycles = 19080
 regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -837,12 +794,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "06"
 
 [[case]]
 name = "code FF, buttons off, start +58"
 returned = true
-cycles = 18584
+cycles = 19080
 regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -856,12 +812,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "06"
 
 [[case]]
 name = "code FF, buttons off, start +87"
 returned = true
-cycles = 18584
+cycles = 19080
 regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -875,12 +830,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "06"
 
 [[case]]
 name = "code FF, buttons off, start +116"
 returned = true
-cycles = 18584
+cycles = 19080
 regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -894,12 +848,11 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "06"
 
 [[case]]
 name = "code FF, buttons off, start +145"
 returned = true
-cycles = 18584
+cycles = 19080
 regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = false
 zero = true
@@ -913,4 +866,3 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00BD = "06"

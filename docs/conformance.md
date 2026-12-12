@@ -100,6 +100,12 @@ the end of the setup calls, whose length differs between the BIOSes, so the same
 the same point against the tick under both. The probe cart also holds four short samples of
 one repeated code each (`00`, `11`, `EE`, `FF`; `probes/probe.s`) for `2f-player-cost`.
 
+`frames_before` runs to the BIOS's own next vblank. Each BIOS's booted state sits at a
+different point in the frame (after `setup` calls, the next vblank comes about 52,000 cycles
+later under ours than under the console's BIOS), so anything that keeps running meanwhile, a
+sample for one, has got further under one BIOS than the other. Use `cycles_before` to wait
+the same time under both.
+
 ## The open BIOS's own services
 
 Services `85` and up (`docs/extensions.md`) don't exist in the console's BIOS, so there is
