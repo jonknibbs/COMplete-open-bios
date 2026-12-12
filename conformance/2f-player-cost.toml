@@ -1,0 +1,916 @@
+# Service 2F under the console's BIOS, run as a black box by `obios record 2f-player-cost`.
+# Do not edit; record again.
+probe = "2f-player-cost"
+service = "2F"
+
+[[case]]
+name = "code 00, both scanned, start +0"
+returned = true
+cycles = 20431
+regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "04"
+
+[[case]]
+name = "code 00, both scanned, start +29"
+returned = true
+cycles = 20431
+regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "04"
+
+[[case]]
+name = "code 00, both scanned, start +58"
+returned = true
+cycles = 20431
+regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "04"
+
+[[case]]
+name = "code 00, both scanned, start +87"
+returned = true
+cycles = 20431
+regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "04"
+
+[[case]]
+name = "code 00, both scanned, start +116"
+returned = true
+cycles = 20431
+regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "04"
+
+[[case]]
+name = "code 00, both scanned, start +145"
+returned = true
+cycles = 20431
+regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "04"
+
+[[case]]
+name = "code 00, buttons off, start +0"
+returned = true
+cycles = 17731
+regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "06"
+
+[[case]]
+name = "code 00, buttons off, start +29"
+returned = true
+cycles = 17731
+regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "06"
+
+[[case]]
+name = "code 00, buttons off, start +58"
+returned = true
+cycles = 17731
+regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "06"
+
+[[case]]
+name = "code 00, buttons off, start +87"
+returned = true
+cycles = 17731
+regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "06"
+
+[[case]]
+name = "code 00, buttons off, start +116"
+returned = true
+cycles = 17731
+regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "06"
+
+[[case]]
+name = "code 00, buttons off, start +145"
+returned = true
+cycles = 17731
+regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "06"
+
+[[case]]
+name = "code 11, both scanned, start +0"
+returned = true
+cycles = 20551
+regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "04"
+
+[[case]]
+name = "code 11, both scanned, start +29"
+returned = true
+cycles = 20551
+regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "04"
+
+[[case]]
+name = "code 11, both scanned, start +58"
+returned = true
+cycles = 20551
+regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "04"
+
+[[case]]
+name = "code 11, both scanned, start +87"
+returned = true
+cycles = 20551
+regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "04"
+
+[[case]]
+name = "code 11, both scanned, start +116"
+returned = true
+cycles = 20551
+regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "04"
+
+[[case]]
+name = "code 11, both scanned, start +145"
+returned = true
+cycles = 20551
+regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "04"
+
+[[case]]
+name = "code 11, buttons off, start +0"
+returned = true
+cycles = 17922
+regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "06"
+
+[[case]]
+name = "code 11, buttons off, start +29"
+returned = true
+cycles = 17922
+regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "06"
+
+[[case]]
+name = "code 11, buttons off, start +58"
+returned = true
+cycles = 17922
+regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "06"
+
+[[case]]
+name = "code 11, buttons off, start +87"
+returned = true
+cycles = 17922
+regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "06"
+
+[[case]]
+name = "code 11, buttons off, start +116"
+returned = true
+cycles = 17922
+regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "06"
+
+[[case]]
+name = "code 11, buttons off, start +145"
+returned = true
+cycles = 17922
+regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "06"
+
+[[case]]
+name = "code EE, both scanned, start +0"
+returned = true
+cycles = 20698
+regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "04"
+
+[[case]]
+name = "code EE, both scanned, start +29"
+returned = true
+cycles = 20698
+regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "04"
+
+[[case]]
+name = "code EE, both scanned, start +58"
+returned = true
+cycles = 20698
+regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "04"
+
+[[case]]
+name = "code EE, both scanned, start +87"
+returned = true
+cycles = 20698
+regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "04"
+
+[[case]]
+name = "code EE, both scanned, start +116"
+returned = true
+cycles = 20698
+regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "04"
+
+[[case]]
+name = "code EE, both scanned, start +145"
+returned = true
+cycles = 20698
+regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "04"
+
+[[case]]
+name = "code EE, buttons off, start +0"
+returned = true
+cycles = 17974
+regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "06"
+
+[[case]]
+name = "code EE, buttons off, start +29"
+returned = true
+cycles = 17974
+regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "06"
+
+[[case]]
+name = "code EE, buttons off, start +58"
+returned = true
+cycles = 17974
+regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "06"
+
+[[case]]
+name = "code EE, buttons off, start +87"
+returned = true
+cycles = 17974
+regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "06"
+
+[[case]]
+name = "code EE, buttons off, start +116"
+returned = true
+cycles = 17974
+regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "06"
+
+[[case]]
+name = "code EE, buttons off, start +145"
+returned = true
+cycles = 17974
+regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "06"
+
+[[case]]
+name = "code FF, both scanned, start +0"
+returned = true
+cycles = 21340
+regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "04"
+
+[[case]]
+name = "code FF, both scanned, start +29"
+returned = true
+cycles = 21340
+regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "04"
+
+[[case]]
+name = "code FF, both scanned, start +58"
+returned = true
+cycles = 21340
+regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "04"
+
+[[case]]
+name = "code FF, both scanned, start +87"
+returned = true
+cycles = 21340
+regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "04"
+
+[[case]]
+name = "code FF, both scanned, start +116"
+returned = true
+cycles = 21340
+regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "04"
+
+[[case]]
+name = "code FF, both scanned, start +145"
+returned = true
+cycles = 21340
+regs = "00 00 A2 0F FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "04"
+
+[[case]]
+name = "code FF, buttons off, start +0"
+returned = true
+cycles = 18584
+regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "06"
+
+[[case]]
+name = "code FF, buttons off, start +29"
+returned = true
+cycles = 18584
+regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "06"
+
+[[case]]
+name = "code FF, buttons off, start +58"
+returned = true
+cycles = 18584
+regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "06"
+
+[[case]]
+name = "code FF, buttons off, start +87"
+returned = true
+cycles = 18584
+regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "06"
+
+[[case]]
+name = "code FF, buttons off, start +116"
+returned = true
+cycles = 18584
+regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "06"
+
+[[case]]
+name = "code FF, buttons off, start +145"
+returned = true
+cycles = 18584
+regs = "00 00 A2 0D FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BD = "06"

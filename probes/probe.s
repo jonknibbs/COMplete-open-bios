@@ -64,8 +64,39 @@ rle_data:
 
 ; A long sample for probes that need one playing (spec "Sample data format"): `33` with
 ; r1:rr2 = 05:0000 (bank $28). L = 7FF0, so it plays the 7FF0 bytes after the header (banks
-; $28-$2B, about 8 s): the image's unused bytes, silence or noise, which no probe listens to.
+; $28-$2B, about 8 s), all FF.
         .bank $28
         .org $6000
 long_sample:
         .db $00, $7F, $F0
+        .ds $1FFD, $FF          ; its codes: FF (down, magnitude 7, clamping at 00), written out so the
+        .bank $29               ;   banks after it hold the same bytes whatever follows them
+        .org $6000
+        .ds $2000, $FF
+        .bank $2A
+        .org $6000
+        .ds $2000, $FF
+        .bank $2B
+        .org $6000
+        .ds $2000, $FF
+
+; Four short samples of one code each, for the player's cost per kind of code (probe
+; 2f-player-cost): each header starts its bank and L = 2100 ends it in the next bank, so the
+; codes played are read away from the end position's bank. 1E00 bytes of the code (about 1.9 s),
+; then the image's fill. `33` addresses: 05:8000, 05:C000, 06:0000, 06:4000.
+        .bank $2C
+        .org $6000
+        .db $00, $21, $00
+        .ds $1E00, $00           ; up, magnitude 0: no change, no clamp
+        .bank $2E
+        .org $6000
+        .db $00, $21, $00
+        .ds $1E00, $11           ; down, magnitude 0
+        .bank $30
+        .org $6000
+        .db $00, $21, $00
+        .ds $1E00, $EE           ; up, magnitude 7: clamps at FF
+        .bank $32
+        .org $6000
+        .db $00, $21, $00
+        .ds $1E00, $FF           ; down, magnitude 7: clamps at 00

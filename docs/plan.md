@@ -273,9 +273,22 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
     (the player's lost interrupts delay the ticks), under both BIOSes. Padding the 255 cycles
     before the timer starts instead (tried with room made by hand) also matched the call and
     left the ticks in place, but Williams was no better (frame 2303 with 2,542 pixels, fully
-    apart from about 2453, against 2458): `34`'s cost is not what moves Williams. Next: look
-    at the scan on a scan-due tick during a sample (`2F` with scans off is 165 to 216 cycles
-    short there). Then the same check for Mortal Kombat Trilogy's -10%;
+    apart from about 2453, against 2458): `34`'s cost is not what moves Williams.
+    The sample player's own cost (2026-12-12): a key scan while a sample plays is up to 3.5%
+    shorter under ours (`2f-scan-sample`), though the same scans match with no sample. Probe
+    `2f-player-cost` measures the player per kind of code through that scan (four one-code
+    samples in the probe cart, six starts each): cycles per sample, console / ours, `00`
+    401.9 / 402.9, `11` 404.3 / 406.1, `EE` (clamps at `FF`) 405.7 / 413.5, `FF` (clamps at
+    `00`) 414.6 / 408.8. So the console's clamp at `00` costs about 10 and at `FF` about 4;
+    ours is the other way round (our clamp at `FF` takes a branch more). Moving our down
+    block out of line (no bytes added) brought all four within about 3, but made
+    `williams-robotron-timed-walk` fail ([`00DB`] at frame 4070, which passes under the
+    console) and left Williams' frames as they were, so it was reverted. Still to explain:
+    after a sample start and one frame, the player's tick counter (`00AD`) is about 35 samples
+    further on under ours (not seen without the frame between, `2f-sample-ticks`; a plain scan
+    after a vblank matches), and service `12` (scroll up 2) after a frame is 52,000 cycles
+    shorter under ours though probe `12` matches. Then the same check for Mortal Kombat
+    Trilogy's -10%;
   - a probe for the sample player's output.
   The done-when needs the diverging carts to match, and a ruling on whether our font's 1-9%
   counts as "outside BIOS screens".

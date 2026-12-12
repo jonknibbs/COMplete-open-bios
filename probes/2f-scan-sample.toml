@@ -1,0 +1,95 @@
+service = 0x2F
+note = "Get event in no-wait mode with a key scan due while a sample plays (33, 34 mode 1 as setup): the scan's cost with the player's interrupts coming in, for each scan setting (00BD bits 0-1) and with A held (a new key: an event is posted and returned). Three starts 58 cycles apart (two of the probe's 29-cycle wait-loop steps)"
+watch = ["0130-014F", "00B6-00BD", "017F"]
+ignore_carry = true
+# Measures, does not guard: the call lasts while the sample player takes its interrupts, so
+# its length shows the player's cost (2-4% apart under ours, see docs/plan.md phase 5). The
+# player's counters 00AC-00B0 differ by a sample or more for the same reason: not watched.
+cycles_within = 5.0
+
+[[case]]
+name = "both scanned, start +0"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0C] }
+buttons = 0
+cycles_before = 0
+
+[[case]]
+name = "touch off, start +0"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0D] }
+buttons = 0
+cycles_before = 0
+
+[[case]]
+name = "buttons off, start +0"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0E] }
+buttons = 0
+cycles_before = 0
+
+
+[[case]]
+name = "A new, start +0"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0C] }
+buttons = 0x80
+cycles_before = 0
+
+[[case]]
+name = "both scanned, start +58"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0C] }
+buttons = 0
+cycles_before = 58
+
+[[case]]
+name = "touch off, start +58"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0D] }
+buttons = 0
+cycles_before = 58
+
+[[case]]
+name = "buttons off, start +58"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0E] }
+buttons = 0
+cycles_before = 58
+
+
+[[case]]
+name = "A new, start +58"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0C] }
+buttons = 0x80
+cycles_before = 58
+
+[[case]]
+name = "both scanned, start +116"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0C] }
+buttons = 0
+cycles_before = 116
+
+[[case]]
+name = "touch off, start +116"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0D] }
+buttons = 0
+cycles_before = 116
+
+[[case]]
+name = "buttons off, start +116"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0E] }
+buttons = 0
+cycles_before = 116
+
+
+[[case]]
+name = "A new, start +116"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0C] }
+buttons = 0x80
+cycles_before = 116

@@ -1,0 +1,298 @@
+service = 0x2F
+note = "The sample player's cost per kind of code, measured through a fixed foreground: 2F in no-wait mode with a key scan due (nothing pressed; F = 8,518 cycles with no sample, from probe 2f's 'nothing, scan due', a release scan, while these start with nothing changed; buttons off F = 7,418 from the same start as here; both give the console's per-sample costs within a cycle), started one frame into a sample (six starts 29 cycles apart: on the console all six give the same length; under ours only +145 differs, for 00 and 11 with both scanned) of one repeated code (the probe cart's samples at banks 2C-32: 00 up with magnitude 0, 11 down with magnitude 0, EE up with magnitude 7 clamping at FF, FF down with magnitude 7 clamping at 00). The scan's foreground is the same under both BIOSes, so a difference in the call's length is the player's: per sample about 690 x (T - F) / T"
+watch = ["0130-014F", "00B6-00BD", "017F"]
+ignore_carry = true
+# Measures, does not guard: the call lasts while the sample player takes its interrupts, so
+# its length shows the player's cost (2-4% apart under ours, see docs/plan.md phase 5). The
+# player's counters 00AC-00B0 differ by a sample or more for the same reason: not watched.
+cycles_within = 5.0
+
+
+[[case]]
+name = "code 00, both scanned, start +0"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x8000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0C] }
+frames_before = 1
+cycles_before = 0
+[[case]]
+name = "code 00, both scanned, start +29"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x8000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0C] }
+frames_before = 1
+cycles_before = 29
+[[case]]
+name = "code 00, both scanned, start +58"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x8000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0C] }
+frames_before = 1
+cycles_before = 58
+[[case]]
+name = "code 00, both scanned, start +87"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x8000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0C] }
+frames_before = 1
+cycles_before = 87
+[[case]]
+name = "code 00, both scanned, start +116"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x8000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0C] }
+frames_before = 1
+cycles_before = 116
+[[case]]
+name = "code 00, both scanned, start +145"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x8000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0C] }
+frames_before = 1
+cycles_before = 145
+[[case]]
+name = "code 00, buttons off, start +0"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x8000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0E] }
+frames_before = 1
+cycles_before = 0
+[[case]]
+name = "code 00, buttons off, start +29"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x8000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0E] }
+frames_before = 1
+cycles_before = 29
+[[case]]
+name = "code 00, buttons off, start +58"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x8000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0E] }
+frames_before = 1
+cycles_before = 58
+[[case]]
+name = "code 00, buttons off, start +87"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x8000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0E] }
+frames_before = 1
+cycles_before = 87
+[[case]]
+name = "code 00, buttons off, start +116"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x8000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0E] }
+frames_before = 1
+cycles_before = 116
+[[case]]
+name = "code 00, buttons off, start +145"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x8000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0E] }
+frames_before = 1
+cycles_before = 145
+[[case]]
+name = "code 11, both scanned, start +0"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0xC000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0C] }
+frames_before = 1
+cycles_before = 0
+[[case]]
+name = "code 11, both scanned, start +29"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0xC000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0C] }
+frames_before = 1
+cycles_before = 29
+[[case]]
+name = "code 11, both scanned, start +58"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0xC000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0C] }
+frames_before = 1
+cycles_before = 58
+[[case]]
+name = "code 11, both scanned, start +87"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0xC000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0C] }
+frames_before = 1
+cycles_before = 87
+[[case]]
+name = "code 11, both scanned, start +116"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0xC000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0C] }
+frames_before = 1
+cycles_before = 116
+[[case]]
+name = "code 11, both scanned, start +145"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0xC000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0C] }
+frames_before = 1
+cycles_before = 145
+[[case]]
+name = "code 11, buttons off, start +0"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0xC000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0E] }
+frames_before = 1
+cycles_before = 0
+[[case]]
+name = "code 11, buttons off, start +29"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0xC000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0E] }
+frames_before = 1
+cycles_before = 29
+[[case]]
+name = "code 11, buttons off, start +58"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0xC000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0E] }
+frames_before = 1
+cycles_before = 58
+[[case]]
+name = "code 11, buttons off, start +87"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0xC000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0E] }
+frames_before = 1
+cycles_before = 87
+[[case]]
+name = "code 11, buttons off, start +116"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0xC000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0E] }
+frames_before = 1
+cycles_before = 116
+[[case]]
+name = "code 11, buttons off, start +145"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0xC000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0E] }
+frames_before = 1
+cycles_before = 145
+[[case]]
+name = "code EE, both scanned, start +0"
+setup = [{ service = 0x33, regs = { r1 = 0x06, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0C] }
+frames_before = 1
+cycles_before = 0
+[[case]]
+name = "code EE, both scanned, start +29"
+setup = [{ service = 0x33, regs = { r1 = 0x06, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0C] }
+frames_before = 1
+cycles_before = 29
+[[case]]
+name = "code EE, both scanned, start +58"
+setup = [{ service = 0x33, regs = { r1 = 0x06, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0C] }
+frames_before = 1
+cycles_before = 58
+[[case]]
+name = "code EE, both scanned, start +87"
+setup = [{ service = 0x33, regs = { r1 = 0x06, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0C] }
+frames_before = 1
+cycles_before = 87
+[[case]]
+name = "code EE, both scanned, start +116"
+setup = [{ service = 0x33, regs = { r1 = 0x06, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0C] }
+frames_before = 1
+cycles_before = 116
+[[case]]
+name = "code EE, both scanned, start +145"
+setup = [{ service = 0x33, regs = { r1 = 0x06, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0C] }
+frames_before = 1
+cycles_before = 145
+[[case]]
+name = "code EE, buttons off, start +0"
+setup = [{ service = 0x33, regs = { r1 = 0x06, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0E] }
+frames_before = 1
+cycles_before = 0
+[[case]]
+name = "code EE, buttons off, start +29"
+setup = [{ service = 0x33, regs = { r1 = 0x06, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0E] }
+frames_before = 1
+cycles_before = 29
+[[case]]
+name = "code EE, buttons off, start +58"
+setup = [{ service = 0x33, regs = { r1 = 0x06, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0E] }
+frames_before = 1
+cycles_before = 58
+[[case]]
+name = "code EE, buttons off, start +87"
+setup = [{ service = 0x33, regs = { r1 = 0x06, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0E] }
+frames_before = 1
+cycles_before = 87
+[[case]]
+name = "code EE, buttons off, start +116"
+setup = [{ service = 0x33, regs = { r1 = 0x06, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0E] }
+frames_before = 1
+cycles_before = 116
+[[case]]
+name = "code EE, buttons off, start +145"
+setup = [{ service = 0x33, regs = { r1 = 0x06, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0E] }
+frames_before = 1
+cycles_before = 145
+[[case]]
+name = "code FF, both scanned, start +0"
+setup = [{ service = 0x33, regs = { r1 = 0x06, rr2 = 0x4000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0C] }
+frames_before = 1
+cycles_before = 0
+[[case]]
+name = "code FF, both scanned, start +29"
+setup = [{ service = 0x33, regs = { r1 = 0x06, rr2 = 0x4000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0C] }
+frames_before = 1
+cycles_before = 29
+[[case]]
+name = "code FF, both scanned, start +58"
+setup = [{ service = 0x33, regs = { r1 = 0x06, rr2 = 0x4000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0C] }
+frames_before = 1
+cycles_before = 58
+[[case]]
+name = "code FF, both scanned, start +87"
+setup = [{ service = 0x33, regs = { r1 = 0x06, rr2 = 0x4000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0C] }
+frames_before = 1
+cycles_before = 87
+[[case]]
+name = "code FF, both scanned, start +116"
+setup = [{ service = 0x33, regs = { r1 = 0x06, rr2 = 0x4000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0C] }
+frames_before = 1
+cycles_before = 116
+[[case]]
+name = "code FF, both scanned, start +145"
+setup = [{ service = 0x33, regs = { r1 = 0x06, rr2 = 0x4000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0C] }
+frames_before = 1
+cycles_before = 145
+[[case]]
+name = "code FF, buttons off, start +0"
+setup = [{ service = 0x33, regs = { r1 = 0x06, rr2 = 0x4000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0E] }
+frames_before = 1
+cycles_before = 0
+[[case]]
+name = "code FF, buttons off, start +29"
+setup = [{ service = 0x33, regs = { r1 = 0x06, rr2 = 0x4000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0E] }
+frames_before = 1
+cycles_before = 29
+[[case]]
+name = "code FF, buttons off, start +58"
+setup = [{ service = 0x33, regs = { r1 = 0x06, rr2 = 0x4000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0E] }
+frames_before = 1
+cycles_before = 58
+[[case]]
+name = "code FF, buttons off, start +87"
+setup = [{ service = 0x33, regs = { r1 = 0x06, rr2 = 0x4000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0E] }
+frames_before = 1
+cycles_before = 87
+[[case]]
+name = "code FF, buttons off, start +116"
+setup = [{ service = 0x33, regs = { r1 = 0x06, rr2 = 0x4000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0E] }
+frames_before = 1
+cycles_before = 116
+[[case]]
+name = "code FF, buttons off, start +145"
+setup = [{ service = 0x33, regs = { r1 = 0x06, rr2 = 0x4000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0E] }
+frames_before = 1
+cycles_before = 145
