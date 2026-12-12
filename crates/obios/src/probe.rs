@@ -53,6 +53,18 @@ pub struct Def {
     pub cases: Vec<CaseDef>,
 }
 
+/// A setup call: a service and its registers, as a case gives them.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SetupCall {
+    pub service: u8,
+    #[serde(default)]
+    pub regs: BTreeMap<String, u16>,
+    /// Give up after this many frames (default 300).
+    #[serde(default)]
+    pub timeout_frames: Option<u32>,
+}
+
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CaseDef {
@@ -66,9 +78,18 @@ pub struct CaseDef {
     /// Buttons held during the call (gc_core::button bits).
     #[serde(default)]
     pub buttons: u16,
+    /// Service calls made first, in order, each through the gate as the case's own call is, to
+    /// set up state another service leaves (a sample playing: `33`, then `34`). They run after
+    /// the memory is cleared and before the case's `ram` is written.
+    #[serde(default)]
+    pub setup: Vec<SetupCall>,
     /// Frames to run before the call (after the writes), with the buttons held.
     #[serde(default)]
     pub frames_before: u32,
+    /// Machine cycles to run after `frames_before`, while the probe waits, before the call: moves
+    /// the call's start against the tick (in steps of the probe's wait loop).
+    #[serde(default)]
+    pub cycles_before: u64,
     /// Frames to run after the call returns before the hardware registers and memory are read
     /// (registers, flags, SP, PS0, MMU and cycles are still taken at the return): for
     /// services whose work runs later in interrupts, such as `84`.
@@ -265,6 +286,20 @@ fn run_to(sys: &mut System, at: u16, frames: u32) -> bool {
     false
 }
 
+/// Write a call's registers (those not given hold A0-AF, so a clobbered one shows) and its
+/// service number where the probe cart reads them.
+fn load_call(sys: &mut System, service: u8, given: &BTreeMap<String, u16>) -> Result<(), String> {
+    let mut regs: [u8; 16] = std::array::from_fn(|n| 0xA0 + n as u8);
+    for (r, &v) in given {
+        set_reg(&mut regs, r, v)?;
+    }
+    for (i, &b) in regs.iter().enumerate() {
+        sys.poke(0xE010 + i as u16, b);
+    }
+    sys.poke(0xE002, service);
+    Ok(())
+}
+
 fn set_reg(regs: &mut [u8; 16], name: &str, v: u16) -> Result<(), String> {
     let bad = || format!("bad register `{name}`");
     if let Some(n) = name.strip_prefix("rr") {
@@ -408,15 +443,6 @@ pub fn run(name: &str, def: &Def, bios: &Bios, probe: &Probe, state: &[u8]) -> R
     for case in &def.cases {
         sys.load_state(state).map_err(|e| format!("{e:?}"))?;
         sys.set_breakpoints(vec![]);
-        // Registers the case doesn't set hold A0-AF, so a clobbered one shows.
-        let mut regs: [u8; 16] = std::array::from_fn(|n| 0xA0 + n as u8);
-        for (r, &v) in &case.regs {
-            set_reg(&mut regs, r, v)?;
-        }
-        for (i, &b) in regs.iter().enumerate() {
-            sys.poke(0xE010 + i as u16, b);
-        }
-        sys.poke(0xE002, def.service);
         // The same memory under either BIOS: the cart's RAM 00, the save records FF and
         // VRAM 00, then the case's own bytes.
         for a in 0xE100..0xF800u16 {
@@ -449,6 +475,15 @@ pub fn run(name: &str, def: &Def, bios: &Bios, probe: &Probe, state: &[u8]) -> R
                 set_regfile(&mut sys, i, 0);
             }
         }
+        for (n, call) in case.setup.iter().enumerate() {
+            load_call(&mut sys, call.service, &call.regs)?;
+            sys.poke(0xE000, 1);
+            if !run_to(&mut sys, probe.post, call.timeout_frames.unwrap_or(300)) {
+                return Err(format!("{}: setup call {n} (service {:02X}) never returned", case.name, call.service));
+            }
+            sys.set_breakpoints(vec![]);
+        }
+        load_call(&mut sys, def.service, &case.regs)?;
         for (addr, bytes) in &case.ram {
             if let Some(off) = addr.strip_prefix(['R', 'r']) {
                 let a = u16::from_str_radix(off, 16).map_err(|_| format!("bad offset `{addr}`"))?;
@@ -468,6 +503,14 @@ pub fn run(name: &str, def: &Def, bios: &Bios, probe: &Probe, state: &[u8]) -> R
         sys.input_mut().buttons = case.buttons;
         for _ in 0..case.frames_before {
             sys.run_frame();
+        }
+        // A few frames at most: longer waits belong in frames_before, which has a frame count.
+        if case.cycles_before > 1_000_000 {
+            return Err(format!("{}: cycles_before is over 1,000,000 (use frames_before)", case.name));
+        }
+        let until = sys.cycles() + case.cycles_before;
+        while sys.cycles() < until {
+            sys.step();
         }
         sys.poke(0xE000, 1);
         if !run_to(&mut sys, probe.pre, 10) {

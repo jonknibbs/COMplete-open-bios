@@ -3219,6 +3219,12 @@ above and removes them.)
   part: a cart calling `2F` in no-wait mode in a tight loop with a software timer set to expire
   on a 4th tick (and the same with a sample playing in wait mode), recording whether the timer
   event is ever returned while `00BD` bit 3 is still set, and timing that call.
+  Black-box result (build room, 2026-12-12, probe `2f-race`): wait mode with a sample playing,
+  the next tick both a 4th and a timer 0 expiry, the call started at 14 different points 29
+  cycles apart (counted from the sample's start under each BIOS): the console returned `90`
+  after the scan every time (`00BD` bit 3 clear, about 102,640 cycles from the call, the scan
+  included); so does the open BIOS. No start that returns the event first was found. No-wait
+  mode was not probed.
 
   Until it is answered, the open BIOS (build room, 2026-12-11) tests "scan due" once more with
   interrupts masked just before the queue read when no scan ran on that pass, and scans first if

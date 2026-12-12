@@ -61,3 +61,11 @@ rle_data:
         .db $1B, $E4, $C5, $55, $00, $12, $C0, $50, $00, $AA, $C3, $F0, $39, $93
         .db $C1, $C0, $C1, $FF, $7E, $C2, $0F, $81, $42, $DB, $66, $C0, $30, $00, $5A
         .db $01, $02, $03, $04, $C8, $CC, $05, $06, $07, $BF, $C0, $00, $00, $27
+
+; A long sample for probes that need one playing (spec "Sample data format"): `33` with
+; r1:rr2 = 05:0000 (bank $28). L = 7FF0, so it plays the 7FF0 bytes after the header (banks
+; $28-$2B, about 8 s): the image's unused bytes, silence or noise, which no probe listens to.
+        .bank $28
+        .org $6000
+long_sample:
+        .db $00, $7F, $F0

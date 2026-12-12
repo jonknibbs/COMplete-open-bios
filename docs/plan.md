@@ -216,16 +216,35 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
   Profiles (2026-12-11, after the timer pads): Batman 27.7 against 29.1 and Sonic Jam 8.4
   against 8.4; every other cart within 10% except Williams Arcade Classics (-34%; 612 frames
   that never halt against 327 on the console). Mortal Kombat Trilogy is at -10% (was -19%).
+  Williams re-checked on 2026-12-12 (after `58c742f`; still 9.7 against 14.8 flips/s over
+  frames 2400-3600): before the runs drift apart its profile is the same under both BIOSes
+  (frames 1550-2050, from just after the cart's start at about 1510: irq%, never-halted frames
+  and flips identical). The -34% is measured after the two runs reach different game states,
+  so it says the scenes differ, not that a service is slow. Profile windows before about 1510
+  measure the two start screens, which differ by design.
+  Williams triage (2026-12-12, compat-triage, black box): frames 1505-2302 are now identical.
+  2303 differs in one frame (Defender II's menu cursor erased before vblank under ours, not
+  under the console), from 2432 only the score's "0" in our font differs, and from 2458 the runs
+  are fully apart (Defender II's materialise dots: different random numbers). The cart's random
+  routine mixes in `TM1D` (the Timer1 count) twice a call, so a few hundred cycles move it. Its
+  first call is 1,173 cycles later under ours, because the A event from `2F` returns 1,244 cycles
+  later. The cart waits in `2F` (wait mode, a sample playing) for its timer event `90`. Timed
+  from *our* post of `90`, ours returns it about 20,850 cycles later (after the due scan) every
+  time; the console returned it 1,179 and 875 cycles later at frames 1831 and 1951 and 514-877
+  cycles sooner after 1951. The triage read that as the console returning the event before the
+  scan, but it could not see the console's tick times. Probe `2f-race` (same day: `2F` waiting
+  with a sample playing, the next tick both a scan tick and a timer expiry, 50 starts in 29-cycle
+  steps) found the console scans first in every case, as ours does. So the likelier cause is
+  the console's ticks falling at other cycles than ours while a sample plays (the player's
+  interrupt cost or the tick's place in its schedule), not the order in `2F`. Not yet measured.
   `tools/profile.sh` needs no offset. `tools/smoke-compare.sh`: 14 of 23 carts end on identical
   final frames (Jeopardy! and Indy 500 joined). The nine that differ: Centipede, Duke Nukem 3D,
   Frogger, Game.com Internet, Lights Out, The Lost World, Mortal Kombat Trilogy, Quiz Wiz and
   Williams Arcade Classics.
-  The first single-frame difference from the console's BIOS is now at Williams frame 2059,
-  Centipede 2085 (was 1584) and Mortal Kombat Trilogy 2412 (unchanged). Williams differs in
-  single frames at 2059, 2105, 2196, 2249, 2284, 2302, 2337 and 2390. From 2431 only a 7x7-pixel
-  patch differs. It was fully apart by 2432 before this change. The differences come from
-  cumulative frame timing, not from one service. Mortal Kombat Trilogy was fully apart by about
-  3001 (not re-measured).
+  The first single-frame difference from the console's BIOS is now at Williams frame 2303
+  (see the triage above; was 2059 before `58c742f`), Centipede 2085 (was 1584) and Mortal
+  Kombat Trilogy 2412 (unchanged). Mortal Kombat Trilogy was fully apart by about 3001 (not
+  re-measured).
   Still open: service `47` is 10.7% over.
   `obios cycles --over PCT` lists the probe cases still off by more than PCT. Also open: `84`'s
   call cost (354 cycles in its probe on the console, 435 ours; the spec's figure is a question)
@@ -242,7 +261,10 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
   scenarios take the lives cheats, and their checks become hang checks (moving within 150 frames), as Defender II's did; both pass
   under either BIOS.
   Next:
-  - Williams Arcade Classics' pacing (-34%): where its extra CPU time goes under ours;
+  - Williams Arcade Classics: when the system tick falls while a sample plays, against the
+    console (see the triage above; `2f-race` rules out `2F`'s order). A probe that times ticks
+    under a sample (e.g. `2F` waiting for a timer event, from a sample's start, over several
+    ticks) would show it. Then the same check for Mortal Kombat Trilogy's -10%;
   - a probe for the sample player's output.
   The done-when needs the diverging carts to match, and a ruling on whether our font's 1-9%
   counts as "outside BIOS screens".

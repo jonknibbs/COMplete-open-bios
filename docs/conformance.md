@@ -55,7 +55,7 @@ the gate, exactly as a cart does.
 | File | What |
 |---|---|
 | `probes/probe.s` | The probe cart. It waits for the host, loads r0-r15, calls the service, and stops at `post` |
-| `probes/NAME.toml` | A probe: the service, the cases (registers, RAM to write first, buttons, frames to run first) and what to compare |
+| `probes/NAME.toml` | A probe: the service, the cases (registers, setup calls, RAM to write first, buttons, frames and cycles to run first) and what to compare |
 | `conformance/NAME.toml` | The results under the console's BIOS, cleaned |
 
 ```sh
@@ -88,6 +88,16 @@ case doesn't set holding `A0`-`AF`, so a clobbered one shows. The results hold:
 
 A probe's `vram = "shape"` compares only where VRAM changed (text drawn in our font), and
 `ignore_regs` leaves out registers the spec says are undefined after the call.
+
+A case can make earlier calls first with `setup` (a list of `{ service, regs }`, with an
+optional `timeout_frames`, default 300; each made through the gate after the memory is cleared
+and before the case's `ram` is written), for state another service leaves: `2f-race` loads and
+starts the probe cart's long sample (`33` with `r1:rr2 = 05:0000`, then `34` mode 1). Its state
+then differs from the common start by whatever the setup calls left. `cycles_before` (at most
+1,000,000) runs that many cycles after `frames_before`, while the probe waits, to move the
+call's start against the tick; the probe's wait loop makes the steps 29 cycles. It counts from
+the end of the setup calls, whose length differs between the BIOSes, so the same value is not
+the same point against the tick under both.
 
 ## The open BIOS's own services
 

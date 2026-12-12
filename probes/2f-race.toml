@@ -1,0 +1,318 @@
+service = 0x2F
+note = "Get event in wait mode while a sample plays (no halt), with the next tick both a 4th (key scan due) and a 10th (timer 0 at count 1 expires and posts 90). The call's start moves against the tick (cycles_before in steps of 8; the probe's wait loop makes that 29-cycle steps, 14 distinct starts), so the tick lands at different points of the wait pass. The offset counts from the end of the setup calls, whose length differs between the BIOSes, so 'start +N' is not the same point against the tick under both; the sweep covers the same range under each. 00BD bit 3 still set at the return means the event was returned before the due scan ran (spec section 7, 'a due scan and a tick-posted event in the same tick'). Two cases without a sample (the halt path) for comparison"
+watch = ["0130-014F", "0150-0152", "00B4-00BD"]
+ignore_carry = true
+# The call's length is mostly the wait for the tick (about 81,000 cycles) plus the scan (about
+# 20,000 with a sample playing), so a 2% budget catches a call that returns the event without
+# the scan.
+cycles_within = 2.0
+
+[[case]]
+name = "sample, start +0"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 0
+
+[[case]]
+name = "sample, start +8"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 8
+
+[[case]]
+name = "sample, start +16"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 16
+
+[[case]]
+name = "sample, start +24"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 24
+
+[[case]]
+name = "sample, start +32"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 32
+
+[[case]]
+name = "sample, start +40"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 40
+
+[[case]]
+name = "sample, start +48"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 48
+
+[[case]]
+name = "sample, start +56"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 56
+
+[[case]]
+name = "sample, start +64"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 64
+
+[[case]]
+name = "sample, start +72"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 72
+
+[[case]]
+name = "sample, start +80"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 80
+
+[[case]]
+name = "sample, start +88"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 88
+
+[[case]]
+name = "sample, start +96"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 96
+
+[[case]]
+name = "sample, start +104"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 104
+
+[[case]]
+name = "sample, start +112"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 112
+
+[[case]]
+name = "sample, start +120"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 120
+
+[[case]]
+name = "sample, start +128"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 128
+
+[[case]]
+name = "sample, start +136"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 136
+
+[[case]]
+name = "sample, start +144"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 144
+
+[[case]]
+name = "sample, start +152"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 152
+
+[[case]]
+name = "sample, start +160"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 160
+
+[[case]]
+name = "sample, start +168"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 168
+
+[[case]]
+name = "sample, start +176"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 176
+
+[[case]]
+name = "sample, start +184"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 184
+
+[[case]]
+name = "sample, start +192"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 192
+
+[[case]]
+name = "sample, start +200"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 200
+
+[[case]]
+name = "sample, start +208"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 208
+
+[[case]]
+name = "sample, start +216"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 216
+
+[[case]]
+name = "sample, start +224"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 224
+
+[[case]]
+name = "sample, start +232"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 232
+
+[[case]]
+name = "sample, start +240"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 240
+
+[[case]]
+name = "sample, start +248"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 248
+
+[[case]]
+name = "sample, start +256"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 256
+
+[[case]]
+name = "sample, start +264"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 264
+
+[[case]]
+name = "sample, start +272"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 272
+
+[[case]]
+name = "sample, start +280"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 280
+
+[[case]]
+name = "sample, start +288"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 288
+
+[[case]]
+name = "sample, start +296"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 296
+
+[[case]]
+name = "sample, start +304"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 304
+
+[[case]]
+name = "sample, start +312"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 312
+
+[[case]]
+name = "sample, start +320"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 320
+
+[[case]]
+name = "sample, start +328"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 328
+
+[[case]]
+name = "sample, start +336"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 336
+
+[[case]]
+name = "sample, start +344"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 344
+
+[[case]]
+name = "sample, start +352"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 352
+
+[[case]]
+name = "sample, start +360"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 360
+
+[[case]]
+name = "sample, start +368"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 368
+
+[[case]]
+name = "sample, start +376"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 376
+
+[[case]]
+name = "sample, start +384"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 384
+
+[[case]]
+name = "sample, start +392"
+setup = [{ service = 0x33, regs = { r1 = 0x05, rr2 = 0x0000 } }, { service = 0x34, regs = { r0 = 0x01 } }]
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 392
+
+[[case]]
+name = "no sample, start +0"
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 0
+
+[[case]]
+name = "no sample, start +100"
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 100
