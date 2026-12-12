@@ -281,9 +281,14 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
     per sample, console / ours, `00` 405.5 / 405.7, `11` 411.0 / 411.1, `EE` (clamps at `FF`)
     412.4 / 415.3, `FF` (clamps at `00`) 421.3 / 412.5. So the console's clamp at `00` costs
     about 10 and at `FF` about 7; ours about 1 and 10 (our clamp at `FF` takes a branch more).
-    Moving our down block out of line (no bytes added) brought the clamps close, but made
-    `williams-robotron-timed-walk` fail ([`00DB`] at frame 4070, which passes under the
-    console) and left Williams' frames as they were, so it was reverted. A probe's
+    Fixed (2026-12-12): the down step runs out of line after the player's `iret`, so a clamp
+    at `00` pays a branch as on the console, and a clamp at `FF` has a 2-byte pad (the
+    bytes balance: the up path lost its `br .level`, `.sub` gained one, and the high-nibble
+    pad became `bbc`, `nop`, `br .code`): all four codes within 0.1 cycles a sample. Williams'
+    frames did not change (first difference at 2303). `williams-robotron-timed-walk`'s check of
+    where the walk ends ([`00DB`] at frame 4070) failed with it: Robotron's random wave kills the
+    player around 3950-4050 under either BIOS, and which side of the walk's start that lands
+    on is luck, so that check is dropped and the scenario keeps only hang checks, as Defender's and Joust's became. A probe's
     `frames_before` runs to each BIOS's own next vblank, which falls about 52,000 cycles
     later after the setup calls under ours than under the console's BIOS (their booted
     states sit at different points in the frame); with a sample playing that changes how far

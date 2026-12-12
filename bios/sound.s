@@ -131,11 +131,8 @@ sample_irq:
         bbs r15, #0, .sub       ; the sign: bit 0 of r15 (the byte, or its swap for the high nibble)
         add PLAY_LEVEL, r0      ; the level in place
         br nc, .level
-        mov PLAY_LEVEL, #$FF
-        br .level
-.sub:   sub PLAY_LEVEL, r0
-        br nc, .level
-        mov PLAY_LEVEL, #0
+        mov PLAY_LEVEL, #$FF    ; a clamp at FF: about 7 cycles over no clamp, one at 00 (.sub,
+        nops 2                  ;   out of line) about 10 (probe 2f-player-cost)
 .level: cmp r4, r8
         br z, .end
 .tick:  dec PLAY_TICK
@@ -144,6 +141,10 @@ sample_irq:
 .tail:  mov MMU2, r14           ; irq_tail in place (2142): a jump less on every interrupt
         mov PS0, SAVED_PS0
         iret
+.sub:   sub PLAY_LEVEL, r0
+        br nc, .level
+        mov PLAY_LEVEL, #0
+        br .level
 .sys:   mov PLAY_TICK, #40
         bbc r12, #0, .sys2      ; timing parity: the tick's cost in the player (spec 6),
 .sys2:  nops 4                  ;   18 cycles (r12 is 0 while it plays: a taken branch)
@@ -163,9 +164,9 @@ sample_irq:
         mov r2, #$60
         inc r4
         br .code
-.hi10:  bbc r12, #0, .hi20      ; timing parity: the high nibble (spec 6, 238): r12 is 0
-.hi20:  bbc r12, #0, .code      ;   while it plays, so each is a taken branch, 10 cycles
-        br .code                ; (never reached: r12 is 0)
+.hi10:  bbc r12, #0, .hi20      ; timing parity: the high nibble (spec 6, 238), 20 cycles: r12
+.hi20:  nop                     ;   is 0 while it plays (a taken branch), and either way it
+        br .code                ;   reaches .code, never the code below
 
 ; Power-on and wake set-up (bank 8).
 sound_init:

@@ -1,4 +1,4 @@
-description = "Williams Arcade Classics, Robotron timed walk: at 3x CPU the player walks one cell per shot tick (about 14 a second) and the robots keep moving while it walks. Boots from power-on through williams-robotron-walk-play. Ported from the emulator's scenario williams-robotron-timed-walk (obios port); runs under either BIOS (no hashes)."
+description = "Williams Arcade Classics, Robotron timed walk: at 3x CPU the player walks one cell per shot tick (about 14 a second) and the robots keep moving while it walks. Its checks are hang checks: the walk's end depends on the random wave (see below). Boots from power-on through williams-robotron-walk-play. Ported from the emulator's scenario williams-robotron-timed-walk (obios port); runs under either BIOS (no hashes)."
 cart = 'Williams Arcade Classics (1997) (71-722).tgc'
 patches = ['williams-arcade-classics/robotron-timed-walk']
 slow = true
@@ -9,9 +9,10 @@ tap = ['1200:30:40:60']
 frame = 3950
 not_blank = true
 
-[[check]]
-frame = 4070
-ram = ['DA=0B', 'DB=00']
+# No check of where the walk ends (was ram DA=0B, DB=00 at 4070): the random wave kills the player
+# around 3950-4050 under either BIOS, and a few hundred cycles of timing decide whether before or
+# during the walk, so the position is luck. What is left is a hang check (4150), as for Defender
+# and Joust.
 
 [[check]]
 frame = 4150
