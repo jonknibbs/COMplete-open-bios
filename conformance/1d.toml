@@ -251,3 +251,141 @@ vram_crc = "00000000 00000000"
 [case.ram]
 0096 = "01"
 009D = "40"
+
+[[case]]
+name = "silhouette, transparent (Batman's mask)"
+returned = true
+cycles = 828
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 28 1E 00 00 5C 3A 12 00"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+34 = "02"
+37 = "39"
+38 = "5B"
+39 = "1E"
+3A = "28"
+3C = "12"
+
+[case.ram]
+0096 = "01"
+009D = "40"
+
+[[case]]
+name = "silhouette, transparent, page 1"
+returned = true
+cycles = 830
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 28 1E 00 00 5C 3A 12 00"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+34 = "02"
+37 = "39"
+38 = "5B"
+39 = "1E"
+3A = "28"
+3C = "12"
+3D = "03"
+
+[case.ram]
+0096 = "01"
+009D = "40"
+
+[[case]]
+name = "transparent, page 1, 92 x 58"
+returned = true
+cycles = 826
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 28 1E 00 00 5C 3A 12 00"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 1368
+vram_area = ["page 1: 40,28-131,87"]
+vram_crc = "00000000 BD229282"
+
+[case.io]
+34 = "02"
+37 = "39"
+38 = "5B"
+39 = "1E"
+3A = "28"
+3C = "12"
+3D = "03"
+
+[case.ram]
+0096 = "01"
+009D = "40"
+
+[[case]]
+name = "mirror, silhouette, transparent, page 1"
+returned = true
+cycles = 855
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 50 3C 14 0A 0B 0B 12 40"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+34 = "12"
+35 = "0A"
+36 = "14"
+37 = "0A"
+38 = "0A"
+39 = "3C"
+3A = "50"
+3C = "12"
+3D = "03"
+
+[case.ram]
+0096 = "01"
+009D = "40"
+
+[[case]]
+name = "mirror, transparent, page 1"
+returned = true
+cycles = 851
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 50 3C 14 0A 0B 0B 12 40"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 33
+vram_area = ["page 1: 80,60-90,71"]
+vram_crc = "00000000 990058E1"
+
+[case.io]
+34 = "12"
+35 = "0A"
+36 = "14"
+37 = "0A"
+38 = "0A"
+39 = "3C"
+3A = "50"
+3C = "12"
+3D = "03"
+
+[case.ram]
+0096 = "01"
+009D = "40"

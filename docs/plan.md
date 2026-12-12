@@ -157,7 +157,7 @@ Each phase ends with a "done when".
 | 2 | **Core services**: graphics init, the main blits (`1D`, `28/29`, `2C`, `23/2E`, `56`), page flip (`54/55/57`), fills, get event and the event queue (`2F`, `30`, `22FA`), software timers and delay (`31/32/50/51`), the system tick, auto-off (`52`) | The first commercial carts that use only these reach gameplay under the open BIOS (pick them from the coverage table) |
 | 3 | **Text and fonts**: our own two fonts on a sheet laid out as carts expect; the text services `05-19` | Carts' text screens draw, in our font |
 | 4 | **Sound and link**: ADPCM player (`33/34`, `4E`), with our own click and samples at the addresses carts use; tone helper `49`; UART services `3C-42` | Sonic Jam's speech plays (with our sample data where it is the BIOS's); two consoles link through BIOS services in `gc-cli link` |
-| 5 | **Timing parity**: blit and service cycle costs, interrupt masking during blits, the tick phase. Batman's pacing depends on them | `smoke` with our images matches `smoke` with the dumps on every cart outside BIOS screens; profiles of Batman and Sonic Jam match within a stated margin |
+| 5 | **Timing parity**: blit and service cycle costs, interrupt masking during blits, the tick phase. Batman's pacing depends on them | `tools/noise-floor.sh --pace` passes: on every cart our run first differs from the console's no sooner than the console's own run does with the tap a frame later (a difference that is only our font on a BIOS text screen aside), and flips/s fall within the console's three runs plus 3% |
 | 6 | **The rest**: far memory and banks, dialogs `79/81`, the cross-slot services `70-75`, slot 2, the `F800`/`FC00` battery stores | Every scenario passes under both BIOSes |
 | 7 | **Shell**: section 6 | The menu launches either slot and comes back on exit |
 | 8 | **Extras**: apps, homebrew services | Each feature has a scenario |
@@ -261,7 +261,7 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
   late), the spec's figures less the write's 100 cycles. The Defender and Joust high-refresh
   scenarios take the lives cheats, and their checks become hang checks (moving within 150 frames), as Defender II's did; both pass
   under either BIOS.
-  Next:
+  Leads followed before the noise floor (2026-12-11 to 12; closed by it, kept as history):
   - Williams Arcade Classics (see the triage above; `2f-race` rules out `2F`'s order).
     Probe `2f-sample-ticks` (2026-12-12) times ticks 1-10 after a sample's start, from `34`'s
     return, with `2F` waiting and the scans off: the two ticks with a scan due (4 and 8) are 216
@@ -328,8 +328,27 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
     (`2F` no-wait plus `30`) under both BIOSes, then the same check for Mortal Kombat
     Trilogy's -10%;
   - a probe for the sample player's output.
-  The done-when needs the diverging carts to match, and a ruling on whether our font's 1-9%
-  counts as "outside BIOS screens".
+  Noise floor (2026-12-12): the chase above assumed the console's runs are a fixed target. They
+  are not: carts mix the Timer1 count into their random numbers, and the console's BIOS parts
+  from its own run when the tap or the A presses move a frame, or the tap 15 frames
+  (`tools/noise-floor.sh`, `docs/conformance.md`). With the tap a frame later the cart still starts on
+  the same frame, yet Williams parts at 1951 (ours 2303), Centipede at 1531 (ours 2086) and Mortal
+  Kombat Trilogy at 2102 (ours 2407). Mortal Kombat Trilogy's console pace swings 27.0, 23.4, 23.2
+  flips/s between those runs (ours 23.6), so its -10% was the console's own swing. So the
+  done-when (table above) is now this floor, and the leads above are closed. First full run
+  (2026-12-12): 19 of 23 carts `within`. `OUTSIDE`: Jeopardy! (ours parts at 1796, floor 1798) and
+  Lights Out (1713, floor 1716) by 2-3 frames; Game.com Internet (1530, floor 1544) and Wheel of
+  Fortune (1867, floor 1917, fully apart at once) by more. Pace: every cart within except Batman
+  (29.1 against 27.7-27.8 flips/s, +4.7%). Batman's `1C` (32 tiles of 54 x 20, palette rotation,
+  page 1) and `1D` flag mixes (silhouette and transparent, mirror, 92 x 58) are now probe cases:
+  ours is 0-3.4% *slower* than the console in each, and the irq share is the same (12.2%), so its
+  faster pace is not a service's cost; how the cart paces itself (its wait loop; a sample plays,
+  about 61 player interrupts a frame) is next.
+  Next:
+  - Batman's pace: find what its frame loop waits on, under ours (the cart's code), and probe it.
+  - Wheel of Fortune and Game.com Internet: triage at their first frame (compat-triage).
+  - Jeopardy! and Lights Out: 2-3 frames before the floor; look before deciding they are luck.
+  - Bounded costs left: `47` (10.7% over), `84` (354 against 435), `4C` (29,161 against 27,611).
 - **6 The rest: done.** Far memory and banks, dialogs `79`/`81`, the cross-slot services
   `70`-`75`, slot 2 and the battery stores are in. 36 of the emulator's scenarios are ported into
   `tests/scenarios/carts` with `obios port`, 42 cart scenarios in all. All 42 pass under the

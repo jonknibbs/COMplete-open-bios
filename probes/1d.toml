@@ -29,3 +29,18 @@ regs = { r8 = 60, r9 = 60, r10 = 1, r11 = 2, r12 = 25, r13 = 25, r14 = 0x12, r15
 [[case]]
 name = "palette rotation 3, page 1"
 regs = { r8 = 60, r9 = 60, r10 = 1, r11 = 2, r12 = 25, r13 = 25, r14 = 0x12, r15 = 0x32 }
+[[case]]
+name = "silhouette, transparent (Batman's mask)"
+regs = { r8 = 40, r9 = 30, r10 = 0, r11 = 0, r12 = 92, r13 = 58, r14 = 0x12, r15 = 0x09 }
+[[case]]
+name = "silhouette, transparent, page 1"
+regs = { r8 = 40, r9 = 30, r10 = 0, r11 = 0, r12 = 92, r13 = 58, r14 = 0x12, r15 = 0x0B }
+[[case]]
+name = "transparent, page 1, 92 x 58"
+regs = { r8 = 40, r9 = 30, r10 = 0, r11 = 0, r12 = 92, r13 = 58, r14 = 0x12, r15 = 0x03 }
+[[case]]
+name = "mirror, silhouette, transparent, page 1"
+regs = { r8 = 80, r9 = 60, r10 = 10, r11 = 10, r12 = 11, r13 = 11, r14 = 0x12, r15 = 0x4B }
+[[case]]
+name = "mirror, transparent, page 1"
+regs = { r8 = 80, r9 = 60, r10 = 10, r11 = 10, r12 = 11, r13 = 11, r14 = 0x12, r15 = 0x43 }

@@ -180,3 +180,62 @@ vram_crc = "E56A6506 00000000"
 0095 = "40"
 009A = "14"
 009D = "40"
+
+[[case]]
+name = "32 tiles of 54 x 20, whole screen, palette rotation 1, page 1 (Batman's)"
+returned = true
+cycles = 20001
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 12 A9 00 BE 36 14 12 AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 7504
+vram_area = ["page 1: 0,0-199,159"]
+vram_crc = "00000000 2EC60AB3"
+
+[case.io]
+34 = "03"
+35 = "BE"
+37 = "13"
+38 = "25"
+39 = "8C"
+3A = "A2"
+3C = "12"
+3D = "03"
+
+[case.ram]
+0091 = "06 E4"
+0095 = "12"
+009A = "36"
+009D = "40"
+
+[[case]]
+name = "32 tiles of 54 x 20, whole screen, palette rotation 1, page 0"
+returned = true
+cycles = 19937
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 10 A9 00 BE 36 14 12 AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 7504
+vram_area = ["page 0: 0,0-199,159"]
+vram_crc = "2EC60AB3 00000000"
+
+[case.io]
+34 = "03"
+35 = "BE"
+37 = "13"
+38 = "25"
+39 = "8C"
+3A = "A2"
+3C = "12"
+
+[case.ram]
+0091 = "06 E4"
+0095 = "10"
+009A = "36"
+009D = "40"

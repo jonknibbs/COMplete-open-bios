@@ -10,6 +10,7 @@
 //!   obios show PROBE            run a probe under the open BIOS and print the results
 //!   obios check [PROBE...]      run the open BIOS's own ext-* probes against the
 //!                               expectations written in them; exit 1 on a difference
+//!   obios framediff REF OTHER   where two frame dumps part (framediff.rs; tools/noise-floor.sh)
 //!
 //! With no PROBE, every probes/*.toml but probe.s's own. Probes run in parallel, one thread per
 //! core (OBIOS_JOBS=N for N), from one boot of the BIOS (kept in target/obios-boot.state for the
@@ -18,6 +19,7 @@
 mod art;
 mod build;
 mod font;
+mod framediff;
 mod port;
 mod probe;
 mod sound;
@@ -37,7 +39,8 @@ fn main() -> ExitCode {
         Some("check") => cmd_check(&args[1..]),
         Some("cycles") => cmd_cycles(&args[1..]),
         Some("port") => port::cmd_port(&args[1..]),
-        _ => Err("usage: obios build | record [PROBE...] | conform [--cycles PCT] [PROBE...] | check [PROBE...] | cycles [--over PCT] [PROBE...] | port [--write] [SCENARIO...] | show PROBE".into()),
+        Some("framediff") => framediff::cmd_framediff(&args[1..]),
+        _ => Err("usage: obios build | record [PROBE...] | conform [--cycles PCT] [PROBE...] | check [PROBE...] | cycles [--over PCT] [PROBE...] | port [--write] [SCENARIO...] | show PROBE | framediff REF OTHER [--from N] [--shift D] [--exact] [--skip K]".into()),
     };
     match result {
         Ok(true) => ExitCode::SUCCESS,

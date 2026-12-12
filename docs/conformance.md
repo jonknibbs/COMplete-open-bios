@@ -143,6 +143,23 @@ keeps the console's launch schedule, spec 2.5-2.6), so no offset is needed (`--o
 our run's input and window N frames earlier if it ever is).
 
 ```sh
+bash tools/noise-floor.sh [--pace] [CART...]  # differences against the console's own noise
+```
+
+`noise-floor.sh` is phase 5's done-when. Carts read the Timer1 count into their random numbers,
+so a few cycles' difference anywhere can send a game a different way for good, and the
+console's BIOS does that to itself: run it with the tap or the A presses a frame later, or the
+tap 15 frames later, and its runs part too. For each cart the script finds the soonest frame at
+which any of those three console runs differs from the console's first run (the floor) and the
+first frame at which ours does (`obios framediff`, from frame 1530; a later start is matched by
+frame shift). A cart is `within` when ours parts no sooner than the floor, `same` when it never
+parts, and `OUTSIDE` otherwise; look at our run's screens there (never the console's) to see why.
+`--pace` adds flips/s from `profile --all-carts` (routine column cut), under the console's BIOS
+three times and ours once, and flags a cart outside the console's spread by more than that
+spread and more than 3% (`--margin`). A difference within the floor is luck, not a bug: don't
+triage it.
+
+```sh
 bash tools/smoke-compare.sh [--sheet FILE]    # smoke's final frames under both BIOSes
 ./target/release/obios cycles [--over PCT] [PROBE...]   # every probed call's cycles, both BIOSes
 ./target/release/obios port [--write] [SCENARIO...]     # the emulator's scenarios, ported here
