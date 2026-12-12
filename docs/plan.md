@@ -270,10 +270,12 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
     call (3,655) but made Williams diverge sooner (first difference at frame 2124, 2,542 pixels
     at 2303, against 154), and moved ticks 4-10 by up to 600 cycles, so it was not kept. The
     muted case shows the ramp runs after the player's timer starts with interrupts masked
-    (the player's lost interrupts delay the ticks), under both BIOSes. Next: try the 255 cycles
-    before the timer starts instead (kernel bank 2 has no room for a pad: move some code out
-    first), and look at the scan on a scan-due tick during a sample (`2F` with scans off is 165
-    to 216 cycles short there). Then the same check for Mortal Kombat Trilogy's -10%;
+    (the player's lost interrupts delay the ticks), under both BIOSes. Padding the 255 cycles
+    before the timer starts instead (tried with room made by hand) also matched the call and
+    left the ticks in place, but Williams was no better (frame 2303 with 2,542 pixels, fully
+    apart from about 2453, against 2458): `34`'s cost is not what moves Williams. Next: look
+    at the scan on a scan-due tick during a sample (`2F` with scans off is 165 to 216 cycles
+    short there). Then the same check for Mortal Kombat Trilogy's -10%;
   - a probe for the sample player's output.
   The done-when needs the diverging carts to match, and a ruling on whether our font's 1-9%
   counts as "outside BIOS screens".
