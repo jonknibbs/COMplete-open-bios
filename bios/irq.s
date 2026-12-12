@@ -3,6 +3,8 @@
 
 ; ---------------------------------------------------------------- system tick (Timer1)
 ; Entered by the Timer1 stub on register bank 38; runs on bank 48 and ends at 2142.
+TICK_POST_PAD = 100
+TICK_SYS_PAD = 344
 systick:
         mov PS0, #SYSTICK_PS0
         dec SCAN_DIV            ; every 4th tick: a key scan is due, and the hold timers run
@@ -49,16 +51,13 @@ systick:
         sub r0, r4              ;   queue is full); timer 7 restarts at 10 and ends a 5E wait
         clr r1
         call event_post
-        movw rr0, #1
+        cyc TICK_POST_PAD       ; timing parity: a post is +288 over a running count (spec 6;
+        movw rr0, #1            ;   probe 51-timers, less 50's queue scan)
         br c, .store
         clr r0
         mov @rr2, r0
         clr r1
         br .store
-.system:
-        clr r0
-        mov DELAY_WAIT, r0
-        movw rr0, #10
 .store: movw 1(rr2), rr0
 .next:  add r3, #3               ; (the block is in one page: no carry)
         .if ((TIMERS + 23) >> 8) != (TIMERS >> 8)
@@ -78,6 +77,12 @@ systick:
 .stopped:
         bbs SYS_FLAGS2, #4, .hook
         br .done
+.system:                        ; (out of line: keeps .stopped in reach)
+        clr r0
+        mov DELAY_WAIT, r0
+        movw rr0, #10
+        cyc TICK_SYS_PAD        ; timing parity: timer 7's restart is +385 over a running
+        br .store               ;   count (spec 6; probe 51-timers)
 
 ; ---------------------------------------------------------------- the clock (once a second)
 ; Called on the interrupted code's registers. While a sample plays it does nothing; the entry

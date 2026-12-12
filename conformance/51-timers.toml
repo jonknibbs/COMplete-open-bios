@@ -1,0 +1,160 @@
+# Service 51 under the console's BIOS, run as a black box by `obios record 51-timers`.
+# Do not edit; record again.
+probe = "51-timers"
+service = "51"
+
+[[case]]
+name = "timer 0 expires"
+returned = true
+cycles = 18554
+regs = "00 01 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A"
+0130 = "90"
+0167 = "08"
+
+[[case]]
+name = "timer 6 expires, 0-2, 4, 5 count down"
+returned = true
+cycles = 18862
+regs = "00 01 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A"
+0130 = "96"
+0152 = "33"
+0155 = "01"
+0157 = "00 FF"
+015E = "1F"
+0161 = "FE"
+0167 = "08"
+
+[[case]]
+name = "timer 7 restarts at 10"
+returned = true
+cycles = 18939
+regs = "00 01 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A"
+0130 = "90"
+0167 = "0A"
+
+[[case]]
+name = "timer 7 paused, 0 expires"
+returned = true
+cycles = 18498
+regs = "00 01 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A"
+0130 = "90"
+
+[[case]]
+name = "timer 6 expires, 0-5 paused"
+returned = true
+cycles = 18582
+regs = "00 01 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A"
+0130 = "96"
+0167 = "08"
+
+[[case]]
+name = "timer 1 counts"
+returned = true
+cycles = 18610
+regs = "00 01 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A"
+0130 = "90"
+0155 = "04"
+0167 = "08"
+
+[[case]]
+name = "timer 1 expires too"
+returned = true
+cycles = 18981
+regs = "00 01 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A"
+00BB = "32"
+0130 = "91"
+0132 = "91"
+0153 = "00"
+0155 = "00"
+0167 = "08"

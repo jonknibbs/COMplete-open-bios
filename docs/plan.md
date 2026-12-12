@@ -203,30 +203,46 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
   is no pad for them; the padded services probably absorb it.
   The 2F ordering is built as the spec's open question describes: a due scan is tested again
   with interrupts masked before the queue is read.
-  The click is now `L = 319` (`encode_len`). A tick due on a sample's last code runs after the
-  restart (spec 2.5, rule 5). Our click ends at level 80, which gives a longer stop ramp, so its
-  two early ticks come about 2,900 cycles later than spec 2.5's (+4,451 and +4,669, against
-  +1,572 and +1,758).
-  Profiles (not re-run since `ba92e4f`): Batman 27.7 against 28.7 and Sonic Jam 8.4 against 8.5,
-  within 4%; every other cart within 10% except Mortal Kombat Trilogy (-19%) and Williams Arcade
-  Classics (-37%). `tools/profile.sh` needs no offset. `tools/smoke-compare.sh` (2026-12-11,
-  after `4754b8b`): 13 of 23 carts end on identical final frames (Jeopardy! joined). The ten
-  that differ: Centipede, Duke Nukem 3D, Frogger, Game.com Internet, Indy 500, Lights Out, The
-  Lost World, Mortal Kombat Trilogy, Quiz Wiz and Williams Arcade Classics.
+  The click is `L = 319` (`encode_len`). A tick due on a sample's last code runs after the
+  restart (spec 2.5, rule 5). Early ticks, measured in traces of ours (the tick's `0112` write,
+  after the restart): after the click +1,579 and +1,775 (spec +1,572 and +1,758); after the
+  start screen's two paced stretches +3,108 and +3,428 (spec +3,099 and +3,419), from the DAC
+  glide to `58` and `62` before their stop.
+  The tick's timer loop: probe `51-timers` (timers 0, 1, 6 and 7; state matches the console)
+  and probe `50`'s queue-scan cases give, as differences between cases that start alike, a
+  post at +288 over a running count and timer 7's restart at +385, the spec's figures. Ours
+  were 187 and +35; both are padded now (`bios/irq.s`). `50`'s remove is 62 cycles short in its
+  fixed part and 25 long per queued entry (within its 10% budget; not changed).
+  Profiles (2026-12-11, after the timer pads): Batman 27.7 against 29.1 and Sonic Jam 8.4
+  against 8.4; every other cart within 10% except Williams Arcade Classics (-34%; 612 frames
+  that never halt against 327 on the console). Mortal Kombat Trilogy is at -10% (was -19%).
+  `tools/profile.sh` needs no offset. `tools/smoke-compare.sh`: 14 of 23 carts end on identical
+  final frames (Jeopardy! and Indy 500 joined). The nine that differ: Centipede, Duke Nukem 3D,
+  Frogger, Game.com Internet, Lights Out, The Lost World, Mortal Kombat Trilogy, Quiz Wiz and
+  Williams Arcade Classics.
   The first single-frame difference from the console's BIOS is now at Williams frame 2059,
   Centipede 2085 (was 1584) and Mortal Kombat Trilogy 2412 (unchanged). Williams differs in
   single frames at 2059, 2105, 2196, 2249, 2284, 2302, 2337 and 2390. From 2431 only a 7x7-pixel
   patch differs. It was fully apart by 2432 before this change. The differences come from
   cumulative frame timing, not from one service. Mortal Kombat Trilogy was fully apart by about
   3001 (not re-measured).
-  Still open: service `47` is 10.7% over. The early tick after the last start-screen sample was
-  about 900 cycles late; the rule above may be the same cause, and it is not re-measured.
+  Still open: service `47` is 10.7% over.
   `obios cycles --over PCT` lists the probe cases still off by more than PCT. Also open: `84`'s
   call cost (354 cycles in its probe on the console, 435 ours; the spec's figure is a question)
-  and `4C`'s record (29,161 cycles on the console, 27,611 ours). Next:
-  - re-measure the click's early ticks against spec 2.5 (the click now ends at level `25`, and
-    the stop ramp is padded to probe `34`'s cycles, `9d143bc` and `4754b8b`);
-  - probes for timers 0, 6 and 7 in the inlined timer loop;
+  and `4C`'s record (29,161 cycles on the console, 27,611 ours).
+  Exact start-screen waits (2026-12-12): the start screen's three tick-anchored waits (ticks
+  263, 581 and 803, `bios/menu.s`) used to end when the foreground noticed the tick, up to
+  about 1,400 cycles late while the bar was drawn, so any foreground change moved both paced
+  stretches and the cart's start and flipped the luck-sensitive Williams high-refresh
+  scenarios. `ticks_exact` now runs `ticks_to` up to tick *n* - 1 and waits for tick *n* in
+  `halt`. Measured from the tick's `0112` write (traces of ours, launches at frames 1200, 1215
+  and 1230): the first stretch's `TM1C = 80` at +9,383 after tick 263, the second's at +349
+  after tick 581, and the cart's first instruction at +9,947 after tick 803 (was about 923
+  late), the spec's figures less the write's 100 cycles. The Defender and Joust high-refresh
+  scenarios take the lives cheats, and their checks become hang checks (moving within 150 frames), as Defender II's did; both pass
+  under either BIOS.
+  Next:
+  - Williams Arcade Classics' pacing (-34%): where its extra CPU time goes under ours;
   - a probe for the sample player's output.
   The done-when needs the diverging carts to match, and a ruling on whether our font's 1-9%
   counts as "outside BIOS screens".
@@ -278,9 +294,8 @@ Open items:
 - `2F`: a due scan and a tick-posted event in the same tick. The build re-checks the due scan
   with interrupts masked, as noted in spec section 7. The spec room has not confirmed it, for
   the same reason as the power-on reformat.
-- Click end level: our click now ends at level `25` (`9d143bc`), and the stop ramp matches probe
-  `34` from levels 26, 80 and FF (`4754b8b`). Its early ticks are still to be re-measured
-  against spec 2.5 (see phase 5).
+- Click end level: our click ends at level `25` (`9d143bc`), the stop ramp matches probe `34`
+  from levels 26, 80 and FF (`4754b8b`), and its early ticks are within 17 cycles of spec 2.5's.
 - Full-queue posts: fixed in `8c7a07a`. The entry is written at the write pointer, and
   `2f-wrap` and `32-fullq` pass. `22FA` called directly, `A0` and `A5` are still unchecked
   (spec section 7).
@@ -308,9 +323,11 @@ Open items:
   cycles is still unmeasured.
 - Code-review note, not changed: `00A8` bit 1 is cleared after `SGDA` = `88` rather than before
   `SGC` = `8B`. Carts cannot see the difference.
-- Smoke against the dumps: 13 of 23 carts identical; Indy, Mortal Kombat Trilogy and Williams
+- Smoke against the dumps: 14 of 23 carts identical; Mortal Kombat Trilogy and Williams
   diverge in gameplay (phase 5).
-- The smoke baseline `tests/smoke-open.tsv` was re-blessed on 2026-12-11 after `4754b8b`. Six
+- The smoke baseline `tests/smoke-open.tsv` was re-blessed on 2026-12-11 after `4754b8b`, and
+  again after the start screen's early ticks and the timer pads (Indy 500 now ends as under the
+  console's BIOS). Six
   carts' final frames changed (Centipede, Frogger, Jeopardy!, The Lost World, Mortal Kombat
   Trilogy, Williams). All six differed from the console's BIOS before, Jeopardy! now matches it,
   and every final frame is ordinary gameplay or a menu. The rest moved by a frame or two in

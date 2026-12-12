@@ -11,3 +11,11 @@ ram = { "0153" = [1, 0, 50], "00B8" = [0x01,0x30,0x01,0x30] }
 name = "expired, event queued"
 regs = { r1 = 1 }
 ram = { "0153" = [0, 0, 0], "0130" = [0x84, 0, 0x91, 0, 0x85, 0], "00B8" = [0x01,0x30,0x01,0x36] }
+[[case]]
+name = "expired, its event alone"
+regs = { r1 = 0 }
+ram = { "0150" = [0, 0, 0], "0130" = [0x90, 0], "00B8" = [0x01,0x30,0x01,0x32] }
+[[case]]
+name = "expired, its event then another"
+regs = { r1 = 0 }
+ram = { "0150" = [0, 0, 0], "0130" = [0x90, 0, 0x91, 0], "00B8" = [0x01,0x30,0x01,0x34] }

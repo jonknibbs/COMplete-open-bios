@@ -6,9 +6,10 @@
 #
 # --images: a folder holding our open-internal.bin and open-kernel.bin (default out/bios; this
 # script does not build, so a builder's rebuild cannot change the images mid-run).
-# --offset: our BIOS starts a cart about 64 frames before the console's does after the same tap,
-# so our run keeps smoke's tap at 1200 but moves its A presses (every 300 frames from 2100) and
-# the window (vblanks 2400 on) N frames earlier (default 64; 0 for none): the same scenes.
+# --offset N: for a BIOS that starts a cart sooner than the console's after the same tap, our run
+# keeps smoke's tap at 1200 but moves its A presses (every 300 frames from 2100) and the window
+# (vblanks 2400 on) N frames earlier, so both see the same scenes. Default 0: ours now launches
+# on the console's schedule (spec 2.5).
 # Carts whose flip rate swings with small CPU-speed changes or random content (Batman,
 # Jeopardy!, Mortal Kombat Trilogy, Williams Arcade Classics) can still be flagged; compare
 # them on per-service probe cycles instead.

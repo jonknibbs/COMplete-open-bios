@@ -40,3 +40,42 @@ vram_crc = "00000000 00000000"
 [case.ram]
 00BB = "34"
 0132 = "85"
+
+[[case]]
+name = "expired, its event alone"
+returned = true
+cycles = 664
+regs = "A0 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BB = "30"
+
+[[case]]
+name = "expired, its event then another"
+returned = true
+cycles = 747
+regs = "A0 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00BB = "32"
+0130 = "91"

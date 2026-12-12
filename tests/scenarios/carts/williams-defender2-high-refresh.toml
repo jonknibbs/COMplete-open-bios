@@ -1,6 +1,7 @@
-description = "Williams Arcade Classics, Defender II high refresh: the same engine as Defender, drawn on every vblank between updates (4x CPU). Boots from power-on through williams-defender2-hr-play. Ported from the emulator's scenario williams-defender2-high-refresh (obios port); runs under either BIOS (no hashes)."
+description = "Williams Arcade Classics, Defender II high refresh: the same engine as Defender, drawn on every vblank between updates (4x CPU). Boots from power-on through williams-defender2-hr-play. Ported from the emulator's scenario williams-defender2-high-refresh (obios port); runs under either BIOS (no hashes). Lives frozen at 3 (where the player dies moves with any small timing change, under either BIOS: a death freezes the screen for up to about 112 frames, and without the cheat play could end in GAME OVER), so the checks are hang checks (moving within 150 frames, which allows one death freeze): they no longer assert that every vblank draws."
 cart = 'Williams Arcade Classics (1997) (71-722).tgc'
 patches = ['williams-arcade-classics/defender-high-refresh']
+cheats = ['williams-arcade-classics/defender-lives']
 slow = true
 press = ['2350:a:20', '2700:a:20', '2940:right:300', '3030:a:3:15:10', '3240:left:200']
 tap = ['1200:30:40:60']
@@ -8,12 +9,14 @@ tap = ['1200:30:40:60']
 [[check]]
 frame = 3140
 not_blank = true
-moving = 1
+moving = 150
 
 [[check]]
 frame = 3390
-moving = 1
+not_blank = true
+moving = 150
 
 [[check]]
 frame = 3440
 not_blank = true
+moving = 150

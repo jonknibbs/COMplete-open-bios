@@ -1,0 +1,35 @@
+service = 0x51
+note = "The tick's timer loop (spec 3.1 step 4) at its edges: 51 with one count waits through a 10th tick (00B4 preset to 1) and takes the first free timer, so timer 0 (all free) or timer 6 (0-5 running) expires and posts 90 + n; timer 7 at one count restarts at 10. Running timers count down once. State only"
+watch = ["0150-0167", "0130-014F", "00B8-00BB", "00B4", "0201"]
+ignore_carry = true
+# No cycle budget: the call spans system ticks, so its length follows Timer1's phase from boot
+# (as in 49-phase), not the loop's own cost.
+
+[[case]]
+name = "timer 0 expires"
+regs = { rr0 = 1 }
+ram = { "0150" = [0,0,0, 0,0,0, 0,0,0, 0,0,0, 0,0,0, 0,0,0, 0,0,0, 1,0,9], "00B8" = [0x01,0x30,0x01,0x30], "00B4" = [1] }
+[[case]]
+name = "timer 6 expires, 0-2, 4, 5 count down"
+regs = { rr0 = 1 }
+ram = { "0150" = [1,0x12,0x34, 1,0,2, 1,1,0, 2,0,5, 1,0,0x20, 1,0xFF,0xFF, 0,0,0, 1,0,9], "00B8" = [0x01,0x30,0x01,0x30], "00B4" = [1] }
+[[case]]
+name = "timer 7 restarts at 10"
+regs = { rr0 = 1 }
+ram = { "0150" = [0,0,0, 0,0,0, 0,0,0, 0,0,0, 0,0,0, 0,0,0, 0,0,0, 1,0,1], "00B8" = [0x01,0x30,0x01,0x30], "00B4" = [1] }
+[[case]]
+name = "timer 7 paused, 0 expires"
+regs = { rr0 = 1 }
+ram = { "0150" = [0,0,0, 0,0,0, 0,0,0, 0,0,0, 0,0,0, 0,0,0, 0,0,0, 2,0,1], "00B8" = [0x01,0x30,0x01,0x30], "00B4" = [1] }
+[[case]]
+name = "timer 6 expires, 0-5 paused"
+regs = { rr0 = 1 }
+ram = { "0150" = [2,0x12,0x34, 2,0,2, 2,1,0, 2,0,5, 2,0,0x20, 2,0xFF,0xFF, 0,0,0, 1,0,9], "00B8" = [0x01,0x30,0x01,0x30], "00B4" = [1] }
+[[case]]
+name = "timer 1 counts"
+regs = { rr0 = 1 }
+ram = { "0150" = [0,0,0, 1,0,5, 0,0,0, 0,0,0, 0,0,0, 0,0,0, 0,0,0, 1,0,9], "00B8" = [0x01,0x30,0x01,0x30], "00B4" = [1] }
+[[case]]
+name = "timer 1 expires too"
+regs = { rr0 = 1 }
+ram = { "0150" = [0,0,0, 1,0,1, 0,0,0, 0,0,0, 0,0,0, 0,0,0, 0,0,0, 1,0,9], "00B8" = [0x01,0x30,0x01,0x30], "00B4" = [1] }

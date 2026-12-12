@@ -720,11 +720,16 @@ start_state:
 ; 4,821,974 long; 49 P + 10,047), less our own measured overheads; the paced stretches run
 ; about 691.3 cycles a sample after a 2,360-cycle start, so their counts differ from the
 ; console's N by a few.
-START_X1 = 9083                 ; cycles from tick 263 to the first paced stretch
+START_X1 = 9149                 ; cycles from tick 263 to the first paced stretch
 START_N1 = 9324                 ; its samples
-START_X2 = 0                    ; cycles from tick 581 to the second
+START_X2 = 37                   ; cycles from tick 581 to the second
 START_N2 = 6972
-START_X3 = 9928                 ; cycles from tick 803 to the start message
+START_X3 = 9081                 ; cycles from tick 803 to the start message
+; The DAC level each paced stretch ends at. Its stop ramps the DAC down from there at 32 cycles
+; a level before the early tick that follows (spec 2.5, rule 5): about 292 + 32 x level cycles
+; after the restart. Spec 2.5 has that tick at +3,099 after the first and +3,419 after the last.
+START_E1 = $58
+START_E2 = $62
 start_screen:
         and r1, #$C0            ; the launched slot (r1, shell.s launch): P3 bits 6-7 only, the
         mov r2, P3              ;   rest as it reads (a cart's init may have changed its lines)
@@ -760,17 +765,21 @@ start_screen:
         movw rr4, #0
         mov r7, #5
         movw rr2, #263
-        call ticks_to
+        call ticks_exact
         stall START_X1
         movw rr0, #START_N1
         call pace_start
+        mov r0, #START_E1
+        call glide_to
         movw rr2, #581
-        call ticks_to
+        call ticks_exact
         stall START_X2
         movw rr0, #START_N2
         call pace_start
+        mov r0, #START_E2
+        call glide_to
         movw rr2, #803
-        call ticks_to
+        call ticks_exact
         stall START_X3
         ret
 
@@ -842,6 +851,52 @@ pace_start:
         pop PS0
         pop PS1
         ret
+
+; While a stretch paces Timer1 (nothing plays): the DAC down from where the start's ramp-up left
+; it to r0, a level about every 500 cycles, so the stop's ramp starts from r0. Muted (sound
+; off), the level is set at once: the console's player writes it muted too (spec 6). With a
+; tone on the stop does not ramp, so nothing is done. At most 255 steps (a tone sequencer note
+; can set the DAC again). Foreground only, so the pacing's timing is not touched. Keeps r1.
+glide_to:
+        push r1
+        mov r1, SGC
+        and r1, #7
+        br nz, .done
+        bbc SYS_FLAGS2, #5, .glide
+        mov SGDA, r0
+        br .done
+.glide: mov r1, #$FF
+.lvl:   cmp r0, SGDA
+        br nc, .done
+        dec SGDA
+        stall 500
+        dbnz r1, .lvl
+.done:  pop r1
+        ret
+
+; ticks_to up to tick rr2 - 1, then tick rr2 waited for in halt: the wait ends a fixed time
+; after that tick (unless another handler is running then), whatever the foreground (the bar)
+; was doing, so what follows starts on the same cycle every time. The test and the halt run
+; with interrupts off, so a tick cannot slip in between them; a pending request still wakes
+; halt (as in dma_run), and is taken at the ei. Another interrupt only wakes it to halt again.
+; TICKS then runs one ahead of r6, which the next ticks_to counts. If ticks_to returns past
+; tick rr2 - 1 already (a very long init), there is no halt.
+ticks_exact:
+        decw rr2
+        call ticks_to
+        cmp r4, r2
+        br nz, .late
+        cmp r5, r3
+        br nz, .late
+        mov r0, TICKS
+.wait:  di
+        cmp r0, TICKS
+        br nz, .out
+        halt
+        ei
+        br .wait
+.out:   ei
+.late:  ret
 
 ; Wait until rr4 (ticks since the restart, counted from TICKS through r6) reaches rr2, the bar
 ; at r8-r12 growing a pixel every 5 ticks (r7 counts them).

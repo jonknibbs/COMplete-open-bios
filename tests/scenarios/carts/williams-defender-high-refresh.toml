@@ -1,6 +1,7 @@
-description = "Williams Arcade Classics, Defender high refresh: flying and firing scrolls the landscape on every vblank between the game's ~20 updates/s (4x CPU). Boots from power-on through williams-defender-hr-play. Ported from the emulator's scenario williams-defender-high-refresh (obios port); runs under either BIOS (no hashes)."
+description = "Williams Arcade Classics, Defender high refresh: flying and firing scrolls the landscape on every vblank between the game's ~20 updates/s (4x CPU). Boots from power-on through williams-defender-hr-play. Ported from the emulator's scenario williams-defender-high-refresh (obios port); runs under either BIOS (no hashes). Lives frozen at 3 (where the player dies moves with any small timing change, under either BIOS: a death freezes the screen for up to about 112 frames, and without the cheat play could end in GAME OVER), so the checks are hang checks (moving within 150 frames, which allows one death freeze): they no longer assert that every vblank draws."
 cart = 'Williams Arcade Classics (1997) (71-722).tgc'
 patches = ['williams-arcade-classics/defender-high-refresh']
+cheats = ['williams-arcade-classics/defender-lives']
 slow = true
 press = ['2350:left:10', '2600:left:10', '2900:a:20', '3250:a:20', '3440:right:200', '3500:a:3:15:10', '3640:left:120', '3760:right:280', '3790:up:20', '3860:down:20']
 tap = ['1200:30:40:60']
@@ -8,12 +9,14 @@ tap = ['1200:30:40:60']
 [[check]]
 frame = 3560
 not_blank = true
-moving = 1
+moving = 150
 
 [[check]]
 frame = 3840
-moving = 1
+not_blank = true
+moving = 150
 
 [[check]]
 frame = 4040
 not_blank = true
+moving = 150
