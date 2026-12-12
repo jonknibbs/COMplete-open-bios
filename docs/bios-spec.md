@@ -36,7 +36,9 @@ the service the stack holds only the cart's return address, and `rr6` can carry 
 any other register.
 
 - **Clobbered by every call**: RAM `012A-012B` (the gate's scratch word). Carts must not keep
-  data there.
+  data there. Whether an interrupt handler's own service call, landing during a foreground
+  call's pass through the gate, can change which service the foreground runs is an open
+  question (section 7, "Gate, a service call from an interrupt handler during a dispatch").
 - **Numbers `85` and up** are not in the Tiger table; calling them is undefined under the
   Tiger BIOS (the open BIOS may define new services from `85`).
 - **Gate cost**: the gate itself adds a fixed few dozen cycles; the per-service figures below
@@ -3244,3 +3246,30 @@ above and removes them.)
   itself is not re-checked. Reading the queue without that test in no-wait mode was tried: its
   window fell one 29-cycle step from the console's, and Indy 500's smoke run then left the
   console's (it matched before), while Williams Arcade Classics did not move.
+- **Gate, a service call from an interrupt handler during a dispatch** (build room,
+  2026-12-12): the open BIOS's gate stores the service address in the scratch word `012A`,
+  restores `rr6` and jumps through `012A` with interrupts enabled. Wheel of Fortune installs its
+  own Timer1 handler, which re-enables interrupts and calls `52` from its tick step; under the
+  open BIOS the tick sometimes lands between the store and the jump, `52`'s gate pass
+  overwrites `012A`, and the foreground's `2F` runs `52` instead. Under the console's BIOS this
+  was never seen (about 10 input variants, black box). Needed as behaviour: is there an
+  interval in the console's gate in which an interrupt can be taken, and if a handler's
+  service call lands there, which service does the interrupted foreground call run? Are
+  interrupts masked across the dispatch, is the scratch not shared between the store and the
+  jump, or is the window absent? Also the gate's cost, if the answer changes how the build
+  must dispatch.
+  What the spec already gives: 1.1 has `012A-012B` written by every call (the console's gate
+  does use it as its dispatch word), the gate's own cost as a fixed few dozen cycles, and every
+  per-service cost measured from the stub's jump to the service's `ret`, so the gate's cycles
+  are part of each service's figure; a build that dispatches some other way must keep that
+  total, not a separate gate figure.
+  Still open: the interrupt question itself. A spec-room run on 2026-12-12 could not answer it:
+  the kernel disassembly was refused by the permission system, and `bios-map.md` and the other
+  emulator docs do not say whether the dispatch masks interrupts. A black-box probe would settle
+  the observable part: a cart whose Timer1 handler re-enables interrupts and calls a service
+  with a visible effect (for example `52`), with the foreground calling a different service with
+  a different visible effect, the timer request swept in steps of one instruction (not 29
+  cycles) across the first few dozen cycles after the stub's jump; record which service's
+  effect the foreground call produced, and how late the handler entered compared with the
+  same request arriving while the cart runs its own code (a delay equal to the rest of the
+  gate would mean the gate holds interrupts off).

@@ -3,7 +3,7 @@ note = "Get event, no-wait mode, with the queue set up by the case"
 watch = ["0130-014F", "00B7-00BD", "017F"]
 compare_zero = true
 
-cycles_within = 10.0
+cycles_within = 1.0
 [[case]]
 name = "empty queue, no wait"
 ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x04] }
@@ -61,3 +61,31 @@ ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0D] }
 name = "Right new, queued event"
 buttons = 0x8
 ram = { "0130" = [0x91, 0x00], "00B8" = [0x01, 0x30, 0x01, 0x32], "00B7" = [0x00], "00BD" = [0x0C] }
+[[case]]
+name = "Up new, touch off"
+buttons = 0x01
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0D] }
+[[case]]
+name = "A new, touch off"
+buttons = 0x80
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0D] }
+[[case]]
+name = "C new, touch off"
+buttons = 0x200
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0D] }
+[[case]]
+name = "B held, touch off"
+buttons = 0x100
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x8C], "00BD" = [0x0D] }
+[[case]]
+name = "Power new, touch off"
+buttons = 0x400
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0D] }
+[[case]]
+name = "D new, touch off"
+buttons = 0x800
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0D] }
+[[case]]
+name = "B new, touch on"
+buttons = 0x100
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00B7" = [0x00], "00BD" = [0x0C] }

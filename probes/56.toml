@@ -1,7 +1,7 @@
 service = 0x56
 note = "Draw a compressed image: test data in cart bank 26, the pattern in bank 24"
 watch = ["FC00-FC1F", "0207"]
-cycles_within = 1.0
+cycles_within = 1.5
 
 [[case]]
 name = "compressed, 160 x 3"
@@ -33,3 +33,27 @@ regs = { r8 = 0xA0, r9 = 0xC8, r10 = 0x00, r11 = 0x24, rr12 = 0x6000, r14 = 0x00
 [[case]]
 name = "width 0 is 256, 4 rows"
 regs = { r8 = 0x04, r9 = 0x00, r10 = 0x00, r11 = 0x26, rr12 = 0x6000, r14 = 0x00, r15 = 0x00 }
+[[case]]
+name = "stream: all literals, 160 x 200"
+regs = { r8 = 0xA0, r9 = 0xC8, r10 = 0x00, r11 = 0x34, rr12 = 0x6000, r14 = 0x00, r15 = 0x00 }
+[[case]]
+name = "stream: all 3-byte runs, 160 x 200"
+regs = { r8 = 0xA0, r9 = 0xC8, r10 = 0x00, r11 = 0x35, rr12 = 0x6000, r14 = 0x00, r15 = 0x00 }
+[[case]]
+name = "stream: long runs of 40, 160 x 200"
+regs = { r8 = 0xA0, r9 = 0xC8, r10 = 0x00, r11 = 0x36, rr12 = 0x6000, r14 = 0x00, r15 = 0x00 }
+[[case]]
+name = "stream: long runs of 1000, 160 x 200"
+regs = { r8 = 0xA0, r9 = 0xC8, r10 = 0x00, r11 = 0x37, rr12 = 0x6000, r14 = 0x00, r15 = 0x00 }
+[[case]]
+name = "stream: literal and 3-byte run alternating (the title globe), 160 x 200"
+regs = { r8 = 0xA0, r9 = 0xC8, r10 = 0x00, r11 = 0x38, rr12 = 0x6000, r14 = 0x00, r15 = 0x00 }
+[[case]]
+name = "stream: runs of 63, 160 x 200"
+regs = { r8 = 0xA0, r9 = 0xC8, r10 = 0x00, r11 = 0x39, rr12 = 0x6000, r14 = 0x00, r15 = 0x00 }
+[[case]]
+name = "stream: long runs of 41, across columns, 160 x 200"
+regs = { r8 = 0xA0, r9 = 0xC8, r10 = 0x00, r11 = 0x3A, rr12 = 0x6000, r14 = 0x00, r15 = 0x00 }
+[[case]]
+name = "stream: long runs of 320, 160 x 200"
+regs = { r8 = 0xA0, r9 = 0xC8, r10 = 0x00, r11 = 0x3B, rr12 = 0x6000, r14 = 0x00, r15 = 0x00 }

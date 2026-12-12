@@ -122,6 +122,34 @@ pub fn pattern() -> Vec<u8> {
         .collect()
 }
 
+/// Compressed streams for probe 56, each decoding to 8000 bytes (a 160 x 200 image): the cost of
+/// a code depends on its kind, so each kind gets a stream of its own. `kind`: lit (all
+/// literals), short (3-byte runs), long40 / long41 / long320 / long1000 (C0 lo hi v runs: one a
+/// column, across columns, high byte 1, few), mix (literal, then a
+/// 3-byte run, alternating: the Internet title globe's makeup), max (63-byte runs).
+pub fn rle_stream(kind: &str) -> Result<Vec<u8>, String> {
+    let val = |i: u32| ((i.wrapping_mul(37) ^ (i >> 3) ^ (i >> 7)) & 0xFF) as u8;
+    let mut v = Vec::new();
+    // A run of n: the short form (C1-FF) below 64 unless `long`, else C0 lo hi.
+    let code = |v: &mut Vec<u8>, n: u32, i: u32, long: bool| {
+        if n < 64 && !long { v.push(0xC0 | n as u8) } else { v.extend([0xC0, n as u8, (n >> 8) as u8]) }
+        v.push(val(i));
+    };
+    let run = |v: &mut Vec<u8>, n: u32, i: u32| code(v, n, i, false);
+    match kind {
+        "lit" => (0..8000).for_each(|i| v.push(val(i) & 0x7F)),
+        "short" => { for i in 0..2666 { run(&mut v, 3, i) } run(&mut v, 2, 2666) }
+        "long40" => for i in 0..200 { code(&mut v, 40, i, true) },
+        "long1000" => for i in 0..8 { run(&mut v, 1000, i) },
+        "long41" => { for i in 0..195 { code(&mut v, 41, i, true) } code(&mut v, 5, 195, true) }
+        "long320" => for i in 0..25 { code(&mut v, 320, i, true) },
+        "mix" => for i in 0..2000 { v.push(val(i) & 0x7F); run(&mut v, 3, i) },
+        "max" => { for i in 0..126 { run(&mut v, 63, i) } run(&mut v, 62, 126) }
+        _ => return Err(format!("rle_stream: no stream kind {kind}")),
+    }
+    Ok(v)
+}
+
 /// The probe cart and the CPU addresses of its `pre` and `post` labels.
 pub struct Probe {
     pub rom: Vec<u8>,
@@ -134,7 +162,11 @@ pub fn probe_cart() -> Result<Probe, String> {
     let dir = root().join("probes");
     let src = std::fs::read_to_string(dir.join("probe.s")).map_err(|e| format!("probes/probe.s: {e}"))?;
     let load = |name: &str| {
-        if name == "pattern.bin" { Ok(pattern()) } else { loader(&dir)(name) }
+        match name {
+            "pattern.bin" => Ok(pattern()),
+            n if n.starts_with("rle_") => rle_stream(n.trim_start_matches("rle_").trim_end_matches(".bin")),
+            _ => loader(&dir)(name),
+        }
     };
     let out = gc_asm::assemble("probe.s", &src, &load).map_err(errors)?;
     let sym = |n: &str| {

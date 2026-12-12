@@ -217,3 +217,187 @@ vram_crc = "2A386423 00000000"
 
 [case.ram]
 FC00 = "27"
+
+[[case]]
+name = "stream: all literals, 160 x 200"
+returned = true
+cycles = 659569
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 C8 C8 00 C8 A0 00 00 00"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 7938
+vram_area = ["page 0: 0,0-199,159"]
+vram_crc = "0092D83A 00000000"
+
+[case.io]
+34 = "05"
+36 = "F0"
+37 = "9F"
+3A = "C7"
+
+[case.ram]
+FC00 = "25 40 1F 3A 51 6C 0B 26 7A 1F 30 55 6E 03 24 79 13 36 49 6C 07 5A 7D 10 28 4D 62 07 5C 71 16 2B 41 64 3B 5E 75 08 2F 42"
+
+[[case]]
+name = "stream: all 3-byte runs, 160 x 200"
+returned = true
+cycles = 608549
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 C8 C8 00 C8 A0 00 00 00"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 7967
+vram_area = ["page 0: 0,0-199,159"]
+vram_crc = "294E0A9A 00000000"
+
+[case.io]
+34 = "05"
+36 = "F0"
+37 = "9F"
+3A = "C7"
+
+[case.ram]
+FC00 = "2E 2E C9 C9 C9 E4 E4 E4 B8 B8 B8 5D 5D 5D 72 72 72 17 17 17 2C 2C 2C C1 C1 C1 E6 E6 E6 BB BB BB 51 51 51 74 74 74 0B 0B"
+
+[[case]]
+name = "stream: long runs of 40, 160 x 200"
+returned = true
+cycles = 471439
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 C8 C8 00 C8 A0 00 00 00"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 7920
+vram_area = ["page 0: 1,0-199,159"]
+vram_crc = "158F73D9 00000000"
+
+[case.io]
+34 = "05"
+36 = "F0"
+37 = "9F"
+3A = "C7"
+
+[case.ram]
+FC00 = "DA DA DA DA DA DA DA DA DA DA DA DA DA DA DA DA DA DA DA DA DA DA DA DA DA DA DA DA DA DA DA DA DA DA DA DA DA DA DA DA"
+
+[[case]]
+name = "stream: long runs of 1000, 160 x 200"
+returned = true
+cycles = 458383
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 C8 C8 00 C8 A0 00 00 00"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 7000
+vram_area = ["page 0: 25,0-199,159"]
+vram_crc = "13FD5EA9 00000000"
+
+[case.io]
+34 = "05"
+36 = "F0"
+37 = "9F"
+3A = "C7"
+
+[case.ram]
+FC00 = "03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03 03"
+
+[[case]]
+name = "stream: literal and 3-byte run alternating (the title globe), 160 x 200"
+returned = true
+cycles = 621383
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 C8 C8 00 C8 A0 00 00 00"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 7960
+vram_area = ["page 0: 0,0-199,159"]
+vram_crc = "71CAD59C 00000000"
+
+[case.io]
+34 = "05"
+36 = "F0"
+37 = "9F"
+3A = "C7"
+
+[case.ram]
+FC00 = "69 69 69 69 34 34 34 34 1E 1E 1E 1E 7B FB FB FB 44 C4 C4 C4 21 A1 A1 A1 0A 8A 8A 8A 57 57 57 57 30 30 30 30 1D 1D 1D 1D"
+
+[[case]]
+name = "stream: runs of 63, 160 x 200"
+returned = true
+cycles = 464951
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 C8 C8 00 C8 A0 00 00 00"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 7874
+vram_area = ["page 0: 1,0-199,159"]
+vram_crc = "435340C7 00000000"
+
+[case.io]
+34 = "05"
+36 = "F0"
+37 = "9F"
+3A = "C7"
+
+[case.ram]
+FC00 = "39 39 39 39 39 39 39 39 39 39 39 39 39 39 39 39 39 39 39 39 39 39 39 39 39 39 39 39 39 39 39 39 39 39 39 39 39 39 39 39"
+
+[[case]]
+name = "stream: long runs of 41, across columns, 160 x 200"
+returned = true
+cycles = 471167
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 C8 C8 00 C8 A0 00 00 00"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 7918
+vram_area = ["page 0: 1,0-199,159"]
+vram_crc = "B908E915 00000000"
+
+[case.io]
+34 = "05"
+36 = "F0"
+37 = "9F"
+3A = "C7"
+
+[case.ram]
+FC00 = "13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 36 36 36 36 36"
+
+[[case]]
+name = "stream: long runs of 320, 160 x 200"
+returned = true
+cycles = 459539
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 C8 C8 00 C8 A0 00 00 00"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 7680
+vram_area = ["page 0: 8,0-199,159"]
+vram_crc = "0CB2CD7F 00000000"
+
+[case.io]
+34 = "05"
+36 = "F0"
+37 = "9F"
+3A = "C7"
+
+[case.ram]
+FC00 = "7B 7B 7B 7B 7B 7B 7B 7B 7B 7B 7B 7B 7B 7B 7B 7B 7B 7B 7B 7B 7B 7B 7B 7B 7B 7B 7B 7B 7B 7B 7B 7B 7B 7B 7B 7B 7B 7B 7B 7B"

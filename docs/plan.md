@@ -366,6 +366,29 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
       6 cycles over the console (within their 10% budgets), and Lights Out calls `4F` about
       17,000 times per 120 frames: its animation drifts about 4%. Jeopardy! is likely the same
       family (`2F` "B new, touch off" +84). Trim them and tighten the budgets.
+  - Done (2026-12-12): `56` (bios-builder): six stream cases in banks `34`-`39` of the probe
+    cart (all literals, 3-byte runs, long runs of 40, 1000 and 63, the globe's mix); our run
+    codes cost about 19 cycles too much, so the run path was cut down and the padding refitted:
+    every case within 0.6%, Game.com Internet `within`. `2F`'s scan: seven touch-off cases
+    and B with touch on show the console's scan costs 20 cycles a line (lines 8-9 counted from
+    8) on top of a base per mode (new 287 more than held); ours cost 34 a line. The line search
+    and the rotation of the lines as read are now one loop, the button reads inline, `.index`
+    loads 130 or 140 for the buttons, and the pads are refitted: all 23 cases within 1 cycle
+    (budget now 1%). A new key Up with touch off returned zero set (the scan's last compare);
+    fixed, and a touch at the last cell (code `82`) no longer leaves zero set either (review).
+    Lights Out and Jeopardy! are `within` without touching `30`/`35`/`4F`.
+  - `56` long codes (`C0 lo hi v`; review: the first stream had none): four cases (runs of 40,
+    41, 320 and 1000). Ours is about 27 cycles a code over with a count under 256, 17 at 256-511
+    and about -8 at 768-1023: the console's long code costs about 10 more per 256 of its count,
+    from a base below ours. Cutting the long path could not reach that base (tried, reverted),
+    so `56`'s budget is 1.5% (the long-40 and long-41 cases are +1.1%; an image with 50 long
+    codes is off by about 0.2%). Open.
+  - After both: 22 of 23 carts `within` (Wheel of Fortune, the gate, is the one left); pace
+    within everywhere (Batman's flip-count note only). Smoke re-blessed (ten rows, all within
+    the floor).
+  - The gate (Wheel of Fortune) and its 6 cycles over the console (`30`, `35`, `4F` "playing";
+    padded services absorb it): the spec room could not answer what the console's gate does
+    (kernel tools refused; spec section 7 has the question and a black-box probe for it).
   - Bounded costs left: `47` (10.7% over), `84` (354 against 435), `4C` (29,161 against 27,611).
 - **6 The rest: done.** Far memory and banks, dialogs `79`/`81`, the cross-slot services
   `70`-`75`, slot 2 and the battery stores are in. 36 of the emulator's scenarios are ported into

@@ -511,7 +511,9 @@ clear_cursor_rect:              ; the rectangle is left in r8-r11, as the consol
 RLE_RAW_BYTE = 11               ; nops a raw byte, after a 5-cycle cmp: 27 cycles of padding
 RLE_RAW_CALL = 86               ; cycles a raw call
 RLE_RAW_COL = 9                 ; cycles a raw column
-RLE_CODE = 6                    ; nops a code byte (compressed)
+RLE_CODE = 2                    ; nops a code byte (compressed), both kinds
+RLE_RUN_PAD = 0                 ; nops more for a short run code (C1-FF)
+RLE_LONG_PAD = 0                ; nops more for a long run code (C0)
 RLE_COL = 6                     ; cycles a compressed column
 rle:
         cyc 34                  ; timing parity (conformance/56; raw adds RLE_RAW_CALL)
@@ -583,23 +585,27 @@ rle:
         dbnz r4, .byte
         br .colend
 .code:  mov r0, (rr12)+
-        nops RLE_CODE           ; timing parity (conformance/56)
+        cmp r0, r0              ; 5 cycles (flags only, set again just below), then RLE_CODE nops:
+        nops RLE_CODE           ;   timing parity (conformance/56)
         cmp r0, #$C0
         br ult, .put            ; 00-BF: itself
         br z, .long
-        and r0, #$3F            ; C1-FF v: v, 1-63 times
-        clr r8
+        and r0, #$3F            ; C1-FF v: v, 1-63 times (count - 1 left after this byte)
+        dec r0                  ; (r8 is 0: a code is read only when the run is done)
         mov r9, r0
-        br .run
+        nops RLE_RUN_PAD        ; timing parity (conformance/56)
+.run:   mov r0, (rr12)+
+        mov r6, r0
+.put:   mov (rr2)+, r0
+        dbnz r4, .byte
+        br .colend
 .long:  mov r0, (rr12)+         ; C0 lo hi v: v, hi:lo times (0: 65536)
         mov r9, r0
         mov r0, (rr12)+
         mov r8, r0
-.run:   decw rr8
-        mov r0, (rr12)+
-        mov r6, r0
-.put:   mov (rr2)+, r0
-        dbnz r4, .byte
+        decw rr8
+        nops RLE_LONG_PAD       ; timing parity (conformance/56; long codes are about 27 cycles
+        br .run                 ;   over with a count under 256, less above: plan.md phase 5)
 .colend:
         mov DMX1, #0            ; extended-RAM line F0 (FC00)
         mov DMY1, #$F0

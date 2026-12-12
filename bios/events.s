@@ -203,15 +203,18 @@ svc_get_event:
 ; Find the first pressed position, then post it if it is new (or repeats). r2-r7 as
 ; scan_matrix leaves them; r0, r1 kept (key_scan) or changed (key_scan_rr0, for 2F).
 SCAN_NONE = 22                  ; key scan timing (conformance/2f): both off
-SCAN_TOUCH_COL = 6              ;   each touch column
+SCAN_TOUCH_COL = 88             ;   each touch column
 SCAN_TOUCH_END = 10             ;   all 13 touch columns read, none pressed
-SCAN_BOTH = 183                 ;   both read, nothing pressed: more
-SCAN_NOTHING = 14               ;   anything read, nothing pressed
+SCAN_BOTH = 8                   ;   both read, nothing pressed: more
+SCAN_NOTHING = 27               ;   anything read, nothing pressed
 SCAN_COL13 = 89                 ;   column 13 read, nothing pressed in it
-SCAN_D = 87                     ;   found in column 14 (Power more)
-SCAN_POWER = 14
-SCAN_HELD = 57                  ;   the same position as the last scan
-SCAN_NEW = 13                   ;   a new position
+SCAN_D = 112                    ;   found in column 14 (Power more)
+SCAN_POWER = 0
+SCAN_HIGH = 16                  ;   found in lines 8-9
+SCAN_COL14 = 151                ;   column 14 read, nothing pressed in it
+SCAN_TOUCH_BTN = 161            ;   touch read, then the buttons
+SCAN_HELD = 3                    ;   the same position as the last scan
+SCAN_NEW = 34                   ;   a new position
 key_scan:
         pushw rr0
         call key_scan_rr0
@@ -239,11 +242,12 @@ key_scan_rr0:
         mov REPEAT_COUNT, r1
         bclr INPUT_FLAGS, #7
         call .post
-        cmp r0, #EV_UP
-        br uge, .done
+        cmp r0, #EV_UP - 1      ; a button: zero comes back clear, as on the console (2F
+        br ugt, .done           ;   returns the flags the scan left; conformance/2f, Up new)
         mov r1, #16             ; a touch: lock out scans for 16 periods
         mov HOLD_COUNT, r1      ; (the count first: the tick ends the lock-out at 0)
         bset INPUT_FLAGS, #6
+        cmp r0, #0              ; zero clear for every touch code (82 left it set above)
         br .done
 .held:  cyc SCAN_HELD
         bbc INPUT_FLAGS, #4, .done
@@ -288,6 +292,8 @@ scan_matrix:
         cmp r4, #13
         br nz, .col
         cyc SCAN_TOUCH_END      ; timing parity (conformance/2f): the touch columns read
+        bbs INPUT_FLAGS, #1, .nothing
+        call scan_touch_btn     ; timing parity: touch read, the buttons next
 .buttons:
         bbs INPUT_FLAGS, #1, .nothing
         movw rr0, #$7FFF        ; column 13
@@ -302,6 +308,7 @@ scan_matrix:
         clr r3
         call .look
         br c, .found
+        cyc SCAN_COL14          ; timing parity: column 14 read, nothing pressed
         inc r4
 .nothing:
         mov r3, r4
@@ -321,43 +328,34 @@ scan_matrix:
         br .idle
 .found: com r2                  ; the lines as read
         com r3
-        mov r6, r2
-        mov r7, r3
         addw SP, #5             ; drop the saved r2, rr4, rr6
         mov r0, r4              ; r0 = column, r1 = line
         mov r1, r5
-        cmp r1, #8              ; r4, r5: the lines as read, rotated
+        cmp r1, #8              ; r4, r5: the lines as read, rotated (.look rotated r7)
         br nc, .high
-        mov r4, r6
-        mov r2, r1
-        inc r2
-.rot1:  rr r4
-        dbnz r2, .rot1
-        mov r5, r7
+        mov r4, r7
+        mov r5, r3
         br .index
 .high:  mov r4, #$FF
         mov r5, r7
-        mov r2, r1
-        sub r2, #7
-.rot2:  rr r5
-        dbnz r2, .rot2
+        cyc SCAN_HIGH           ; lines 8-9 cost the console as much as their line - 7 in 0-7
 .index: clr r2                  ; r2:r3 = 10 x column + line
-        mov r3, r0
+        clr r6
+        mov r7, r1
+        cmp r0, #13             ; r0 = the event code
+        br c, .touch
+        br nz, .col14
+        mov r3, #130
+        add r3, r1
+        mov r0, button_codes(rr6)   ; rr6 = the line
+        br .idle
+.touch: mov r3, r0
         sll r3
         sll r3
         add r3, r0              ; 5 x column ...
         sll r3                  ; ... x 2
         add r3, r1
-        clr r6
-        mov r7, r1
-        cmp r0, #13             ; r0 = the event code
-        br c, .touch
-        br z, .button
-        br .col14
-.button:
-        mov r0, button_codes(rr6)   ; rr6 = the line
-        br .idle
-.touch: inc r0                  ; 1 + column + 13 x line
+        inc r0                  ; 1 + column + 13 x line
         mov r2, r1
         sll r2
         sll r2
@@ -370,7 +368,9 @@ scan_matrix:
         mov P2, #$FF
         bset P3, #4
         ret
-.col14: mov r0, #EV_POWER       ; column 14
+.col14: mov r3, #140
+        add r3, r1
+        mov r0, #EV_POWER       ; column 14
         cyc SCAN_D - 8
         cmp r1, #0
         br z, .pwr
@@ -378,27 +378,38 @@ scan_matrix:
         br .idle
 .pwr:   cyc SCAN_POWER
         br .idle
-; Carry set if column r4 has a pressed line (r2 lines 0-7, r3 lines 8-9): r5 = the line.
+; Carry set if column r4 has a pressed line (r2 lines 0-7, r3 lines 8-9): r5 = the line, and
 .look:  mov r6, r2
         or r6, r3
         br nz, .some
         clrc                    ; nothing pressed in the column
         ret
+; r7 = the byte holding that line, as read (pressed = 0), rotated right line + 1 times (lines
+; 8-9: line - 7 times), as 2F returns it: one pass a line, 20 cycles, as the console's scan.
 .some:  clr r5
-        mov r6, r2
-        cmp r6, #0
+        mov r7, r2
+        com r7
+        cmp r2, #0
         br nz, .l
         mov r5, #8              ; none of lines 0-7: lines 8-9
-        mov r6, r3
-.l:     srl r6
-        br c, .hit
+        mov r7, r3
+        com r7
+.l:     rr r7
+        br nc, .hit
         inc r5
         br .l
-.hit:   ret                     ; carry set
+.hit:   setc
+        ret
 
 ; scan_matrix's event codes for column 13's lines: Up Down Left Right Menu Pause Sound A B C.
 button_codes:
         .db $83, $84, $85, $86, $87, $8A, $89, $8B, $8C, $8D
+
+; Timing parity (conformance/2f): with touch on, finding a button costs the console this much
+; more than with touch off; out of line, so scan_matrix's branches stay short.
+scan_touch_btn:
+        cyc SCAN_TOUCH_BTN
+        ret
 
 ; Select mux rr0 (P2 = r0, P1 = r1) and read P0 and P1 three times: r2 = P0, r3 = P1 bits
 ; 0-1, inverted (1 = pressed), each bit by majority of the three reads. Keeps the rest.
@@ -416,13 +427,18 @@ read3_buttons:                  ; the button columns: shorter, as the console's 
 .settle:
         dbnz r4, .settle
         call mux
-        call .read
-        mov r4, r2
-        mov r5, r3
-        call .read
-        mov r6, r2
-        mov r7, r3
-        call .read
+        mov r4, P0              ; three reads, inline
+        com r4
+        mov r5, P1
+        com r5
+        mov r6, P0
+        com r6
+        mov r7, P1
+        com r7
+        mov r2, P0
+        com r2
+        mov r3, P1
+        com r3
         mov r0, r4              ; (a & b) | ((a | b) & c)
         and r0, r6
         mov r1, r4
@@ -441,11 +457,6 @@ read3_buttons:                  ; the button columns: shorter, as the console's 
         popw rr6
         popw rr4
         popw rr0
-        ret
-.read:  mov r2, P0
-        com r2
-        mov r3, P1
-        com r3
         ret
 
 ; Drive the input mux: P1 = r1, P2 = r0.
