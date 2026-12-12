@@ -1,0 +1,32 @@
+service = 0x2F
+note = "Auto power-off's every-other-second count (spec 3.4): 2F waits (scans off) for timer 0 at count 16, 36 or 56 (about 0.7, 1.7 and 2.7 seconds of waiting), with 00BC bit 3 and 012F cleared first, or 012F = 5. On the console 012F counts down on the second that sets 00BC bit 3 (the 1st and 3rd here) and not on the one that clears it. The first second falls at a different point after the common start under each BIOS (their booted clocks differ), so the counts end mid-way between seconds under both (about 2.3M cycles either side). No 012F = 5 case at three seconds: 012F reaches 3 there and the A8 warning ends the wait"
+watch = ["00BC", "0129", "012F"]
+ignore_carry = true
+# The call is mostly the wait for the timer; its length is the same under both BIOSes.
+cycles_within = 1.0
+
+
+[[case]]
+name = "count 16, 012F 0"
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [3], "0150" = [1, 0, 16], "00B4" = [1], "00B5" = [20], "012F" = [0] }
+timeout_frames = 2000
+
+[[case]]
+name = "count 36, 012F 0"
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [3], "0150" = [1, 0, 36], "00B4" = [1], "00B5" = [20], "012F" = [0] }
+timeout_frames = 2000
+
+[[case]]
+name = "count 56, 012F 0"
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [3], "0150" = [1, 0, 56], "00B4" = [1], "00B5" = [20], "012F" = [0] }
+timeout_frames = 2000
+
+[[case]]
+name = "count 16, 012F 5"
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [3], "0150" = [1, 0, 16], "00B4" = [1], "00B5" = [20], "012F" = [5] }
+timeout_frames = 2000
+
+[[case]]
+name = "count 36, 012F 5"
+ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [3], "0150" = [1, 0, 36], "00B4" = [1], "00B5" = [20], "012F" = [5] }
+timeout_frames = 2000

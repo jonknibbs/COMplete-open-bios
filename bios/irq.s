@@ -163,7 +163,7 @@ auto_off_second:
         mov r0, SYS_FLAGS2
         xor r0, #$08
         mov SYS_FLAGS2, r0
-        bbs SYS_FLAGS2, #3, .ret
+        bbc SYS_FLAGS2, #3, .ret        ; counts on the second that sets bit 3 (probe auto-off-parity)
         mov r0, AUTO_OFF
         dec r0
         br nz, .warn

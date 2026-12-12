@@ -1,0 +1,112 @@
+# Service 2F under the console's BIOS, run as a black box by `obios record auto-off-parity`.
+# Do not edit; record again.
+probe = "auto-off-parity"
+service = "2F"
+
+[[case]]
+name = "count 16, 012F 0"
+returned = true
+cycles = 4094986
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+54 = "91"
+
+[case.ram]
+00BC = "08"
+0129 = "01"
+012F = "FF"
+
+[[case]]
+name = "count 36, 012F 0"
+returned = true
+cycles = 9530805
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+54 = "92"
+
+[case.ram]
+0129 = "02"
+012F = "FF"
+
+[[case]]
+name = "count 56, 012F 0"
+returned = true
+cycles = 14966620
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+54 = "93"
+
+[case.ram]
+00BC = "08"
+0129 = "03"
+012F = "FE"
+
+[[case]]
+name = "count 16, 012F 5"
+returned = true
+cycles = 4094984
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+54 = "91"
+
+[case.ram]
+00BC = "08"
+0129 = "01"
+012F = "04"
+
+[[case]]
+name = "count 36, 012F 5"
+returned = true
+cycles = 9530803
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+54 = "92"
+
+[case.ram]
+0129 = "02"
+012F = "04"

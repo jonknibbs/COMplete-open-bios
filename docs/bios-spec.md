@@ -823,6 +823,9 @@ cart does it by calling `6E`). A cart that ignores `88` keeps running.
 
 Further observed facts:
 
+- Which seconds count (build room, black box, probe `auto-off-parity`, 2026-12-12): `012F`
+  counts down on the second that sets `00BC` bit 3, not on the one that clears it. With bit 3
+  clear at the start, the 1st, 3rd, 5th... seconds count.
 - The countdown is part of the clock step, so it stops whenever the clock stops (during
   samples, and while powered off; 3.3). It does **not** stop during the `79`/`81` dialogs or
   the Sound and Pause pop-ups of `78`, which keep calling the key scan and so reload it on

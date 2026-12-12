@@ -237,10 +237,11 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
   steps) found the console scans first in every case, as ours does. So the likelier cause is
   the console's ticks falling at other cycles than ours while a sample plays (the player's
   interrupt cost or the tick's place in its schedule), not the order in `2F`. Not yet measured.
-  `tools/profile.sh` needs no offset. `tools/smoke-compare.sh`: 14 of 23 carts end on identical
-  final frames (Jeopardy! and Indy 500 joined). The nine that differ: Centipede, Duke Nukem 3D,
-  Frogger, Game.com Internet, Lights Out, The Lost World, Mortal Kombat Trilogy, Quiz Wiz and
-  Williams Arcade Classics.
+  `tools/profile.sh` needs no offset. `tools/smoke-compare.sh`: 13 of 23 carts end on identical
+  final frames (Jeopardy! joined; Indy 500 joined, then left again with the auto-off fix of
+  2026-12-12). The ten that differ: Centipede, Duke Nukem 3D, Frogger, Game.com Internet,
+  Indy 500, Lights Out, The Lost World, Mortal Kombat Trilogy, Quiz Wiz and Williams Arcade
+  Classics.
   The first single-frame difference from the console's BIOS is now at Williams frame 2303
   (see the triage above; was 2059 before `58c742f`), Centipede 2085 (was 1584) and Mortal
   Kombat Trilogy 2412 (unchanged). Mortal Kombat Trilogy was fully apart by about 3001 (not
@@ -315,8 +316,17 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
     from the console's: Williams did not move (fully apart at about 3145 before and after) and
     Indy 500's smoke run left the console's, so it was reverted. Kept: the wait-mode return
     after a halt now takes the console's 348 cycles more (the probe's sync; no smoke final
-    frame changed). Next: the drift of about 4.5 cycles a frame with no sample playing (a long idle tick-timing probe). Then the
-    same check for Mortal Kombat Trilogy's -10%;
+    frame changed). The idle tick (scratch probes, 2026-12-12): 2F waiting for timers of 1-50 counts
+    (up to about 500 ticks) keeps the tick grid exactly under both BIOSes (27,179.1 cycles a
+    tick); the only steps are timer 7's restarts (+385, every 10 counts), whose phase the
+    probes inherit from each BIOS's own boot. `34` mode 0 or 2 restarts Timer1 under both
+    (the next tick a full period later, within 15 cycles). So no drift with no sample, and
+    the 4.5 cycles a frame Williams shows on its menu is still unexplained: the cart calls `34`
+    at frames 1801 and 2041 (each restarts the tick at the cart's own moment), and otherwise
+    `2F`, `30` and `1D`. Found on the way: auto-off counted on the wrong second of each pair
+    (fixed, probe `auto-off-parity`; smoke re-blessed: Indy 500's run no longer matches the console's, as which absolute seconds count depends on the seconds each BIOS's start-up takes, and our start-up differs by design; with bit 3 set at power-on it matched again, which was not kept). Next: measure the cart's own per-pass cost on the menu
+    (`2F` no-wait plus `30`) under both BIOSes, then the same check for Mortal Kombat
+    Trilogy's -10%;
   - a probe for the sample player's output.
   The done-when needs the diverging carts to match, and a ruling on whether our font's 1-9%
   counts as "outside BIOS screens".
@@ -397,11 +407,11 @@ Open items:
   cycles is still unmeasured.
 - Code-review note, not changed: `00A8` bit 1 is cleared after `SGDA` = `88` rather than before
   `SGC` = `8B`. Carts cannot see the difference.
-- Smoke against the dumps: 14 of 23 carts identical; Mortal Kombat Trilogy and Williams
+- Smoke against the dumps: 13 of 23 carts identical (Indy 500 left with the auto-off fix); Mortal Kombat Trilogy and Williams
   diverge in gameplay (phase 5).
 - The smoke baseline `tests/smoke-open.tsv` was re-blessed on 2026-12-11 after `4754b8b`, and
-  again after the start screen's early ticks and the timer pads (Indy 500 now ends as under the
-  console's BIOS). Six
+  again after the start screen's early ticks and the timer pads (Indy 500 then ended as under the
+  console's BIOS, until the auto-off fix of 2026-12-12). Six
   carts' final frames changed (Centipede, Frogger, Jeopardy!, The Lost World, Mortal Kombat
   Trilogy, Williams). All six differed from the console's BIOS before, Jeopardy! now matches it,
   and every final frame is ordinary gameplay or a menu. The rest moved by a frame or two in
