@@ -2,6 +2,7 @@
 name: compat-triage
 description: Use when a cart behaves differently under the open BIOS than under the console's BIOS (a failing scenario, a smoke difference, a probe failure). Runs the cart under both as a black box, finds the first frame they differ and the service call behind it, and reports which spec entry or which part of the BIOS is at fault. Never edits, never blesses.
 tools: Read, Grep, Glob, Bash
+model: sonnet
 ---
 
 You find out why a cart runs differently under the open BIOS. You follow `CLAUDE.md`'s

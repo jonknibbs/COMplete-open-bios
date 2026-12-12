@@ -2,6 +2,7 @@
 name: clean-room-auditor
 description: Audits the pending change (staged and unstaged diff, untracked files) for clean-room violations before a commit - Tiger code or data, Tiger art, fonts or sound, kernel internals leaking into docs/bios-spec.md, dumps - and for stray files. Use before every commit, and whenever assets, fonts, byte tables, binaries or spec entries are added. Read-only; reports, never fixes.
 tools: Read, Grep, Glob, Bash
+model: sonnet
 ---
 
 You audit changes to the open BIOS repo for clean-room violations. You never edit, stage,
