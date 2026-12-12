@@ -294,8 +294,29 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
     states sit at different points in the frame); with a sample playing that changes how far
     it has got, so such probes use `cycles_before` (docs/conformance.md). That, not the BIOS,
     was behind an apparent 35-sample lead of our player after a frame and a 52,000-cycle gap
-    in `12` after a frame. Then the same check for Mortal Kombat
-    Trilogy's -10%;
+    in `12` after a frame. The scan-due ticks of `2f-sample-ticks` (scratch probes, 2026-12-12):
+    when the event's tick also has a scan due (scans off), `2F` in wait mode during a sample
+    returns about 415-470 cycles later than with no scan due on the console, at every tick
+    tried (2, 4, 6, 8, 10, 11, 12, 16); ours 390-465 at ticks 6, 8, 12 and 16 but -214 to
+    +280 at 2, 4, 10 and 11. Everything around it matches within about 70: the same returns
+    with no scan due, ticks after a scan, the scan with no sample (wait mode, all four `00BD`
+    settings) and in no-wait mode with a sample. So it is how long one return waits, by where
+    the tick lands in our wait loop, not a cost that adds up: it cannot move Williams' pace.
+    Compat-triage at frame 2303 (2026-12-12): the cart sits on Defender II's menu polling
+    `2F` no-wait, then `30`, about 133 times a frame, and redraws every 60 ticks (a timer whose
+    expiry tick also has a scan due); at 2303 a redraw starts about 1,850 cycles later under
+    ours and crosses the vblank (154 pixels). Same services, same order, same RAM before it.
+    Two effects: in about 7 of 24 redraws the console's event came about 20,000 cycles (a scan)
+    sooner, and a drift of about 4.5 cycles a frame (about 2,000 by frame 2200) whose cause was
+    not found (the tick count `0112` was one apart at 2250). Probe `2f-race-nowait` then showed
+    the first: in no-wait mode a tick between the due-scan test and the queue read returns its
+    event before the scan, on the console. Matching it was tried (no re-test before the
+    no-wait read, the test after the stack pushes), but our window stayed one 29-cycle step
+    from the console's: Williams did not move (fully apart at about 3145 before and after) and
+    Indy 500's smoke run left the console's, so it was reverted. Kept: the wait-mode return
+    after a halt now takes the console's 348 cycles more (the probe's sync; no smoke final
+    frame changed). Next: the drift of about 4.5 cycles a frame with no sample playing (a long idle tick-timing probe). Then the
+    same check for Mortal Kombat Trilogy's -10%;
   - a probe for the sample player's output.
   The done-when needs the diverging carts to match, and a ruling on whether our font's 1-9%
   counts as "outside BIOS screens".

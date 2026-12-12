@@ -3223,10 +3223,21 @@ above and removes them.)
   the next tick both a 4th and a timer 0 expiry, the call started at 14 different points 29
   cycles apart (counted from the sample's start under each BIOS): the console returned `90`
   after the scan every time (`00BD` bit 3 clear, about 102,640 cycles from the call, the scan
-  included); so does the open BIOS. No start that returns the event first was found. No-wait
-  mode was not probed.
+  included); so does the open BIOS. No start that returns the event first was found.
+  Black-box result (build room, 2026-12-12, probe `2f-race-nowait`): no-wait mode, both scans
+  on, no sample, the call started in 29-cycle steps after a wait-mode `2F` that ends on a tick.
+  When the tick lands before the call or early in it (the latest starts), the console scans,
+  then returns `90` (about 8,544 and 9,476 cycles). At one start the console returned `90` with `00BD` bit 3
+  still set and no scan (1,244 cycles): a tick landing in that one window of the call returns
+  its event at once, and the scan waits for the next call. When the tick lands
+  later in the call (the two starts just before) it returned nothing (`r0 = r1 = 0`, bit 3
+  set, `90` queued; 1,218 cycles), and when it lands after the call, the plain 286. So in no-wait mode a tick between the test and the read is not
+  re-checked. The same probe's setup shows the wait-mode return after a halt comes 348 cycles
+  later after the tick under the console's BIOS than the open BIOS had.
 
-  Until it is answered, the open BIOS (build room, 2026-12-11) tests "scan due" once more with
+  The open BIOS (build room, 2026-12-11, kept 2026-12-12) tests "scan due" once more with
   interrupts masked just before the queue read when no scan ran on that pass, and scans first if
-  it is set (unless scans are held off, `00BD` bit 6); a tick during the scan itself is not
-  re-checked.
+  it is set (unless scans are held off, `00BD` bit 6), in both modes; a tick during the scan
+  itself is not re-checked. Reading the queue without that test in no-wait mode was tried: its
+  window fell one 29-cycle step from the console's, and Indy 500's smoke run then left the
+  console's (it matched before), while Williams Arcade Classics did not move.

@@ -1,0 +1,99 @@
+service = 0x2F
+note = "Get event in no-wait mode (00BD = 04, both scans on) when the next tick is both a 4th (key scan due) and a 1st software-timer count (timer 0 at count 1 expires and posts 90). A setup call first syncs to a tick: 2F in wait mode (scans off) for timer 0, which halts and returns 90 just after a tick, so its wake time counts. The measured call starts cycles_before later, in 29-cycle steps, so the next tick lands before it, inside it or after it. By where the tick lands: before the call, the scan runs, then 90 (about 8,544 cycles); inside it before the due-scan test, the same (about 9,476); between the test and the queue read, 90 comes back without the scan and 00BD bit 3 stays set (about 1,244 on the console: spec section 7, 'a due scan and a tick-posted event in the same tick'); after the read, nothing comes back and the scan waits for the next call (about 1,218); after the call, 286. At start 25319 the console returns 90 before the scan; the open BIOS always scans first (it tests 'scan due' again, masked, before the read: spec section 7), so that start is left out. The setup's wait-mode return after a halt sets where the tick falls: the window's edges (25232/25261 and 25522/25551) match the console only with the console's 348 cycles after the halt, which runs on every wake (only a timer-event wake was measured) (docs/plan.md phase 5)"
+watch = ["0130-014F", "0150-0152", "00B4-00BD"]
+ignore_carry = true
+# The lengths tell where the tick landed (286, ~1,200, ~8,500 or ~9,500 cycles), so 2% is plenty.
+cycles_within = 2.0
+
+
+
+
+[[case]]
+name = "start 25174"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x04], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25174
+
+[[case]]
+name = "start 25203"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x04], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25203
+
+[[case]]
+name = "start 25232"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x04], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25232
+
+[[case]]
+name = "start 25261"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x04], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25261
+
+[[case]]
+name = "start 25290"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x04], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25290
+
+[[case]]
+name = "start 25348"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x04], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25348
+
+[[case]]
+name = "start 25377"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x04], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25377
+
+[[case]]
+name = "start 25406"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x04], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25406
+
+[[case]]
+name = "start 25435"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x04], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25435
+
+[[case]]
+name = "start 25464"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x04], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25464
+
+[[case]]
+name = "start 25493"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x04], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25493
+
+[[case]]
+name = "start 25522"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x04], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25522
+
+[[case]]
+name = "start 25551"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x04], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25551
+
+[[case]]
+name = "start 25580"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x04], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25580
+
+[[case]]
+name = "start 25609"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x04], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25609

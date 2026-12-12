@@ -190,6 +190,8 @@ svc_get_event:
         pop IE1
         pop IE0
         pop PS1
+        cyc 348                 ; timing parity: after the halt, the event comes back 348 cycles
+                                ;   later on the console (probe 2f-race-nowait, its sync call)
         jmp .again
 .none:  popw rr0                ; drop the saved r2, r3: they stay as the scan left them
         clr r0

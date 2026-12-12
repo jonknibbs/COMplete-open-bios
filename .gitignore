@@ -4,4 +4,4 @@ out/
 *.bin
 *.tgc
 # Scratch copy the editor's assembler linter writes
-bios/.source.txt
+.source.txt
