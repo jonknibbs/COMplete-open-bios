@@ -17,6 +17,8 @@ SET_START = SETTINGS + 2        ; 0 the menu, 1 the cart in slot 1
 SET_OFF = SETTINGS + 3          ; 0 3 minutes, 1 5 minutes, 2 never
 SET_CLICK = SETTINGS + 4        ; 1: the menu clicks on each key and touch
 SET_HOURS12 = SETTINGS + 5      ; 1: the Clock shows 12-hour time (clock.s)
+SET_INTRO = SETTINGS + 6        ; 1: no start-up intro at power-on (0, the default: the intro plays)
+SET_ROWS = 10                   ; the settings screen's rows
 
 INK = 3
 PAPER = 0
@@ -1079,13 +1081,13 @@ settings_on:
         dec r0
         br .item
 .down:  mov r0, SH_ITEM
-        cmp r0, #NAME_ROW
+        cmp r0, #SET_ROWS - 1
         br z, .loop
         inc r0
 .item:  mov r3, SH_ITEM          ; a move redraws only the markers, and the help line when
         mov SH_ITEM, r0         ;   it changes (on or off the name row): no flash
         mov r2, r0
-        mov r1, #NAME_ROW + 1
+        mov r1, #SET_ROWS
         call draw_markers
         cmp r3, #NAME_ROW
         br z, .help
@@ -1167,6 +1169,10 @@ setting_rows:
         .db 0, 59
         .dw SET_CLICK
         .db 0, 1
+        .dw 0                   ; the name row: its editor, not a number
+        .db 0, 0
+        .dw SET_INTRO
+        .db 0, 1
 
 draw_settings:
         mov r5, #20
@@ -1210,7 +1216,15 @@ draw_settings:
         movw rr12, #str_on_word
         br .str
 .notclick:
-        cmp r1, #1
+        cmp r1, #9              ; the intro: "on" unless it is turned off
+        br nz, .n1
+        movw rr12, #str_on_word
+        mov r0, SET_INTRO
+        cmp r0, #1
+        br nz, .str
+        movw rr12, #str_off_word
+        br .str
+.n1:    cmp r1, #1
         br nz, .num
         movw rr12, #str_3min
         mov r0, SET_OFF
@@ -1237,7 +1251,7 @@ draw_settings:
 .nextrow:
         add r5, #12
         inc r1
-        cmp r1, #NAME_ROW + 1
+        cmp r1, #SET_ROWS
         jmp nz, .row
         ret
 
@@ -1257,7 +1271,7 @@ draw_year:
 
 setting_labels:
         .dw str_l_start, str_l_off, str_l_year, str_l_month, str_l_day, str_l_hour, str_l_min
-        .dw str_l_click, str_l_name
+        .dw str_l_click, str_l_name, str_l_intro
 
 ; Settings from battery RAM, or the defaults if they were never saved.
 load_settings:
@@ -1271,7 +1285,13 @@ load_settings:
         mov SET_OFF, r0
         mov SET_CLICK, r0
         mov SET_HOURS12, r0
-.ok:    call name_len           ; a name that isn't valid is cleared
+        mov SET_INTRO, r0
+.ok:    mov r0, SET_INTRO       ; anything but 1 is "on": 0
+        cmp r0, #2
+        br c, .intro
+        clr r0
+        mov SET_INTRO, r0
+.intro: call name_len           ; a name that isn't valid is cleared
         br nz, .done
         call name_erase
 .done:  ret
@@ -1685,6 +1705,20 @@ nm_keys:
 ; ---------------------------------------------------------------- the greeting
 ; At power-on and at the wake, if a name is set: good morning, afternoon or evening, the name,
 ; and the date and time, for about two seconds. A key or a touch ends it sooner.
+; At power-on (shell.s), before the greeting: the start-up intro (intro.s, kernel bank INTRO_BANK at
+; MMU3) unless Settings turned it off. A key or touch that ends it is used up; Power turns off.
+power_on_show:
+        mov r0, SET_INTRO
+        cmp r0, #1
+        br z, welcome
+        push MMU3
+        mov MMU3, #INTRO_BANK
+        call intro
+        pop MMU3
+        cmp r0, #EV_POWER
+        br nz, welcome
+        jmp svc_power_off
+
 welcome:
         call name_len
         br nz, .named
@@ -2155,6 +2189,7 @@ str_l_hour:     .db "Hour", 0
 str_l_min:      .db "Minute", 0
 str_l_click:    .db "Key click", 0
 str_l_name:     .db "Your name", 0
+str_l_intro:    .db "Start-up intro", 0
 str_none:       .db "(none)", 0
 str_set_help_name: .db "A EDIT  UP/DOWN PICK  B OK", 0
 str_name_title: .db "YOUR NAME", 0

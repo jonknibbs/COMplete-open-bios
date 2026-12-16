@@ -8,13 +8,148 @@
 [[case]]
 name = "blank RAM reformats silently"
 frames = 520
-restart_cycles = [41286230, 41286510]
+restart_cycles = [41265170, 41265450]
 init_cycles = [182500, 185000]
 init_not_after = 3
 [case.at_init]
 ram = { "E000" = [0xF0, 0x00, 0x00, 0xFF], "F3FC" = [0xAA, 0xAA, 0xAA, 0xAA] }
 same = { "E004-F3FB" = 0x00, "FC60-FEE1" = 0x00 }
 peek = { "BC" = [0xFF, 0x01], "11" = [0xFF, 0x00], "52" = [0xFF, 0x00], "1F" = [0x01, 0x00], "30" = [0xFF, 0x00] }
+
+[[case.after]]
+frame = 100
+peek = { "A8" = [0x01, 0x01] }   # the start-up voice is playing (bios/intro.s)
+
+# The intro's end keeps the tick restart where it was (measured at boot_irq's .now: 41,265,309
+# without the intro; the console's own is 21,288 cycles on, spec 2.5). Played out, or Settings has
+# it off (FFF6 = 01): exact. After a key skips it the voice's own ticks are left behind at an
+# arbitrary phase, so the restart comes late by 0 to about one tick (27,200 cycles; a key in the
+# voice's last tick, about 2.4): accepted, docs/plan.md.
+[[case]]
+name = "intro skipped by a key: the tick restart comes late by under a tick"
+frames = 520
+keys = [{ frame = 60, button = "a", hold = 2 }]
+restart_cycles = [41265300, 41301000]
+[[case.after]]
+frame = 100
+peek = { "A8" = [0x01, 0x00] }
+
+[[case]]
+name = "intro off in Settings keeps the tick restart"
+frames = 520
+ram = { "FFF0" = [0x4F, 0x42, 0, 0, 0, 0, 0x01] }
+restart_cycles = [41265170, 41265450]
+[[case.after]]
+frame = 100
+peek = { "A8" = [0x01, 0x00] }
+
+# A one- or two-frame press skips it at any moment: before the voice (5, 10), through it, and in its
+# last ticks (it ends about frame 158; the check is 8 frames on, with the voice still playing had
+# the press been missed).
+[[case]]
+name = "a 1-frame press at frame 5 skips the intro"
+frames = 200
+keys = [{ frame = 5, button = "a", hold = 1 }]
+[[case.after]]
+frame = 35
+peek = { "A8" = [0x01, 0x00] }
+
+[[case]]
+name = "a 2-frame press at frame 10 skips the intro"
+frames = 200
+keys = [{ frame = 10, button = "a", hold = 2 }]
+[[case.after]]
+frame = 40
+peek = { "A8" = [0x01, 0x00] }
+
+[[case]]
+name = "a 1-frame press at frame 30 skips the intro"
+frames = 200
+keys = [{ frame = 30, button = "a", hold = 1 }]
+[[case.after]]
+frame = 60
+peek = { "A8" = [0x01, 0x00] }
+
+[[case]]
+name = "a 2-frame press at frame 45 skips the intro"
+frames = 200
+keys = [{ frame = 45, button = "a", hold = 2 }]
+[[case.after]]
+frame = 75
+peek = { "A8" = [0x01, 0x00] }
+
+[[case]]
+name = "a 1-frame press at frame 60 skips the intro"
+frames = 200
+keys = [{ frame = 60, button = "a", hold = 1 }]
+[[case.after]]
+frame = 90
+peek = { "A8" = [0x01, 0x00] }
+
+[[case]]
+name = "a 2-frame press at frame 80 skips the intro"
+frames = 200
+keys = [{ frame = 80, button = "a", hold = 2 }]
+[[case.after]]
+frame = 110
+peek = { "A8" = [0x01, 0x00] }
+
+[[case]]
+name = "a 1-frame press at frame 100 skips the intro"
+frames = 200
+keys = [{ frame = 100, button = "a", hold = 1 }]
+[[case.after]]
+frame = 130
+peek = { "A8" = [0x01, 0x00] }
+
+[[case]]
+name = "a 2-frame press at frame 120 skips the intro"
+frames = 200
+keys = [{ frame = 120, button = "a", hold = 2 }]
+[[case.after]]
+frame = 150
+peek = { "A8" = [0x01, 0x00] }
+
+[[case]]
+name = "a 1-frame press at frame 140 skips the intro"
+frames = 200
+keys = [{ frame = 140, button = "a", hold = 1 }]
+[[case.after]]
+frame = 148
+peek = { "A8" = [0x01, 0x00] }
+
+[[case]]
+name = "a 2-frame press at frame 150 skips the intro"
+frames = 200
+keys = [{ frame = 150, button = "a", hold = 2 }]
+[[case.after]]
+frame = 158
+peek = { "A8" = [0x01, 0x00] }
+
+# Power during the intro switches off (LCDC = 00, no voice).
+[[case]]
+name = "Power during the intro switches off"
+frames = 200
+keys = [{ frame = 60, button = "power", hold = 2 }]
+[[case.after]]
+frame = 100
+peek = { "30" = [0xFF, 0x00], "A8" = [0x01, 0x00] }
+
+# The clock and the auto-off count after the intro are what they are without it (frame 300).
+[[case]]
+name = "clock and auto-off, intro played"
+frames = 330
+[[case.after]]
+frame = 300
+peek = { "0124" = [0xFF, 0x2E], "0125" = [0xFF, 0x01], "0126" = [0xFF, 0x01], "0127" = [0xFF, 0x00], "0128" = [0xFF, 0x00], "0129" = [0xFF, 0x05], "012F" = [0xFF, 0x57], "00BC" = [0xFF, 0x09] }
+
+[[case]]
+name = "clock and auto-off, intro off (the same values)"
+frames = 330
+ram = { "FFF0" = [0x4F, 0x42, 0, 0, 0, 0, 0x01] }
+[[case.after]]
+frame = 300
+peek = { "0124" = [0xFF, 0x2E], "0125" = [0xFF, 0x01], "0126" = [0xFF, 0x01], "0127" = [0xFF, 0x00], "0128" = [0xFF, 0x00], "0129" = [0xFF, 0x05], "012F" = [0xFF, 0x57], "00BC" = [0xFF, 0x09] }
 
 # A valid chain but F3FF is not AA.
 [[case]]
@@ -142,3 +277,4 @@ same = { "E009-F3FB" = 0x5A, "F400-FBFF" = 0x5A, "FC60-FEE1" = 0x5A }
 ram = { "E000" = [0xF0, 0x02, 0x11, 0x22, 0x33, 0xF0, 0x00, 0xAA, 0xFF], "F3FC" = [0xAA, 0xAA, 0xAA, 0xAA] }
 same = { "E009-F3FB" = 0x5A, "FC60-FEE1" = 0x5A }
 peek = { "BC" = [0x01, 0x00] }
+

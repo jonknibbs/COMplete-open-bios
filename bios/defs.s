@@ -207,7 +207,10 @@ MINES_BANK = 9                  ; the Mines app (apps.s, mines.s)
 CLOCK_BANK = $11                ; the Clock app (apps.s, clock.s)
 CALC_BANK = $10                 ; the Calculator app (apps.s, calc.s)
 BOARD_BANK = SCORES_BANK        ; the Board app (board.s): in High scores' bank, to share its link
-                                ;   code (online.s); banks 12-15 and 17-1E are still free
+                                ;   code (online.s); bank 15 and 17-1E are still free
+INTRO_BANK = $12                ; the start-up intro's code (intro.s), at MMU3
+VOICE_BANK = $13                ; its voice (assets/voice.pcm through sound.rs `voice`), about 9 KB:
+                                ;   banks 13 and 14 (the player crosses into the next bank)
 AUTO_OFF_SHORT = 90
 AUTO_OFF_LONG = 150
 

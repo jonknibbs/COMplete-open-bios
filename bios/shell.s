@@ -73,7 +73,7 @@ shell:  mov MMU4, #3
         call boot_tick          ; bank 3: the tick's power-on history (spec 2.5)
         call hs_init
         call apply_settings
-        call welcome            ; bank 3: the greeting, if a name is set
+        call power_on_show      ; bank 3: the intro, then the greeting, if a name is set
         mov r0, SET_START
         cmp r0, #1
         br nz, to_menu

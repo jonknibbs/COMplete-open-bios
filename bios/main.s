@@ -82,6 +82,19 @@
         .org $6000
         .include "calc.s"
 
+        .bank INTRO_BANK        ; the start-up intro, at MMU3 (power_on_show, menu.s)
+        .org $6000
+        .include "intro.s"
+
+        .bank VOICE_BANK        ; its voice, a sample played from offset 0 (the header's address
+        .org $6000              ;   is VOICE_BANK * 2000 in intro.s)
+voice_start:
+        .incbin "voice.snd"     ; runs on into bank 14
+voice_end:
+        .if voice_end - voice_start > $4000
+        .error "the voice runs past kernel banks 13 and 14 (bank 15 is free, 16 holds Lights Out samples)"
+        .endif
+
         .bank $0A               ; our art on sheet DMBR 05: Lights Out blits it (spec 6, Text)
         .org $4000
         .incbin "art-sheet-0.bin"

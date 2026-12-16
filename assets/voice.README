@@ -1,0 +1,1 @@
+assets/voice.pcm: the start-up voice, made by tools/voice.sh (Flite voice awb through ffmpeg, our own robot effect; nothing from the console).

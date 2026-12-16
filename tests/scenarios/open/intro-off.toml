@@ -1,0 +1,14 @@
+description = "Settings > Start-up intro: moved down to its row and turned off with Right; the byte kept is FFF6 = 01 (the intro itself is checked by tests/cold.toml: no voice at frame 100)."
+press = ["300:c:5", "400:down:4:20:9", "700:right:5"]
+
+[[check]]
+frame = 600  # Settings, on the intro row, on
+not_blank = true
+hash = "5750F381"
+ram = ["FFF6=00"]
+
+[[check]]
+frame = 800  # off
+not_blank = true
+hash = "634AF168"
+ram = ["FFF6=01"]

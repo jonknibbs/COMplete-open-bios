@@ -1,0 +1,13 @@
+description = "A key skips the start-up intro and is used up: C at frame 80 stops the voice and does not open Settings; the menu is up at once (the next C at frame 200 does open it)."
+press = ["80:c:5", "200:c:5"]
+
+[[check]]
+frame = 120  # the menu, not Settings
+not_blank = true
+hash = "899A4095"
+ram = ["00A8=00"]
+
+[[check]]
+frame = 240  # Settings, from the second C
+not_blank = true
+hash = "8655E1BC"

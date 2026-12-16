@@ -87,6 +87,9 @@ pub fn bios() -> Result<Images, String> {
         "click.snd" => Ok(crate::sound::click()),
         "blip.snd" => Ok(crate::sound::blip()),
         "chime.snd" => Ok(crate::sound::chime()),
+        "voice.snd" => std::fs::read(root().join("assets").join("voice.pcm"))
+            .map(|pcm| crate::sound::voice(&pcm))
+            .map_err(|e| format!("assets/voice.pcm: {e}")),
         "art-sheet-0.bin" => crate::art::sheet05().map(|s| s[..0x2000].to_vec()),
         "art-sheet-1.bin" => crate::art::sheet05().map(|s| s[0x2000..].to_vec()),
         "font-sheet-0.bin" => crate::font::sheet().map(|s| s[..0x2000].to_vec()),

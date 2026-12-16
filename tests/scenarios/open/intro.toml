@@ -1,0 +1,19 @@
+description = "Open BIOS start-up intro (bios/intro.s): at power-on a line draws and opens into a band, the wordmark spells itself in it as the voice plays, a bar fills, then it closes to a line; the menu follows (about frame 235)."
+press = []
+
+[[check]]
+frame = 40  # the band is open
+not_blank = true
+hash = "6FFA594F"
+
+[[check]]
+frame = 110  # the wordmark is spelling itself, the voice is playing
+not_blank = true
+hash = "620B08D4"
+ram = ["00A8=07"]
+
+[[check]]
+frame = 300  # the menu
+not_blank = true
+hash = "EEF1E434"
+ram = ["00A8=00"]

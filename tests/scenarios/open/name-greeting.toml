@@ -4,7 +4,7 @@ press = ["300:c:5", "400:down:4:20:8", "600:a:5", "620:down:4", "640:right:4:16:
 [[check]]
 frame = 1050  # Settings, Your name SA
 not_blank = true
-hash = "F83E57F7"
+hash = "8ED45B5D"
 ram = ["FFE6=53", "FFE7=41", "FFE8=00"]
 
 [[check]]

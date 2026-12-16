@@ -609,6 +609,25 @@ Ideas, in rough order of value:
    smoke press keys from frame 300, so the intro and voice end within about 4 seconds of power-on
    (or the tests are re-timed); a key press skips it; and a setting turns it off (with Quick
    start). Only at power-on, not on the way back from a cart or an app.
+   **Built (2026-12-16)**: `bios/intro.s` (kernel bank `12`; the voice in banks `13`-`14`), the
+   voice made by `tools/voice.sh` (Flite voice `awb` through ffmpeg, our own robot effect) into
+   `assets/voice.pcm`, encoded by `obios`. About 3.9 seconds to the menu, a key skips it, Settings
+   has "Start-up intro" (`FFF6`). It keeps the cart-facing timeline: the power-on tick restart
+   falls on the same cycle (41,285,783 against 41,285,788), the clock's seconds that come while
+   the voice plays are made up through the clock handler, and the menu comes up a whole number of
+   its refresh periods later, so the menu screens and scenario hashes are unchanged. Scenarios
+   `intro`, `intro-skip`, `intro-off`; cold cases for the skip, short presses at ten moments, Power, the setting off and the clock and auto-off count. Accepted difference, only after a skip: stopping the voice restarts Timer1 at an arbitrary phase, so the power-on tick restart then comes late by 0 to about one tick (27,200 cycles; about 2.4 in the voice's last tick), measured at `boot_irq.now`.
+   **Menu music** (asked for 2026-12-16): calm, ambient background music on the shell's
+   screens, in the spirit of a games console's relaxed menu music (the user's reference was the
+   Wii's), but an **original tune**: no melody, chords or rhythm taken from that or any other
+   piece, and nothing from the console's own BIOS. Two voices on the two tone generators with
+   soft waveforms of our own (melody over a walking bass, or arpeggiated chords), through our
+   tone sequencer; one loop of about 30-45 seconds that repeats without a seam. Plays on the
+   menu, Saved games, Settings and the apps list, not inside apps; paused under the start-up
+   voice; quiet under the key click. It stops before a cart launches and leaves the sound
+   hardware as a cart expects at launch (spec 2: generators off, the power-on waveform in wave
+   RAM), without moving the launch timing. A Settings row turns it off (on by default). To
+   build after the start-up voice (both touch the sound code and Settings).
 2. **A clean menu**: both slots with each cart's 64 × 64 icon (the header pointer at `600F`)
    and title; the clock; our own art in the four shades.
 3. **Save manager**: the ten records at `FC60` by game, with how recently each was used.

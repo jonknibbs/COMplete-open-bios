@@ -45,8 +45,8 @@ struct Case {
     /// Cycles from reset to the init: `[min, max]`.
     #[serde(default)]
     init_cycles: Option<[u64; 2]>,
-    /// Cycles from reset to the first call of `timer1_normal` (the power-on tick history's
-    /// restart, menu.s `boot_tick`; spec 2.5): `[min, max]`. Needs `frames` past 445.
+    /// Cycles from reset to the power-on tick restart's path (`boot_irq.now`, far2.s: the
+    /// count's end, menu.s `boot_tick`; spec 2.5): `[min, max]`. Needs `frames` past 445.
     #[serde(default)]
     restart_cycles: Option<[u64; 2]>,
     /// How many frames to run.
@@ -266,9 +266,9 @@ pub fn cmd_cold(args: &[String]) -> Result<bool, String> {
     let restart = img
         .symbols
         .iter()
-        .find(|(n, s)| n == "timer1_normal" && s.label)
+        .find(|(n, s)| n == "boot_irq.now" && s.label)
         .map(|(_, s)| s.value as u16)
-        .ok_or("no `timer1_normal` symbol")?;
+        .ok_or("no `boot_irq.now` symbol")?;
     if let Some(n) = args.iter().find(|n| !file.cases.iter().any(|c| &c.name == *n)) {
         return Err(format!("no case named `{n}`"));
     }

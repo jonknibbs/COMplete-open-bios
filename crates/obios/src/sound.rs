@@ -273,6 +273,14 @@ pub fn chime() -> Vec<u8> {
     encode(&pcm)
 }
 
+/// The start-up voice (kernel bank 12, `bios/intro.s`): `assets/voice.pcm`, 8-bit signed mono at
+/// the player's rate, made from text by `tools/voice.sh` (Flite through ffmpeg, then our own
+/// robot effect). Encoded as the other samples are.
+pub fn voice(pcm: &[u8]) -> Vec<u8> {
+    let pcm: Vec<f64> = pcm.iter().map(|&b| f64::from(b as i8) / 128.0).collect();
+    encode(&pcm)
+}
+
 /// The tables the BIOS reads in kernel bank 1F (at 8000 through MMU4); bios/sound.s names the
 /// offsets:
 ///

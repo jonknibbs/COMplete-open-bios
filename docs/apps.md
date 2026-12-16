@@ -59,6 +59,7 @@ Three things to know when writing an app:
 | `FFE6-FFEF` | Your name (see "Your name" below): up to 10 characters `20-7E`, the first not a space, then `00`s. Anything else counts as no name, and the shell clears it |
 | `FFF0-FFF4` | Settings (`bios/menu.s`) |
 | `FFF5` | The Clock's hours: `01` 12-hour, anything else 24-hour (cleared with the settings when they are first set up) |
+| `FFF6` | Settings, "Start-up intro": `01` the intro is off, anything else it plays (cleared to `00`, on, when the settings are first set up; a value above `01` is cleared when they are read) |
 
 A cold-start reformat (silent, or B at the keep-or-clear prompt; `bios/store.s`, spec 1.7) zeroes `FEE0-FEE1` and the table `FEE2-FFE5` (the shell sets it up again) and keeps `FFE6-FFFF` (name and settings).
 
