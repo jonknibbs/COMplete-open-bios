@@ -1,0 +1,94 @@
+# The open BIOS's menu music: an original piece, composed for this project (nothing from any
+# existing tune, and nothing from the console). Two voices, one on each tone generator, about
+# 38 seconds that loop with no seam (the last bar leads back into the first). It plays on the
+# menu, Saved games, Settings and the apps list; Settings > Music turns it off.
+#
+# HOW TO CHANGE IT
+#   Edit this file and rebuild (`bash tools/test.sh`, or `cargo run --release -p obios -- build`);
+#   crates/obios/src/music.rs turns it into the note data the BIOS plays (bios/music.s).
+#   Listen with `bash tools/play.sh` (the emulator's desktop app with our BIOS).
+#
+#   tempo N         system ticks to a sixteenth note. 200 ticks make a second, so 40 gives 75 beats
+#                   a minute (a quarter note is 4 sixteenths = 0.8 s). 30 = 100 BPM, 50 = 60 BPM.
+#   master N        overall volume in percent (100 = as the instruments below are set).
+#   bar N           sixteenths in a bar; every bar line below is checked to add up to it, and the
+#                   two voices must come to the same length (that is what makes the loop seamless).
+#   wave NAME h1 h2 h3 ...
+#                   a waveform of our own: the strength of each harmonic (1.0 = the base tone,
+#                   0.3 = a third as strong a second harmonic, negative flips its phase). It is
+#                   scaled to fill the generator's 32 steps of 4 bits. Few harmonics = soft.
+#   instrument N NAME level L env e0 e1 ... e23
+#                   N is 0-3. L is the generator level (volume) of a full-velocity note, 1-31: keep
+#                   it low (the loudest the BIOS's own sounds go is 31). env is the loudness over
+#                   time in 20 ms steps from the note's start, 0 (silent) to 16 (full); the last
+#                   value is held while the note lasts (24 numbers).
+#   voice V wave NAME     V is 0 (generator SG0) or 1 (SG1), with the waveform it plays.
+#   | tokens...           one bar of the voice above:
+#        NOTE:DUR         NOTE is a letter A-G, an optional # or b, and an octave (A4 = 440 Hz,
+#                         C4 = middle C, notes D#1 to C#7); DUR is its length in sixteenths.
+#        NOTE:DUR:VEL     the same, with a velocity 1-9 (9 if left out) that scales its loudness.
+#        r:DUR            a rest (the note before it dies away quickly).
+#        @N               use instrument N for the notes after it.
+#   Each voice plays one note at a time. Lines starting with # are comments.
+
+tempo 30
+master 70
+bar 16
+
+# Soft, rounded waveforms: a sine with a trace of second and third harmonic (the melody), and a plain sine.
+wave mellow 1.00 0.12 0.03
+wave sine   1.00
+
+# 0 keys: a short soft pluck for the off-beat chord notes. 1 melody: a gentle swell, no hard attack.
+# 2 bass: a round pluck. 3 pad: quiet and steady, for held notes.
+instrument 0 keys   level 7 env  6 14 12  9  7  5  4  3  3  3  2  2  2  2  2  2  2  2  2  2  2  2  2  2
+instrument 1 melody level 8 env  3  8 12 14 15 15 14 14 13 13 12 12 12 11 11 11 10 10 10 10 10 10 10 10
+instrument 2 bass   level 8 env  6 14 16 15 14 13 12 11 10 10  9  9  8  8  8  7  7  7  7  7  7  7  7  7
+instrument 3 pad    level 6 env  3  6  9 11 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12
+
+# A bossa nova in C, 100 beats a minute (a quarter note is 4 sixteenths = 0.6 s), 16 bars, a chord
+# a bar, all in a middle register (melody and chords E4-E5, bass C2-E3).
+#   1-4   Cmaj9 | Cmaj9 | Am9 | Am9
+#   5-8   Dm9 | G13 | Em7 | A7b13
+#   9-12  Fmaj9 | Fm9 | Em7 | Ebmaj7
+#   13-16 Dm9 | G13 | Cmaj9 | G7sus4   (and round to 1 again)
+# The bass (voice 1) is the bossa pulse: the root for a dotted quarter, the fifth on the "and" of 2,
+# the fifth again on beat 3 for a dotted quarter, and the last eighth of the bar jumps ahead to the
+# next chord's root. The other voice (0) sings on the odd bars and, on the even bars, plays the
+# guitar's off-beat chord notes (3+3+4+3+3 sixteenths: the bossa clave pattern).
+
+voice 0 wave mellow
+| @1 G4:6 B4:2 D5:8
+| @0 E4:3:6 G4:3:5 B4:4:6 G4:3:5 E4:3:5
+| @1 C5:6 B4:2 A4:8
+| @0 E4:3:6 G4:3:5 C5:4:6 G4:3:5 E4:3:5
+| @1 F4:6 A4:2 C5:6 r:2
+| @0 F4:3:6 B4:3:5 E5:4:6 B4:3:5 F4:3:5
+| @1 G4:6 B4:2 D5:4 B4:4
+| @0 G4:3:6 C#5:3:5 E5:4:6 C#5:3:5 G4:3:5
+| @1 A4:6 C5:2 E5:8
+| @0 Ab4:3:6 C5:3:5 Eb5:4:6 C5:3:5 Ab4:3:5
+| @1 D5:6 B4:2 G4:8
+| @0 G4:3:6 Bb4:3:5 D5:4:6 Bb4:3:5 G4:3:5
+| @1 F4:4 A4:4 C5:4 A4:2 r:2
+| @0 F4:3:6 B4:3:5 E5:4:6 B4:3:5 F4:3:5
+| @1 E5:6 D5:2 C5:8
+| @0 C5:3:6 D5:3:5 G4:4:6 D5:3:5 C5:3:5
+
+voice 1 wave sine
+| @2 C2:6 G2:2 G2:6 C2:2
+| @2 C2:6 G2:2 G2:6 A2:2
+| @2 A2:6 E3:2 E3:6 A2:2
+| @2 A2:6 E3:2 E3:6 D2:2
+| @2 D2:6 A2:2 A2:6 G2:2
+| @2 G2:6 D3:2 D3:6 E2:2
+| @2 E2:6 B2:2 B2:6 A2:2
+| @2 A2:6 E3:2 E3:6 F2:2
+| @2 F2:6 C3:2 C3:6 F2:2
+| @2 F2:6 C3:2 C3:6 E2:2
+| @2 E2:6 B2:2 B2:6 Eb2:2
+| @2 Eb2:6 Bb2:2 Bb2:6 D2:2
+| @2 D2:6 A2:2 A2:6 G2:2
+| @2 G2:6 D3:2 D3:6 C2:2
+| @2 C2:6 G2:2 G2:6 G2:2
+| @2 G2:6 D3:2 D3:6 C2:2

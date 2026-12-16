@@ -65,7 +65,7 @@ calc:   call stop_refresh
         mov CA_REP, r0
         pop r0
         cmp r0, #$87            ; Menu: back to the apps
-        jmp z, apps
+        jmp z, apps_back
         cmp r0, #EV_POWER
         jmp z, sh_power
         cmp r0, #$8B            ; A: the key under the cursor

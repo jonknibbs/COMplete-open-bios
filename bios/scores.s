@@ -74,7 +74,7 @@ scores: call stop_refresh
         call svc_power_off
         jmp .draw
 .quit:  call sc_seen
-        jmp apps
+        jmp apps_back
 
 ; SC_ROWS, SC_COUNT: the listed records (spec 1.7): from the first, stopping at the first
 ; free one, skipping those whose byte +2 isn't 00.

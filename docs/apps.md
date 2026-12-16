@@ -19,6 +19,12 @@ No cart runs while an app does, so an app may use the cart's on-chip RAM `0208-0
 path (a dig that floods, through the drawing services and an interrupt) reaches about `0390`, so
 `0380-03FF` is left to it.
 
+`0208-0227` is the menu music's RAM (`MUS` in `bios/defs.s`) while the shell's screens run. An app
+may use it: the music is stopped when an app opens (`.open`), and every app ends through
+`apps_back`, which clears the block before the apps list restarts the music. Use `apps_back`, not
+`apps`, to leave an app. While an app runs, `ACTIVE_APP` (`0168`) is `01`, so Power (`power_off`)
+leaves the block alone; `apps_back` and the wake put it back to `00`.
+
 Only the D-pad should auto-repeat in an app. Call `next_event_with` with `r0 = 00` (no repeat)
 after any other event, so that holding A, B or a touch acts once and doesn't carry into the
 next screen; `next_event` turns repeat on.
@@ -60,6 +66,7 @@ Three things to know when writing an app:
 | `FFF0-FFF4` | Settings (`bios/menu.s`) |
 | `FFF5` | The Clock's hours: `01` 12-hour, anything else 24-hour (cleared with the settings when they are first set up) |
 | `FFF6` | Settings, "Start-up intro": `01` the intro is off, anything else it plays (cleared to `00`, on, when the settings are first set up; a value above `01` is cleared when they are read) |
+| `FFF7` | Settings, "Music": `01` the menu music is off, anything else it plays (cleared to `00`, on, when the settings are first set up; a value above `01` is cleared when they are read) |
 
 A cold-start reformat (silent, or B at the keep-or-clear prompt; `bios/store.s`, spec 1.7) zeroes `FEE0-FEE1` and the table `FEE2-FFE5` (the shell sets it up again) and keeps `FFE6-FFFF` (name and settings).
 

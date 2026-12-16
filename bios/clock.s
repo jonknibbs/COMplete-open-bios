@@ -57,7 +57,7 @@ clock:  call stop_refresh
         call ck_update
         br .loop
 .quit:  call stop_refresh
-        jmp apps
+        jmp apps_back
 .power: jmp sh_power
 
 ; Everything is drawn again at the next update.

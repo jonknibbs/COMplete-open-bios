@@ -1,0 +1,8 @@
+description = "Launch from the menu while the music plays: the launch state is the spec's section 2 one: generators off, power-on waveform in both wave RAMs, the tick hook back to the tone sequencer, music RAM clear."
+cart = "Lights Out (1997) (71-735).tgc"
+press = ["700:a:5"]
+
+[[check]]
+frame = 1000  # the cart's start screen
+not_blank = true
+ram = ["0040=00", "0169=00", "01AC=3D", "01AD=9C", "0208=00", "0209=00", "0060=A8", "0061=CB", "0062=ED", "0063=FF", "006F=54", "0070=A8", "007F=54"]

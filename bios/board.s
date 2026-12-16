@@ -132,7 +132,7 @@ board:  call stop_refresh
 .exit:  cmp r0, #EV_POWER
         br nz, .apps
         call svc_power_off
-.apps:  jmp apps
+.apps:  jmp apps_back
 
 ; The list's title bar and help line.
 bd_frame:

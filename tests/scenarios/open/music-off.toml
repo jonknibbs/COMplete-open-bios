@@ -1,0 +1,14 @@
+description = "Settings > Music: moved down to its row and turned off with Right; the byte kept is FFF7 = 01, the generators go quiet at once and the music state stays installed."
+press = ["300:c:5", "400:down:4:20:10", "800:right:5"]
+
+[[check]]
+frame = 700  # Settings, on the Music row, on
+not_blank = true
+ram = ["FFF7=00", "0209=01", "0040=83"]
+hash = "08FD1973"
+
+[[check]]
+frame = 900  # off
+not_blank = true
+ram = ["FFF7=01", "0209=00", "0040=00"]
+hash = "512112E1"

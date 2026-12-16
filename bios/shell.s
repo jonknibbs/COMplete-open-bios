@@ -81,7 +81,7 @@ shell:  mov MMU4, #3
         bbs r0, #0, shell_slot1
 to_menu:
         mov MMU4, #3
-        jmp menu
+        jmp menu_in             ; bank 3 (power.s): the menu after clearing the music's RAM
 shell_slot1:
         call p3_slot1
         mov r0, SLOT1_BANK

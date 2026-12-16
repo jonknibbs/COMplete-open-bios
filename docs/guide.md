@@ -118,6 +118,7 @@ and goes back.
 | Key click | A click on each key and touch in the menus |
 | Your name | Opens the name editor (below) |
 | Start-up intro | **on** or **off**: the short opening animation and spoken line when you switch on (below) |
+| Music | **on** or **off**: the calm menu music (below); takes effect at once |
 
 ### The start-up intro
 
@@ -127,6 +128,14 @@ seconds. **Any key or touch skips it** (that press is used up, so it doesn't als
 menu). It plays only when you switch on, not when you come back from a cartridge or an app or
 wake the console. **Settings → Start-up intro** turns it off. The voice is our own, and the key
 click setting doesn't affect it.
+
+### Menu music
+
+A quiet, slow bossa nova (our own tune, about 38 seconds, then it repeats) plays on the main menu, Saved games,
+Settings and the apps list, and carries on as you move between them. It stops when an app or a cartridge
+opens, on the Test screen and when the console switches off. The key click is still heard (the music
+ducks for it). **Settings → Music** turns it off. The score is `assets/music.txt`, a text file with its own
+how-to-change notes; `obios` compiles it into the BIOS.
 
 ### Your name
 
@@ -323,7 +332,7 @@ games play out differently, and every game we test stays within that.
 | `FEE0-FEE1` | The original BIOS's Solitaire best score (kept, never used) |
 | `FEE2-FFE5` | The open BIOS's high-score table (dates, previous scores, Mines' top five) |
 | `FFE6-FFEF` | Your name |
-| `FFF0-FFF6` | Settings |
+| `FFF0-FFF7` | Settings |
 
 [`apps.md`](apps.md) has the byte-level detail.
 

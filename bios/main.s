@@ -20,6 +20,7 @@
         .org $20F0              ; with 2580 and kernel bank 4's first byte, sums to 00
         .db (0 - hi(ent_svc_uart_receive)) & $FF
         .include "gate.s"       ; 20F1, 2142, 22FA, then the dispatcher
+        .include "musicstub.s"  ; the menu music's hook and entries, in the gap before the table
 
         .include "table.s"      ; 2500-2613
         .include "events.s"
@@ -86,13 +87,21 @@
         .org $6000
         .include "intro.s"
 
+        .bank LINK_BANK         ; the Test screen's link loopback test, at MMU3 (menu.s)
+        .org $6000
+        .include "linktest.s"
+
+        .bank MUSIC_BANK        ; the menu music, at MMU3 (musicstub.s)
+        .org $6000
+        .include "music.s"
+
         .bank VOICE_BANK        ; its voice, a sample played from offset 0 (the header's address
         .org $6000              ;   is VOICE_BANK * 2000 in intro.s)
 voice_start:
         .incbin "voice.snd"     ; runs on into bank 14
 voice_end:
         .if voice_end - voice_start > $4000
-        .error "the voice runs past kernel banks 13 and 14 (bank 15 is free, 16 holds Lights Out samples)"
+        .error "the voice runs past kernel banks 13 and 14 (banks 15 and 17 are the link test and the music, 16 holds Lights Out samples)"
         .endif
 
         .bank $0A               ; our art on sheet DMBR 05: Lights Out blits it (spec 6, Text)

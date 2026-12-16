@@ -38,6 +38,11 @@ boot:   di
 ; 6E after the cart's message 2 (system.s): the off state, the wait for Power, and the wake
 ; (spec 6, 6E; 2.5). Interrupts stay off until the wake.
 power_off:
+        mov r0, ACTIVE_APP      ; a cart (4) or an app (1) running: the music was stopped before it
+        cmp r0, #0              ;   started, and its RAM (MUS) is theirs now, so leave it alone
+        br nz, .nomus
+        call mus_stop           ; the shell's music (menu.s): the hook and the sound hardware as they were
+.nomus:
         clr r0
         mov SEQ_FLAGS, r0
         mov SGC, #0
@@ -112,7 +117,14 @@ wake:   mov SPH, #$03
         call apply_settings
         pop r0
         mov AUTO_OFF, r0
-        call welcome            ; the greeting, if a name is set (menu.s)
+        call mus_reset          ; the music's RAM (cart RAM) holds what a cart turned off left
+        call welcome            ;   there, and the greeting's key wait reads it; then the greeting,
+        jmp menu                ;   if a name is set (menu.s)
+
+; The menu after a cart's exit: the music's RAM is in cart RAM, which the cart kept, and holds
+; anything.
+menu_in:
+        call mus_reset
         jmp menu
 
 start:  call queue_clear

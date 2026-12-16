@@ -23,6 +23,7 @@ mod build;
 mod cold;
 mod font;
 mod framediff;
+mod music;
 mod port;
 mod probe;
 mod sound;

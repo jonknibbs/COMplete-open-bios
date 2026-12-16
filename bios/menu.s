@@ -18,7 +18,9 @@ SET_OFF = SETTINGS + 3          ; 0 3 minutes, 1 5 minutes, 2 never
 SET_CLICK = SETTINGS + 4        ; 1: the menu clicks on each key and touch
 SET_HOURS12 = SETTINGS + 5      ; 1: the Clock shows 12-hour time (clock.s)
 SET_INTRO = SETTINGS + 6        ; 1: no start-up intro at power-on (0, the default: the intro plays)
-SET_ROWS = 10                   ; the settings screen's rows
+SET_MUSIC = SETTINGS + 7        ; 1: no menu music (0, the default: it plays; music.s)
+SET_ROWS = 11                   ; the settings screen's rows
+SET_Y0 = 16                     ; the first row's y: 11 rows at a pitch of 12, the last text ends at y 144, where the help bar starts
 
 INK = 3
 PAPER = 0
@@ -198,6 +200,7 @@ next_event:
 next_event_with:
         push r1
         mov INPUT_FLAGS, r0
+        call mus_resume         ; the music, after a click, plays on while the screen waits
         call svc_get_event
         cmp r0, #$8F            ; a key or touch: click, if that's set
         br nc, .done
@@ -206,6 +209,7 @@ next_event_with:
         cmp r0, #1
         pop r0
         br nz, .done
+        call mus_pause          ; the click has the sound generators to itself
         call svc_click
 .done:  pop r1
         ret
@@ -277,6 +281,7 @@ menu:   mov MMU4, #3
 .draw:  call draw_menu
         movw rr0, #20
         call refresh
+        call mus_start          ; the music (it goes on from one shell screen to the next)
 .loop:  call next_key
         call is_refresh
         br nz, .key
@@ -525,6 +530,7 @@ saves:  call stop_refresh
         br z, .h
         movw rr12, #str_confirm
 .h:     call help
+        call mus_start
 .loop:  call next_key
         cmp r0, #EV_POWER
         jmp z, sh_power
@@ -662,15 +668,44 @@ LAUNCH_CLICK_X = 13342
 LAUNCH_AFTER = 173
 LAUNCH_X = 6535
 BLINK = SH + 8                  ; the frame's colour now
+; The music costs the launch (all but a cycle or two) nothing. The hook runs on every tick but the
+; key-scan one, whose cost is the same with or without it except for the music's own call of the
+; hook there (musicstub.s) and mus_stop above: the foreground sees the key that much later and
+; blink_to's polling loop (79 cycles a pass with no tick between) starts that much later. Padded
+; to a whole number of passes, the loop's phase against the ticks is the one it had before the
+; music, and the click and the launch after it fall on the same cycles (measured against a build
+; without the music, taps at frames 1200-1230 with Lights Out: 0, +-2 cycles from where the
+; processor wakes from halt; the numbers include the flag test below). If a click was ducked for
+; (Settings > Key click on), that click began MUSIC_CLICK_SHIFT cycles later and the tick grid
+; with it, which the stall takes off again.
+MUSIC_PAD = 57
+MUSIC_PAD_CLICK = 56           ; more padding when a click was ducked for: the loop's phase against the ticks, which
+MUSIC_CLICK_SHIFT = 590         ;   that click anchors, and how much later the click and all after it came (cycles)
+MUSIC_PLAIN_COST = 31           ; the cycles the flag's test above costs in the plain path (taken off the stall)
+LAUNCH_SHIFT = SH + 9           ; MUS_SHIFT as the launch found it
 launch_blink:
         mov r0, #INK
         mov BLINK, r0
         mov r6, TICKS
+        call mus_stop           ; the music off and the sound hardware as a cart expects it, after
+        cyc MUSIC_PAD           ;   the tick count is read (a tick may pass meanwhile: blink_to counts it)
+        mov r0, MUS_SHIFT       ; 1: the key's click was ducked for, and started a little later
+        mov LAUNCH_SHIFT, r0
+        cmp r0, #0
+        br z, .noduck
+        cyc MUSIC_PAD_CLICK
+.noduck:
         movw rr4, #0
         mov r7, #1
         movw rr2, #LAUNCH_CLICK
         call blink_to
-        stall LAUNCH_CLICK_X
+        mov r0, LAUNCH_SHIFT
+        cmp r0, #0
+        br z, .plain
+        stall LAUNCH_CLICK_X - MUSIC_CLICK_SHIFT
+        br .clicked
+.plain: stall LAUNCH_CLICK_X - MUSIC_PLAIN_COST
+.clicked:
         mov r6, TICKS
         call svc_click
         movw rr4, #0
@@ -1057,6 +1092,7 @@ settings_on:
         br nz, .h
         movw rr12, #str_set_help_name
 .h:     call help
+        call mus_start
 .loop:  call next_key
         cmp r0, #EV_POWER
         jmp z, sh_power
@@ -1088,7 +1124,9 @@ settings_on:
         mov SH_ITEM, r0         ;   it changes (on or off the name row): no flash
         mov r2, r0
         mov r1, #SET_ROWS
-        call draw_markers
+        mov r5, #SET_Y0
+        mov r8, #12
+        call draw_markers_at
         cmp r3, #NAME_ROW
         br z, .help
         cmp r0, #NAME_ROW
@@ -1106,13 +1144,14 @@ settings_on:
         cmp r0, #NAME_ROW
         jmp z, name_edit
         call change_setting
+        call mus_apply          ; Music takes effect at once
         mov r3, SH_ITEM         ; clear that row's value and draw the list over itself
         mult rr2, #12
-        add r3, #20
+        add r3, #SET_Y0
         mov r9, r3
         mov r8, #110
         mov r10, #90
-        mov r11, #12
+        mov r11, #8             ; the text height only: row 10 sits just over the help bar
         mov r12, #PAPER
         call box
         mov r6, #INK
@@ -1173,9 +1212,11 @@ setting_rows:
         .db 0, 0
         .dw SET_INTRO
         .db 0, 1
+        .dw SET_MUSIC
+        .db 0, 1
 
 draw_settings:
-        mov r5, #20
+        mov r5, #SET_Y0
         clr r1
 .row:   mov r4, #4
         mov r0, #' '
@@ -1216,11 +1257,14 @@ draw_settings:
         movw rr12, #str_on_word
         br .str
 .notclick:
-        cmp r1, #9              ; the intro: "on" unless it is turned off
-        br nz, .n1
+        cmp r1, #9              ; the intro and the music (row 10): "on" unless turned off
+        br c, .n1
         movw rr12, #str_on_word
         mov r0, SET_INTRO
-        cmp r0, #1
+        cmp r1, #9
+        br z, .onoff
+        mov r0, SET_MUSIC
+.onoff: cmp r0, #1
         br nz, .str
         movw rr12, #str_off_word
         br .str
@@ -1271,7 +1315,7 @@ draw_year:
 
 setting_labels:
         .dw str_l_start, str_l_off, str_l_year, str_l_month, str_l_day, str_l_hour, str_l_min
-        .dw str_l_click, str_l_name, str_l_intro
+        .dw str_l_click, str_l_name, str_l_intro, str_l_music
 
 ; Settings from battery RAM, or the defaults if they were never saved.
 load_settings:
@@ -1286,12 +1330,18 @@ load_settings:
         mov SET_CLICK, r0
         mov SET_HOURS12, r0
         mov SET_INTRO, r0
+        mov SET_MUSIC, r0
 .ok:    mov r0, SET_INTRO       ; anything but 1 is "on": 0
         cmp r0, #2
         br c, .intro
         clr r0
         mov SET_INTRO, r0
-.intro: call name_len           ; a name that isn't valid is cleared
+.intro: mov r0, SET_MUSIC
+        cmp r0, #2
+        br c, .music
+        clr r0
+        mov SET_MUSIC, r0
+.music: call name_len           ; a name that isn't valid is cleared
         br nz, .done
         call name_erase
 .done:  ret
@@ -1798,6 +1848,7 @@ welcome:
 ; through it; C runs the link loopback test and shows its result; B goes back.
 LINK_VIEW = $FF                 ; SH_VIEW while the link test's result is shown
 test:   call stop_refresh
+        call mus_stop           ; no music on the test screen
         clr r0
         mov SH_VIEW, r0
         mov SH_REP, r0
@@ -1857,7 +1908,10 @@ test:   call stop_refresh
         mov r5, #32
         movw rr12, #str_link_wait
         call draw_string
+        push MMU3               ; the test is in its own bank (linktest.s)
+        mov MMU3, #LINK_BANK
         call link_test
+        pop MMU3
         jmp .draw
 .back:  call stop_refresh
         jmp menu
@@ -1995,124 +2049,11 @@ draw_battery:
         ret
 
 ; ---------------------------------------------------------------- link loopback
-; Our own diagnostic (plan section 6, item 5). With a loopback plug in the link port (its
-; transmit wired to its receive, the console's DTR to its DTR input and RTS to its RTS input:
-; P3 bit 0 to bit 2, bit 1 to bit 3; spec 6, "The link lines"), checks that bytes sent come
-; back unchanged and that each input line follows its output. The UART is polled with its
-; interrupt masked, at 5,208 baud (3C index 0), no parity, one stop bit. IE0, URTC and P3
-; bits 0-1 are put back as they were, and the UART request the test raised is cleared. Timer 0
-; is left stopped: its count can't be read back (reading TM0D gives the counter, writing it
-; sets the reload), and whatever uses the link next sets its rate with 3C first. Leaves the
-; result in LINK_RES and LINK_GOT.
+; The test itself (link_test and what it calls) is in kernel bank LINK_BANK, at MMU3 (linktest.s):
+; bank 3 is full. Its result, left here for draw_link:
 LINK_RES = SH + 6               ; bit 0 DTR wrong, bit 1 RTS wrong, bit 7 a wrong byte came back
 LINK_GOT = SH + 7               ; bytes that came back right, before the first that didn't
 LINK_COUNT = 8
-link_test:
-        push IE0
-        push URTC
-        mov r0, P3
-        and r0, #3
-        push r0                 ; our own DTR and RTS
-        bclr IE0, #3            ; polled: the UART handler stays out of it
-        mov URTC, #0
-        mov TM0D, #$0F
-        mov TM0C, #$80
-        mov URTC, #$1C          ; transmit and receive, no parity, one stop bit
-        mov r0, URTS            ; nothing stale: errors and a waiting byte cleared
-        mov r0, URTR
-        clr r2                  ; r2: the result bits
-        clr r3                  ; r3: bytes back right
-        movw rr12, #link_bytes
-.byte:  mov r1, (rr12)+
-        call link_tx
-        call link_rx
-        br c, .lines            ; nothing came back
-        cmp r0, r1
-        br nz, .wrong
-        inc r3
-        cmp r3, #LINK_COUNT
-        br nz, .byte
-        br .lines
-.wrong: bset r2, #7
-.lines: mov r1, #1              ; DTR high, RTS low; the other way; both low; both high
-        call link_line
-        mov r1, #2
-        call link_line
-        clr r1
-        call link_line
-        mov r1, #3
-        call link_line
-        mov LINK_RES, r2
-        mov LINK_GOT, r3
-        pop r1
-        call link_set
-        mov URTC, #0
-        mov TM0C, #0            ; stopped (above)
-        pop URTC
-        bclr IR0, #3            ; no UART request left pending
-        pop IE0
-        ret
-
-; P3 bits 0-1 = r1, the rest as P3 reads, with interrupts masked (spec 6, "The link lines").
-link_set:
-        push PS1
-        di
-        mov r0, P3
-        and r0, #$FC
-        or r0, r1
-        mov P3, r0
-        pop PS1
-        ret
-
-; Drive the lines to r1, wait a moment, and set r2 bit 0 / bit 1 if the DTR / RTS input (P3
-; bit 2 / bit 3) does not read the same.
-link_line:
-        call link_set
-        push r3
-        mov r3, #2
-        call wait_ticks
-        pop r3
-        mov r0, P3
-        srl r0
-        srl r0
-        xor r0, r1
-        and r0, #3
-        or r2, r0
-        ret
-
-; Send r1 once the transmitter is empty (or after about 100 ms).
-link_tx:
-        mov r5, TICKS
-.w:     bbs URTS, #1, .go
-        mov r6, TICKS
-        sub r6, r5
-        cmp r6, #20
-        br c, .w
-.go:    mov URTT, r1
-        ret
-
-; r0 = the next byte received, carry clear; carry set if none comes within about 100 ms. A
-; byte with a parity, framing or overrun error comes back as r1 inverted (wrong).
-link_rx:
-        mov r5, TICKS
-.w:     mov r7, URTS            ; one read a pass: it clears the error bits
-        bbs r7, #0, .got
-        mov r6, TICKS
-        sub r6, r5
-        cmp r6, #20
-        br c, .w
-        setc
-        ret
-.got:   mov r0, URTR
-        and r7, #$1C
-        br z, .ok
-        mov r0, r1
-        xor r0, #$FF
-.ok:    clrc
-        ret
-
-link_bytes:
-        .db $55, $AA, $00, $FF, $0F, $F0, $5A, $81
 
 ; The link test's result.
 draw_link:
@@ -2190,6 +2131,7 @@ str_l_min:      .db "Minute", 0
 str_l_click:    .db "Key click", 0
 str_l_name:     .db "Your name", 0
 str_l_intro:    .db "Start-up intro", 0
+str_l_music:    .db "Music", 0
 str_none:       .db "(none)", 0
 str_set_help_name: .db "A EDIT  UP/DOWN PICK  B OK", 0
 str_name_title: .db "YOUR NAME", 0

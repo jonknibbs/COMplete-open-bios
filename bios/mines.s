@@ -153,7 +153,7 @@ mn_new: call stop_refresh
         call svc_power_off
 .quit:  call mn_unnamed
         call stop_refresh
-        jmp apps
+        jmp apps_back
 ; Leaving while initials are asked for keeps the time with the initials as they stand.
 mn_unnamed:
         mov r0, MN_STATE

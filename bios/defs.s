@@ -143,7 +143,7 @@ AUTO_OFF = $012F                ; auto-off countdown
 QUEUE = $0130                   ; 16 entries of code, parameter
 QUEUE_END = $0150
 TIMERS = $0150                  ; 8 x (state, count word)
-ACTIVE_APP = $0168              ; 4: the cartridge
+ACTIVE_APP = $0168              ; 4: the cartridge; 1: one of the shell's apps (ours, apps.s); 0: the shell
 SEQ_FLAGS = $0169               ; bits 0/4: call the tick hook
 CART_ENTRY = $017A              ; entry address of the cart being launched
 CART_PRESENT = $017C            ; bit 0 slot 1, bit 1 slot 2, bit 2 slot 2 only, 3/4 flag bit 2
@@ -207,10 +207,13 @@ MINES_BANK = 9                  ; the Mines app (apps.s, mines.s)
 CLOCK_BANK = $11                ; the Clock app (apps.s, clock.s)
 CALC_BANK = $10                 ; the Calculator app (apps.s, calc.s)
 BOARD_BANK = SCORES_BANK        ; the Board app (board.s): in High scores' bank, to share its link
-                                ;   code (online.s); bank 15 and 17-1E are still free
+                                ;   code (online.s); bank 18-1E are still free
 INTRO_BANK = $12                ; the start-up intro's code (intro.s), at MMU3
 VOICE_BANK = $13                ; its voice (assets/voice.pcm through sound.rs `voice`), about 9 KB:
                                 ;   banks 13 and 14 (the player crosses into the next bank)
+LINK_BANK = $15                 ; the Test screen's link loopback test (linktest.s), at MMU3: moved out of
+                                ;   bank 3, which is full
+MUSIC_BANK = $17                ; the menu music (music.s, with music-data.s made from assets/music.txt)
 AUTO_OFF_SHORT = 90
 AUTO_OFF_LONG = 150
 
@@ -261,3 +264,22 @@ ZP_TEXT_FLAGS = $9D             ; 009D
 ZP_TEXT_ATTR = $9C              ; 009C
 ZP_FONT_MODE = $9E              ; 009E
 DLG_STATE = $0179               ; 79/81: blink timer (bits 0-3), blink phase (4), "yes" (5)
+
+; ---------------------------------------------------------------- the menu music (music.s)
+; Its RAM, in cart RAM at 0208-0227: used by no shell screen, and by no service the shell calls. The
+; apps use it (their RAM starts at 0208), but the music is stopped while one runs. A cart may leave
+; anything there too, so the shell clears it on every way back in (mus_reset: menu_in for a cart's
+; exit and the cold start; the wake, before its greeting; apps_back for an app's exit) and
+; power_off never touches it while a cart or an app runs. Stopped, it is all 00. (Not the stack's: 0380-03FF.)
+MUS = $0208
+MUS_STATE = MUS + 0             ; 0 stopped, 1 the hook is armed, 2 ducked for a key click
+MUS_PLAY = MUS + 1              ; 1 while the notes sound (Settings > Music on), else 0
+MUS_SGC = MUS + 2               ; what SGC is while it sounds ($83), or 00 (off)
+MUS_PHASE = MUS + 3             ; ticks to the next sixteenth
+MUS_SHIFT = MUS + 4             ; 1 after a click's duck, until the next resume (launch_blink, menu.s)
+MUS_SAVE_FLAGS = MUS + 5        ; 0169 and the tick hook as they were before it started
+MUS_SAVE_HOOK = MUS + 6
+MUS_V0 = MUS + 8                ; the voices: +0 note pointer (word), +2 sixteenths left, +3 age
+MUS_V1 = MUS + 16               ;   in ticks, +4 level, +5 instrument, +6 level now, +7 fading
+MUS_REGS = MUS + 24             ; SG0L-SG1T as they were (8 bytes from 0042)
+MUS_END = MUS + 32

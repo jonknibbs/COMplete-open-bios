@@ -10,4 +10,4 @@ ram = ["00A8=00"]
 [[check]]
 frame = 240  # Settings, from the second C
 not_blank = true
-hash = "8655E1BC"
+hash = "63BA698B"

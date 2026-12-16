@@ -155,12 +155,12 @@ term:   call stop_refresh
         call stop_refresh
         call svc_show0
         call svc_power_off
-        jmp apps
+        jmp apps_back
 .quit:  call tm_off
         bclr INPUT_FLAGS, #2
         call stop_refresh
         call svc_show0
-        jmp apps
+        jmp apps_back
 
 ; r0 = the next event, 0 if none, without waiting (00BD bit 2) and without auto-repeat (bit
 ; 4; docs/apps.md); with the key click if it is set. 2F's wait halts with the UART interrupt

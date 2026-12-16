@@ -1,0 +1,6 @@
+description = "Menu music: on the main menu the music is playing (state 1, play 1, generators on, tick hook armed)."
+
+[[check]]
+frame = 600  # the menu, music running
+not_blank = true
+ram = ["0208=01", "0209=01", "0040=83", "0169=01"]

@@ -36,6 +36,8 @@ struct Case {
     chain: Option<Chain>,
     #[serde(default)]
     keys: Vec<Key>,
+    #[serde(default)]
+    poke: Vec<Poke>,
     /// The power-on init must come at or after / before this frame (it must come at all, by
     /// `frames`).
     #[serde(default)]
@@ -60,6 +62,15 @@ struct Case {
 
 fn default_frames() -> u64 {
     200
+}
+
+/// Bytes written into CPU RAM at the start of a frame (what a cart left behind, say).
+#[derive(Debug, Deserialize)]
+struct Poke {
+    frame: u64,
+    /// Address (hex, as the CPU sees it).
+    addr: String,
+    bytes: Vec<u8>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -190,6 +201,12 @@ fn run_case(bios: &Bios, cart: &Probe, restart: u16, c: &Case) -> Result<Vec<Str
     let mut init: Option<(u64, u64)> = None;
     while sys.frame() < c.frames {
         let f = sys.frame();
+        for p in c.poke.iter().filter(|p| p.frame == f) {
+            let a = hex(&p.addr)?;
+            for (i, &b) in p.bytes.iter().enumerate() {
+                sys.poke(a.wrapping_add(i as u16), b);
+            }
+        }
         let mut buttons = 0;
         sys.input_mut().stylus = None;
         for k in &c.keys {
