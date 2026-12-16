@@ -351,8 +351,9 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
   `noise-floor.sh` now fails a pace flag only when our frames are fully apart before 3600.
   Next:
   - Compat-triage (2026-12-12) found a cause for each `OUTSIDE` cart; none is luck:
-    - Wheel of Fortune: the gate (`bios/gate.s`) writes the service address to `012A` and
-      jumps through it with interrupts on. Wheel's own Timer1 handler re-enables interrupts and
+    - Wheel of Fortune (fixed 2026-12-12: the gate below; its late menu is still open): the
+      old gate (`bios/gate.s`) wrote the service address to `012A` and
+      jumped through it with interrupts on. Wheel's own Timer1 handler re-enables interrupts and
       calls `52`, which overwrites `012A` in that window, so the cart's `2F` runs `52`, returns
       its leftover `r0 = 1` as an event, and the title jingle ends 119 frames early, every
       time under ours and never in about 10 console variants. Spec question first (what the
@@ -389,6 +390,25 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
   - The gate (Wheel of Fortune) and its 6 cycles over the console (`30`, `35`, `4F` "playing";
     padded services absorb it): the spec room could not answer what the console's gate does
     (kernel tools refused; spec section 7 has the question and a black-box probe for it).
+    Done (2026-12-12, the user chose a gate without the shared word): the table holds each
+    service's gate entry (`ent_*` in `gate.s`, `popw rr6` then `jmp service`, in the free
+    space at 2149-22F9 and 22FE-24FF), and the gate jumps through `rr6`, so the address is
+    never in RAM and a cart handler's service call mid-dispatch cannot swap the foreground's
+    service. It costs 16 less than the old gate; a 10-cycle pad leaves it 6 under the old one,
+    the console's cost: `30`, `35` and `4F` "playing" now match exactly. The services whose
+    pads were fitted with the old gate (`0D`, `0E`, `11`, `14`, `18`, `1C`, `1D`, `22`, `26`,
+    `27`, `2F`, `34`, `3C`, `3E`, `43`, `46`, `50`, `52`, `56`, `5A`, `5C`, `67`, `68`, `6A`,
+    `7A`) get 6 back in their entries, so internal calls are unchanged. 126/126 probes, none
+    over 10%. `far2_go` keeps its own, much narrower window (a handler calling a `far2s`
+    service in it). Wheel of Fortune now plays its title to the end (about frame 2980).
+    Triage (2026-12-16) and spec 1.1 ("The gate is not re-entrant") show the console's gate
+    has the same race: most console launches leave the title at about 1986 through a hijacked
+    `2F` (a phantom touch `01`, nothing queued), some play it out; the jingle is the same
+    length under both. The user chose (2026-12-16) to keep the race-free gate: a known
+    difference, only on Wheel's title. Noise floor after it: every cart within on frames;
+    Williams' pace is flagged (10.4 flips/s against 12.7-14.8, apart at 3144), because in
+    smoke's idle run Defender's ship dies about 3300 and the cart returns to its title (our
+    screens), where at HEAD it lived: a different game, not a slow one. Smoke re-blessed.
   - Bounded costs left: `47` (10.7% over), `84` (354 against 435), `4C` (29,161 against 27,611).
 - **6 The rest: done.** Far memory and banks, dialogs `79`/`81`, the cross-slot services
   `70`-`75`, slot 2 and the battery stores are in. 36 of the emulator's scenarios are ported into

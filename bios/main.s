@@ -18,10 +18,10 @@
         .include "vectors.s"    ; 202F-2056 fixed, then the interrupt stubs
 
         .org $20F0              ; with 2580 and kernel bank 4's first byte, sums to 00
-        .db (0 - hi(svc_uart_receive)) & $FF
+        .db (0 - hi(ent_svc_uart_receive)) & $FF
         .include "gate.s"       ; 20F1, 2142, 22FA, then the dispatcher
 
-        .include "table.s"      ; 2500-2609
+        .include "table.s"      ; 2500-2613
         .include "events.s"
         .include "irq.s"
         .include "graphics.s"

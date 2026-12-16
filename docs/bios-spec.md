@@ -35,10 +35,37 @@ returns with `ret` straight to the instruction after the cart's `call stub`. So 
 the service the stack holds only the cart's return address, and `rr6` can carry arguments like
 any other register.
 
-- **Clobbered by every call**: RAM `012A-012B` (the gate's scratch word). Carts must not keep
-  data there. Whether an interrupt handler's own service call, landing during a foreground
-  call's pass through the gate, can change which service the foreground runs is an open
-  question (section 7, "Gate, a service call from an interrupt handler during a dispatch").
+- **Clobbered by every call**: RAM `012A-012B` (the gate's dispatch word: the selected
+  service's address, written on every pass). Carts must not keep data there.
+- **The gate is not re-entrant** (spec room, 2026-12-16, traced under the console's BIOS).
+  The gate leaves interrupts as the caller had them (enabled, for carts) for its whole pass;
+  it does not hold them off. It records the selected service in `012A-012B` about 36-50
+  cycles after its entry (entry = the first cycle after the stub's jump lands on `20F1`) and
+  starts the service from that word about 77 cycles after its entry. If an interrupt is
+  **taken after the word is written and before the service starts** (an interrupt request
+  becoming pending from about 36 to about 62 cycles after the gate's entry; requests before
+  that are harmless, because the foreground's own write comes after the handler's) and the
+  handler itself calls a service through `20F1` (a cart Timer1 handler that re-enables
+  interrupts, 3.1), then:
+  - the handler's call runs normally;
+  - when the handler returns, the interrupted foreground call runs **the service the handler
+    last called**, not the one it asked for, with the foreground's registers exactly as they
+    would have reached its own service (`rr6` restored), and returns to the foreground's
+    return address. The requested service does not run at all: nothing of it happens (for
+    `2F`: no key scan, no queue read, no event consumed), and the cart sees whatever the
+    substituted service returns. For a service that preserves `r0`, `r1` (e.g. `52`), the
+    cart gets back its **own `r0`, `r1` from before the call**;
+  - the substituted service thus runs twice (once in the handler, once in the foreground).
+
+  Observed case: Wheel of Fortune (its Timer1 handler calls `52`, 3.1) waiting in a no-wait
+  `2F` loop on its title while its jingle plays. When a tick lands in the window of a `2F`
+  call, that call runs `52` instead and returns `r0 = 01`, `r1 = 00` (the values the cart had
+  in `r0`, `r1` from its preceding `30` call), which the cart reads as touch event `01`
+  (cell 0, 0) and leaves its title. No event is posted: the queue is not written. With the
+  launch tap of the conform run (`1200:30:40:60`) it fell at about frame 1986; the frame
+  moves with anything that shifts the cart's timing against the tick, since only the
+  cycle position of the tick inside one `2F` call decides it. A BIOS whose gate has no such
+  window (or a window at other cycles) loses or moves this exit.
 - **Numbers `85` and up** are not in the Tiger table; calling them is undefined under the
   Tiger BIOS (the open BIOS may define new services from `85`).
 - **Gate cost**: the gate itself adds a fixed few dozen cycles; the per-service figures below
@@ -987,6 +1014,14 @@ it agree. Then:
   above) or a repeat never starts the lock-out and leaves bits 5, 6 and `017F` alone.
 - Every posted key or touch event reloads the auto-off countdown (3.4).
 
+With nothing pressed the scan posts nothing (no release, timeout or "stale touch" event; in
+the Wheel of Fortune run below, the queue was not written between the launch tap's own event
+and the cart leaving its title, other than by timer events). A "touch" code returned by `2F` with
+nothing pressed and nothing posted to the queue is not from the scan: it is a `2F` call that
+ran another service in its place because an interrupt handler's own service call landed in
+the gate's dispatch window (1.1, "The gate is not re-entrant"); the cart then sees its own
+`r0`, `r1` from before the call.
+
 ---
 
 ## 5. Service index
@@ -1261,6 +1296,10 @@ either waits for one or returns 0, depending on the input mode (`30`).
   column by column and left at `P1 = P2 = FF`, `P3` bit 4 set. `IE0/IE1/IR0/IR1` as above.
 - **RAM**: queue pointers, `00B6`, `00B7`, `00BD`, `017F`; `012F` on a posted key.
 - **Events**: consumes one; the scan may post one key or touch event.
+- **Hijacked calls**: like every service, a `2F` call can be replaced by the service an
+  interrupt handler calls during the call's pass through the gate (1.1, "The gate is not
+  re-entrant"); the cart then gets its own `r0`, `r1` back as the "event" when the substitute
+  preserves them (Wheel of Fortune's phantom `01` on its title).
 - **Timing** (no-wait mode, queue empty, Lights Out): 231-249 cycles when no scan is due;
   about 8,700-8,840 cycles when a scan runs and nothing is pressed (about 1.6 ms, once every
   4 ticks). Returning a queued event: about 270-290 cycles when no scan is due. A scan that
@@ -3246,30 +3285,11 @@ above and removes them.)
   itself is not re-checked. Reading the queue without that test in no-wait mode was tried: its
   window fell one 29-cycle step from the console's, and Indy 500's smoke run then left the
   console's (it matched before), while Williams Arcade Classics did not move.
-- **Gate, a service call from an interrupt handler during a dispatch** (build room,
-  2026-12-12): the open BIOS's gate stores the service address in the scratch word `012A`,
-  restores `rr6` and jumps through `012A` with interrupts enabled. Wheel of Fortune installs its
-  own Timer1 handler, which re-enables interrupts and calls `52` from its tick step; under the
-  open BIOS the tick sometimes lands between the store and the jump, `52`'s gate pass
-  overwrites `012A`, and the foreground's `2F` runs `52` instead. Under the console's BIOS this
-  was never seen (about 10 input variants, black box). Needed as behaviour: is there an
-  interval in the console's gate in which an interrupt can be taken, and if a handler's
-  service call lands there, which service does the interrupted foreground call run? Are
-  interrupts masked across the dispatch, is the scratch not shared between the store and the
-  jump, or is the window absent? Also the gate's cost, if the answer changes how the build
-  must dispatch.
-  What the spec already gives: 1.1 has `012A-012B` written by every call (the console's gate
-  does use it as its dispatch word), the gate's own cost as a fixed few dozen cycles, and every
-  per-service cost measured from the stub's jump to the service's `ret`, so the gate's cycles
-  are part of each service's figure; a build that dispatches some other way must keep that
-  total, not a separate gate figure.
-  Still open: the interrupt question itself. A spec-room run on 2026-12-12 could not answer it:
-  the kernel disassembly was refused by the permission system, and `bios-map.md` and the other
-  emulator docs do not say whether the dispatch masks interrupts. A black-box probe would settle
-  the observable part: a cart whose Timer1 handler re-enables interrupts and calls a service
-  with a visible effect (for example `52`), with the foreground calling a different service with
-  a different visible effect, the timer request swept in steps of one instruction (not 29
-  cycles) across the first few dozen cycles after the stub's jump; record which service's
-  effect the foreground call produced, and how late the handler entered compared with the
-  same request arriving while the cart runs its own code (a delay equal to the rest of the
-  gate would mean the gate holds interrupts off).
+- **Gate, the exact edges of the dispatch window** (spec room, 2026-12-16): 1.1 "The gate is
+  not re-entrant" now answers the 2026-12-12 question (the window exists under the console's
+  BIOS; the interrupted call runs the handler's service). Its cycle edges (about 36-62 cycles
+  after the gate's entry, service start about 77) come from one traced hijack and the gate's
+  normal pass, not a sweep. The black-box probe that would pin them: a cart whose Timer1
+  handler re-enables interrupts and calls `52`, the foreground calling a service with a
+  different visible effect, the timer request swept one cycle step at a time over the first
+  ~90 cycles after the stub's jump, recording which service the foreground call ran.

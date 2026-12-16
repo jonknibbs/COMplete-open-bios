@@ -36,10 +36,10 @@ svc_tile:       far2 tile               ; 1C
 svc_fill26:     far2 fill26             ; 26
 svc_fill27:     far2 fill27             ; 27
 
-; The stub's return address points at the target's address. The gate's scratch word (012A)
-; holds rr0 meanwhile; every service call clobbers it anyway (spec 1.1).
-; Known risk, the same kind as the gate's own (1.1): a cart interrupt handler that calls a
-; service through the gate in this short window would overwrite 012A, and rr0 with it.
+; The stub's return address points at the target's address. The word at 012A holds rr0
+; meanwhile (spec 1.1 lets every service call clobber it). The gate no longer uses it, so only
+; a cart interrupt handler that calls one of these far2s services inside this short window
+; could overwrite it, and rr0 with it (known risk, much narrower than the old gate's).
 far2_go:
         movw GATE_SCRATCH, rr0
         popw rr0

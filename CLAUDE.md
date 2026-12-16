@@ -53,7 +53,8 @@ compare bytes. No other session or agent here may.
 - `tools/test.sh` runs a test round (see its header for the options).
 - While working on a change, run only the tests it touches: name the probes it affects, and
   leave scenarios and smoke for when the change could reach them. The full round (`--all`) is
-  for before a commit.
+  for before a commit; run it in the background and keep working while it runs. Its output is
+  already short, so run it in this session rather than through an agent.
 - Just before each commit, review the tests for ways to make them faster (share a boot, run in
   parallel, trim what they repeat), and suggest or make the fix.
 
