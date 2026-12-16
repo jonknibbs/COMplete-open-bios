@@ -10,4 +10,4 @@ ram = ["FFE6=53", "FFE7=41", "FFE8=00"]
 [[check]]
 frame = 1500  # the greeting
 not_blank = true
-hash = "9E50861D"
+hash = "E9AE0C01"

@@ -28,8 +28,11 @@ INTRO_TAIL = 20                  ; a blank wait at the end (ticks), so the menu 
                                 ;   number of its refresh periods (200 ticks) after power-on (measured)
 INTRO_PRE = 11330                   ; cycles from a tick to the voice's start (measured)
 VOICE_AT = 60                   ; the voice starts after the line has drawn (ticks)
-WORD_Y = 68                     ; the wordmark: 3 x the 8 x 8 font, nine letters of 18 pixels
-WORD_X = 19
+WORD_Y = 68                     ; the wordmark (str_title, "COMplete"): 3 x the 8 x 8 font,
+WORD_N = 8                      ;   WORD_N letters of 18 pixels, centred
+WORD_X = (200 - 18 * WORD_N) / 2
+WORD_PER = 51                   ; ticks from one letter to the next, so the last comes as the
+                                ;   voice ends (70 + 7 x 51 = 427)
 
 I = $0360                       ; the intro's RAM (cart RAM; the shell's screens are not running)
 I_T = I + 0                     ; word: ticks since the intro began
@@ -159,7 +162,7 @@ intro:  call queue_clear
         cmp r0, #11
         br nz, .band
 
-        ; the letters (every 45 ticks from 70 on) and the bar's segments (every 21 from 40 on)
+        ; the letters (every WORD_PER ticks from 70 on) and the bar's segments (every 21 from 40 on)
         movw rr0, #70
         movw I_NL, rr0
         movw rr0, #40
@@ -170,7 +173,7 @@ intro:  call queue_clear
         movw rr6, I_TS
         subw rr4, rr6           ; rr4 = ticks since the voice began
         mov r0, I_LET
-        cmp r0, #9
+        cmp r0, #WORD_N
         br nc, .noletter
         movw rr6, I_NL
         cmpw rr4, rr6
@@ -188,7 +191,7 @@ intro:  call queue_clear
         br .main
 .nobar: bbs SYS_FLAGS, #0, .main
         mov r0, I_LET
-        cmp r0, #9
+        cmp r0, #WORD_N
         br c, .main
         mov r0, I_SEG
         cmp r0, #20
@@ -298,7 +301,7 @@ band:   mov r1, r0
         ret
 
 ; The next letter of the wordmark (str_title) in the first shade, in the band; the space draws
-; nothing. Moves the next letter's time on 45 ticks.
+; nothing. Moves the next letter's time on WORD_PER ticks.
 letter: mov r0, I_LET
         mov r3, r0
         clr r2
@@ -319,7 +322,7 @@ letter: mov r0, I_LET
         inc r0
         mov I_LET, r0
         movw rr0, I_NL
-        addw rr0, #45
+        addw rr0, #WORD_PER
         movw I_NL, rr0
         ret
 

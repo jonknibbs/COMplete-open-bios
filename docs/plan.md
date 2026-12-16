@@ -610,7 +610,8 @@ Ideas, in rough order of value:
    own and a spoken line in a robot voice as the console comes on. Rules it must keep: the
    words are ours and never "Game.com" or "Tiger" (no branding, CLAUDE.md): the line is
    **"COMpletely reactivated"** (the user's choice, 2026-12-16; a play on COMplete, this
-   project's own name, the emulator's); the voice is recorded
+   project's own name, the emulator's, and since 2026-12-16 the BIOS's too: the title bar,
+   the intro's wordmark and the kernel's name string say "COMplete"); the voice is recorded
    or synthesised from scratch (a voice we have the rights to, then our own robot effect), never
    sampled from or modelled on the console's. Size: the player's 4-bit ADPCM at about 8 kHz is
    about 4 KB a second, so a two-second line fits in one free kernel bank. Time: scenarios and
@@ -624,7 +625,7 @@ Ideas, in rough order of value:
    falls on the same cycle (41,285,783 against 41,285,788), the clock's seconds that come while
    the voice plays are made up through the clock handler, and the menu comes up a whole number of
    its refresh periods later, so the menu screens and scenario hashes are unchanged. Scenarios
-   `intro`, `intro-skip`, `intro-off`; cold cases for the skip, short presses at ten moments, Power, the setting off and the clock and auto-off count. Accepted difference, only after a skip: stopping the voice restarts Timer1 at an arbitrary phase, so the power-on tick restart then comes late by 0 to about one tick (27,200 cycles; about 2.4 in the voice's last tick), measured at `boot_irq.now`.
+   `intro`, `intro-skip`, `intro-off`; cold cases for the skip, short presses at ten moments, Power, the setting off and the clock and auto-off count. Accepted difference, only after a skip: stopping the voice restarts Timer1 at an arbitrary phase, so the power-on tick restart then comes from about half a tick early to under two late (a tick is 27,200 cycles; measured for keys at frames 20-140: -0.54 to +1.59 ticks; about 2.4 late in the voice's last tick), measured at `boot_irq.now`.
    **Menu music** (asked for 2026-12-16): calm, ambient background music on the shell's
    screens, in the spirit of a games console's relaxed menu music (the user's reference was the
    Wii's), but an **original tune**: no melody, chords or rhythm taken from that or any other

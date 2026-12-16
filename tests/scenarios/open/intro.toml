@@ -9,11 +9,11 @@ hash = "6FFA594F"
 [[check]]
 frame = 110  # the wordmark is spelling itself, the voice is playing
 not_blank = true
-hash = "620B08D4"
+hash = "5802F5C1"
 ram = ["00A8=07"]
 
 [[check]]
 frame = 300  # the menu
 not_blank = true
-hash = "EEF1E434"
+hash = "990F6E28"
 ram = ["00A8=00"]

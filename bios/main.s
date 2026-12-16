@@ -14,7 +14,7 @@
 
         .bank KERNEL_BANK
         .org $2000
-        .db "Open BIOS", 0
+        .db "COMplete", 0       ; our name
         .include "vectors.s"    ; 202F-2056 fixed, then the interrupt stubs
 
         .org $20F0              ; with 2580 and kernel bank 4's first byte, sums to 00

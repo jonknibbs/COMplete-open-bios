@@ -5,11 +5,11 @@ press = ["320:a:5", "400:right:5", "440:a:5"]
 [[check]]
 frame = 300  # the menu: slot 2 shown as empty
 not_blank = true
-hash = "EEF1E434"
+hash = "990F6E28"
 ram = ["017C=00", "017D=00", "017E=20"]
 
 [[check]]
 frame = 700  # still the menu after A on each slot: no cart started
 not_blank = true
-hash = "7ED1ADF5"
+hash = "092F27E9"
 ram = ["017C=00", "0168=00"]

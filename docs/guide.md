@@ -1,6 +1,6 @@
-# The open BIOS: a guide
+# COMplete BIOS: a guide
 
-This guide explains what the open BIOS is, how to use it, and how it works. It starts with
+This guide explains what the COMplete BIOS (the open BIOS) is, how to use it, and how it works. It starts with
 what you need to know to switch it on and find your way around, and gets more technical as it
 goes. Stop reading whenever you have what you need.
 
@@ -28,7 +28,7 @@ link port. Inside it is a **BIOS**: built-in software that starts the console, s
 and gives every cartridge a set of ready-made routines to draw, play sound, read the buttons and
 keep save data.
 
-The **open BIOS** is a complete replacement for that built-in software, written from scratch
+The **COMplete BIOS**, an open BIOS, is a complete replacement for that built-in software, written from scratch
 and free to use (MIT licence). It:
 
 - **runs the original cartridges.** Games call the same routines at the same addresses and get
@@ -122,8 +122,8 @@ and goes back.
 
 ### The start-up intro
 
-When you switch on, the screen draws a line that opens into a band, spells out the BIOS's name in
-it, and a robot voice says "completely reactivated" while a bar fills; it takes about four
+When you switch on, the screen draws a line that opens into a band, spells out the BIOS's name,
+**COMplete**, in it, and a robot voice says "completely reactivated" while a bar fills; it takes about four
 seconds. **Any key or touch skips it** (that press is used up, so it doesn't also act on the
 menu). It plays only when you switch on, not when you come back from a cartridge or an app or
 wake the console. **Settings → Start-up intro** turns it off. The voice is our own, and the key

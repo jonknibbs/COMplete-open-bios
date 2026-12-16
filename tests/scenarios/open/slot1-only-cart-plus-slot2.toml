@@ -6,7 +6,7 @@ press = ["300:right:5", "340:a:5"]
 [[check]]
 frame = 320  # the menu, slot 2 selected
 not_blank = true
-hash = "6BB92353"
+hash = "1C47A94F"
 
 [[check]]
 frame = 800  # Lights Out, from slot 2

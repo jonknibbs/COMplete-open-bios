@@ -2110,7 +2110,7 @@ draw_link:
         jmp draw_string
 
 ; ---------------------------------------------------------------- strings
-str_title:      .db "OPEN BIOS", 0
+str_title:      .db "COMplete", 0      ; the BIOS's name: the title bar and the intro's wordmark
 str_menu_help:  .db "A GO B SAVES C SET D TEST M APPS", 0
 str_empty:      .db "(EMPTY)", 0
 str_cart:       .db "CART", 0

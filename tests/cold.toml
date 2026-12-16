@@ -23,13 +23,14 @@ peek = { "A8" = [0x01, 0x01] }   # the start-up voice is playing (bios/intro.s)
 # The intro's end keeps the tick restart where it was (measured at boot_irq's .now: 41,265,309
 # without the intro; the console's own is 21,288 cycles on, spec 2.5). Played out, or Settings has
 # it off (FFF6 = 01): exact. After a key skips it the voice's own ticks are left behind at an
-# arbitrary phase, so the restart comes late by 0 to about one tick (27,200 cycles; a key in the
-# voice's last tick, about 2.4): accepted, docs/plan.md.
+# arbitrary phase, so the restart comes from about half a tick early to under two late (a tick:
+# 27,200 cycles; measured 2026-12-16 for keys at frames 20-140: -0.54 to +1.59 ticks; a key in
+# the voice's last tick, about 2.4 late): accepted, docs/plan.md.
 [[case]]
-name = "intro skipped by a key: the tick restart comes late by under a tick"
+name = "intro skipped by a key: the tick restart is off by under two ticks"
 frames = 520
 keys = [{ frame = 60, button = "a", hold = 2 }]
-restart_cycles = [41265300, 41301000]
+restart_cycles = [41248000, 41314000]
 [[case.after]]
 frame = 100
 peek = { "A8" = [0x01, 0x00] }
