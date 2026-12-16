@@ -917,9 +917,55 @@ So a cart that turns the cursor on with `0D` and never calls `5A` still sees it 
 expiring by **385 cycles** when there is no wait and the cursor is off (the common case).
 With the cursor on, the blink adds on top of that (measured with the font and cell the menu
 leaves at a cart's launch): **+1,574** when it draws a block cursor (bit 7 clear), **+1,331**
-an underscore cursor (bit 7 set), **+521** when it restores the cell. The `5E`-ending case is
-not measured. These cycles are part of whatever the tick interrupted, so a service call (a
-waiting `2F`, for instance) that the expiring tick lands in or ends is 385 cycles longer.
+an underscore cursor (bit 7 set), **+521** when it restores the cell. When the expiry **ends a
+`5E` wait** it is **+287** (98 under the plain expiry; measured with the cursor on, which then
+neither blinks nor changes `009D`; probe `t7-tick`). These cycles are part of whatever the tick
+interrupted, so a service call (a waiting `2F`, for instance) that the expiring tick lands in or
+ends is 385 cycles longer.
+
+**State a blink leaves** (measured, probes `t7-blink`, `t7-off` and spec-room runs): after a
+blink the DMA registers `35-3D` hold the values the blink's own copies and draw left, not what
+they held before the tick; a blink that **draws** the cursor also changes `009A` (a restore
+does not). Nothing else in `0080-00A0` or `0200-0207` changes except `009D` bit 6.
+
+**A call the expiry interrupts** (spec room, 2026-12-16; measured under the console by moving a
+`5A` call against the tick in steps of about 10 cycles). The console does **not** hold the tick
+off while a call prepares a DMA: only the transfer itself is protected. So a blink that lands
+inside a drawing call, after the call has set some DMA registers (or `009A`) and before its
+transfer, replaces them, and that transfer uses the blink's values. Nor is `009D` bit 6 kept
+consistent with the save area against the tick. What a cart sees, with the cursor on (block
+style, 8 x 8 font):
+
+- `5A` that **draws** (bit 6 was clear), the save area holding an older cell than the one now
+  under the cursor:
+  - tick before `5A` toggles bit 6, or after it finishes: harmless (two toggles in a row).
+  - tick in a window of about **300 cycles** after the toggle, before the cell save: the blink
+    restores the **stale** save area onto the cell, `5A` then saves that and draws the cursor.
+    The next restore puts back the stale cell, not what was there: the text under the cursor
+    reverts to an older character.
+  - tick in a window of about **650 cycles** while `5A` draws the glyph: the glyph is drawn with
+    the blink's DMA settings, at the wrong size or place (seen: a block 16 pixels wide spilling
+    into the next cell, a partial block). The next restore covers only the cell, so stray pixels
+    stay on screen until the cart redraws them.
+  - tick at the very end: in a few placings bit 6 ends set with no cursor shown, so one phase
+    of the blink is lost; nothing is left on screen.
+- `5A` that **restores** (bit 6 was set, cursor shown), tick in a window of about **300 cycles**
+  after the toggle, before the restore: the blink saves the cell **with the cursor in it** and
+  draws again, `5A` restores that. The save area now holds the cursor image, so every later
+  restore leaves the cursor glyph in the cell: a cursor stuck on screen until the cart redraws
+  the cell (and while the cursor stays at that cell, it never appears to blink off).
+- Other drawing calls (text, `1C`, `1D` and the rest) are exposed the same way while the cursor
+  is on; not measured call by call.
+
+No cart is known to show any of this: the windows are a few hundred cycles in each 0.49 s
+phase, and only while the cursor is on (few carts use it).
+
+**Stack**: the tick runs on the interrupted stack. Measured with a halted `2F` called at SP
+`03FD` and the stack below pre-filled: the deepest byte written is `03E7` for a plain tick that
+posts a timer event or an expiry that ends a `5E` wait, `03E4` for an expiry with the cursor
+off, and `03D2` for an expiry that blinks (draw or restore, either style): a blink goes
+**21 bytes** deeper than a plain posting tick, **18** deeper than a cursor-off expiry. With
+the tick inside a `5A` (whose own deepest byte is `03E1`) the two together reached `03C4`.
 
 *Black-box note* (the build room's `2f-*` probes): the probe runner's starting state has
 timer 7 running with count 1 (`0165-0167 = 01 00 01`, `00B4 = 0A`). A case that writes
@@ -2297,6 +2343,10 @@ area to the cursor.
 
   Because most graphics and text services set bit 6 on entry and `1D` leaves it set, the first
   `5A` after such a call takes the "restore" branch.
+
+  The console does not protect a `5A` (or any drawing call) against the tick's own blink: a
+  blink landing inside one can leave a stale cell, stray pixels or a stuck cursor (3.2, "A call
+  the expiry interrupts").
 - **Registers**: all preserved. **Timing**: `0D` about 630 cycles (Internet cart).
 
 #### `2D` Background colour, `59` Cell to pixel, `5F` Mode-2 code, `0F`, `10`, `11`, `17`, `19`
@@ -3334,20 +3384,6 @@ Out sets it, so Pause works in it).
 (None yet. The build room adds questions here; the spec room answers them in the entries
 above and removes them.)
 
-- **Timer 7's blink, a call it interrupts**: the tick's blink (3.2) runs the cursor save, glyph
-  draw and restore, which write the DMA registers (`35-3D`) and `009A`, and toggle `009D` bit 6.
-  `t7-blink` and `t7-off` show the console's tick leaves `35-3D` and `009A` as the blink set
-  them. Does the console's tick guard a call it interrupts between that call's DMA-register
-  writes and its DMA (a `5A`, a text call, `1C` with its tile width in `009A`)? Is a `5A`
-  interrupted between its toggle of bit 6 and its cell save, or a cursor save interrupted by
-  the blink, known to go wrong? The open BIOS puts `35-3D` and `009A` back after the blink
-  (its pads absorb the cost, so the tick's length still matches; the difference a cart could
-  see is only in those registers' values afterwards) and does not guard the bit-6 race; say if
-  a cart can see either. The blink also runs a few levels of calls on the interrupted stack
-  (about 42 bytes deeper under ours); how deep the console's goes is not known.
-  Also for the spec room (build room, 2026-12-16): the `5E`-ending expiry is now measured by
-  probe `t7-tick` under the console: **+287** cycles over a plain count tick, 98 under the
-  plain expiry's +385; 3.2 still says it is not measured.
 - **Text, direct reads of the text state**: whether any cart reads `0087-008A`, `009C`,
   `009E`, `0200` or `01E8-01FF` directly (not through services). Not checked; the static scan
   of 1.6 counts `0200` in 6 carts, which may be false matches.

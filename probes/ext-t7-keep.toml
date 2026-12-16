@@ -1,0 +1,31 @@
+service = 0x2F
+note = "The open BIOS's own care in the tick's timer-7 blink (bios/far2.s tick_expiry; spec 3.2 'Timer 7's expiry', section 7): the blink draws and restores through the DMA registers 35-3D and the text calls' 'next cell' 009A, and the open BIOS puts them back as the call it interrupted left them (the console leaves them as the blink set them: probes t7-blink and t7-off ignore them). A waiting 2F on timer 0 (both scans off) is the interrupted call; timer 7 expires on the first count step (0165 count 1, 00B4 = 1) and again 10 count steps later. Marker values are set in 35-3D and 009A first and all of them must hold after the call, with 009D bit 6 as the blink left it (set after the first expiry, clear again after the second); the cursor off changes nothing. Not a console behaviour, so checked by obios check, not recorded"
+watch = ["0035-003D", "009A", "009D"]
+ignore_regs = ["r0", "r1", "r2", "r3"]
+ignore_carry = true
+vram = "ignore"
+
+[[case]]
+name = "block cursor, drawn at the first expiry"
+ram = { "0087" = [0x08, 0x08, 0x06, 0x00], "009E" = [0x00], "009C" = [0xC0], "0093" = [0x83], "0206" = [0x00], "0094" = [0x00], "0082" = [0x00, 0x00, 0xC8, 0xA0], "0080" = [0x03, 0x02], "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 2], "0165" = [1, 0, 1], "00B4" = [1], "00B5" = [20], "0035" = [0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99], "009A" = [0x5A], "009D" = [0x20] }
+expect_ram = { "009D" = [0x60] }
+
+[[case]]
+name = "underscore cursor, drawn at the first expiry"
+ram = { "0087" = [0x08, 0x08, 0x06, 0x00], "009E" = [0x00], "009C" = [0xC0], "0093" = [0x83], "0206" = [0x00], "0094" = [0x00], "0082" = [0x00, 0x00, 0xC8, 0xA0], "0080" = [0x03, 0x02], "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 2], "0165" = [1, 0, 1], "00B4" = [1], "00B5" = [20], "0035" = [0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99], "009A" = [0x5A], "009D" = [0xA0] }
+expect_ram = { "009D" = [0xE0] }
+
+[[case]]
+name = "block cursor, restored at the second expiry"
+ram = { "0087" = [0x08, 0x08, 0x06, 0x00], "009E" = [0x00], "009C" = [0xC0], "0093" = [0x83], "0206" = [0x00], "0094" = [0x00], "0082" = [0x00, 0x00, 0xC8, 0xA0], "0080" = [0x03, 0x02], "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 12], "0165" = [1, 0, 1], "00B4" = [1], "00B5" = [20], "0035" = [0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99], "009A" = [0x5A], "009D" = [0x20] }
+expect_ram = {}
+
+[[case]]
+name = "underscore cursor, restored at the second expiry"
+ram = { "0087" = [0x08, 0x08, 0x06, 0x00], "009E" = [0x00], "009C" = [0xC0], "0093" = [0x83], "0206" = [0x00], "0094" = [0x00], "0082" = [0x00, 0x00, 0xC8, 0xA0], "0080" = [0x03, 0x02], "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 12], "0165" = [1, 0, 1], "00B4" = [1], "00B5" = [20], "0035" = [0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99], "009A" = [0x5A], "009D" = [0xA0] }
+expect_ram = {}
+
+[[case]]
+name = "cursor off: nothing drawn, markers unchanged"
+ram = { "0087" = [0x08, 0x08, 0x06, 0x00], "009E" = [0x00], "009C" = [0xC0], "0093" = [0x83], "0206" = [0x00], "0094" = [0x00], "0082" = [0x00, 0x00, 0xC8, 0xA0], "0080" = [0x03, 0x02], "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 2], "0165" = [1, 0, 1], "00B4" = [1], "00B5" = [20], "0035" = [0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99], "009A" = [0x5A], "009D" = [0x00] }
+expect_ram = {}

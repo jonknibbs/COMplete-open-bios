@@ -369,7 +369,7 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
     timer 7's expiry on the console's side only and could pass under no pad that fits steady
     wakes: retired with their recordings (the user's decision, 2026-12-16). Remaining: ours is +15 on every
     scan (probe `2f`), which is the whole of `2f-race-wait2`'s +23 in the tail zone.
-    Timer 7's expiry (2026-12-16, spec 3.2): now modelled whole. `tick_expiry` (far2.s) ends a `5E` wait, else blinks the cursor as `5A` does (its body without the call's pads: `cursor_save_raw`, `blink_call`), keeping `35-3D` and `009A` (the console leaves them as the blink set them: probes `t7-tick`, `t7-blink`, `t7-off`, which ignore those registers; spec section 7 asks whether that matters). `t7-tick` lengths are within 2 cycles of the console's: plain +385, block +1,574, underscore +1,331, restore +521, and the `5E`-ending expiry measured at +287 (98 under the plain one), which ours now matches. The five `2f-*` probes that sync on timers pin `0165-0167 = 01 00 0A` and were re-recorded; all pass, budgets unchanged. Bank 2 has about 12 bytes left before the ADPCM table (the expiry's code lives in bank 5 for that reason). Review (2026-12-16): the DMA registers are saved as even-addressed pairs (an odd word address is not known to work on the hardware), and `0D`'s pads now come before bit 5 is set, narrowing its race with the blink. Smoke re-blessed: Game.com Internet's login cursor now blinks; Indy 500, Mortal Kombat Trilogy and Williams drift as before. Still to add: a probe of our own (`ext-t7-keep`) that checks `35-3D` and `009A` are kept across a blink.
+    Timer 7's expiry (2026-12-16, spec 3.2): now modelled whole. `tick_expiry` (far2.s) ends a `5E` wait, else blinks the cursor as `5A` does (its body without the call's pads: `cursor_save_raw`, `blink_call`), keeping `35-3D` and `009A` (the console leaves them as the blink set them: probes `t7-tick`, `t7-blink`, `t7-off`, which ignore those registers; spec section 7 asks whether that matters). `t7-tick` lengths are within 2 cycles of the console's: plain +385, block +1,574, underscore +1,331, restore +521, and the `5E`-ending expiry measured at +287 (98 under the plain one), which ours now matches. The five `2f-*` probes that sync on timers pin `0165-0167 = 01 00 0A` and were re-recorded; all pass, budgets unchanged. Bank 2 has about 12 bytes left before the ADPCM table (the expiry's code lives in bank 5 for that reason). Review (2026-12-16): the DMA registers are saved as even-addressed pairs (an odd word address is not known to work on the hardware), and `0D`'s pads now come before bit 5 is set, narrowing its race with the blink. Smoke re-blessed: Game.com Internet's login cursor now blinks; Indy 500, Mortal Kombat Trilogy and Williams drift as before. Added: a probe of our own, `ext-t7-keep` (checked by `obios check`, not recorded), which interrupts a waiting `2F` with the blink (block and underscore drawn, restored at the second expiry, cursor off) and checks `35-3D` and `009A` hold marker values; it passes.
     Noise floor after this change (`tools/noise-floor.sh --pace`): all 23 carts within on frames; pace
     within everywhere except Williams (10.5 flips/s against 12.7-14.8, the luck below; was 9.3) and Batman's
     flip-count note. Smoke differed on four carts (Indy 500 and Lights Out by one frame's count with the
@@ -589,6 +589,14 @@ What can change and what can't:
   2026** (the console's is 10 October 1996, spec 3.3), the user's choice on 2026-12-16 ("nobody
   lives in 1996 anymore"). The same weekday (Thursday), so only the year, month and day move.
   A cart that prints the year as "19" and two digits would show it oddly: none known.
+- **Kept on purpose, though the console doesn't** (2026-12-16): when timer 7's tick blinks the
+  cursor in the middle of a drawing call (after it has set its DMA registers or `009A`, before
+  its transfer), the console's blink leaves its own values there, so that call draws a wrong
+  glyph (spec 3.2, "A call the expiry interrupts"). Ours puts `35-3D` and `009A` back (probe
+  `ext-t7-keep`), so the call draws what it asked for. No cart is known to show or need the
+  console's glitch. Ours also goes about 42 bytes deeper on the interrupted stack for a blink,
+  where the console goes 21 (spec 3.2, "Stack"); no cart is known to run that close to the
+  bottom of its stack.
 - **Screens that don't flash** (2026-12-16): moving the selection in Saved games, Settings and
   the apps screen redraws only the `>` markers (and the help line when it changes), and
   changing a setting only that row's value, not the whole screen. The on-screen keyboard
