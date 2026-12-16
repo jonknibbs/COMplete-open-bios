@@ -6,7 +6,6 @@
 # HOW TO CHANGE IT
 #   Edit this file and rebuild (`bash tools/test.sh`, or `cargo run --release -p obios -- build`);
 #   crates/obios/src/music.rs turns it into the note data the BIOS plays (bios/music.s).
-#   Listen with `bash tools/play.sh` (the emulator's desktop app with our BIOS).
 #
 #   tempo N         system ticks to a sixteenth note. 200 ticks make a second, so 40 gives 75 beats
 #                   a minute (a quarter note is 4 sixteenths = 0.8 s). 30 = 100 BPM, 50 = 60 BPM.
