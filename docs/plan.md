@@ -3,7 +3,8 @@
 Status (2026-12-16): phases 0-8 are built, on `main`. Phases 0-6 are done; 7's done-when
 holds in a scenario and needs a hand check; 8 is partly done. All 55 scenarios pass under
 ours (42 cart scenarios, 13 open ones), and the 42 cart scenarios pass under the console's BIOS too.
-The ten spec questions
+The first release, v1.0.0, is published (2026-12-16) as a GitHub release with the two images and
+`SHA256SUMS` (section 7). The ten spec questions
 answered on 2026-12-10 are built in (phase 1). Section 5 has each phase's status and the open
 items. The plan moved here from the emulator repo (COMplete) so
 the BIOS work stays separate from it.
@@ -512,8 +513,10 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
   which doesn't speak our protocol, it checks the dial, the hello, the "No score service
   there" screen, the hang-up bytes and the way back; the protocol itself is `online test`'s.
   Clock and Calculator have `apps-clock` and `apps-calculator`. Every built feature has a test.
-  Notes was dropped in favour of the board (the user's choice, 2026-12-16). Not started: the other homebrew
-  services (the UART ring buffer, a sound mixer, sprite helpers, a text window).
+  Notes was dropped in favour of the board (the user's choice, 2026-12-16). The UART ring-buffer
+  service was dropped too (2026-12-16: studio games drive the UART themselves, so they run on a
+  stock console). Not started: the other homebrew services (a sound mixer, sprite helpers, a text
+  window).
 
 Open items:
 
@@ -649,10 +652,9 @@ Ideas, in rough order of value:
 5. **Diagnostics**: button and touch test, a battery RAM viewer, a link-port loopback test (the
    test screen has one, on C).
    Useful on real hardware too.
-6. **Homebrew services** (`85` up), documented in the studio: the UART ring-buffer service the
-   online plan wants (the emulator repo's `docs/online-plan.md`, section 7), a sound mixer, sprite helpers, a text
-   window. Studio games use them only when they declare they need the open BIOS, so they
-   still run on a stock console.
+6. **Homebrew services** (`85` up), documented in the studio: a sound mixer, sprite helpers, a text
+   window. Dropped: the UART ring-buffer service (2026-12-16; studio games drive the UART
+   themselves, so they run on a stock console).
 7. **Apps**, later and optional: a clock, a calculator, a bulletin board, a small game (an alarm was dropped, and notes in favour of the board, 2026-12-16). New
    designs, not copies of Tiger's apps.
 
@@ -675,14 +677,22 @@ run of our kernel with the console's internal BIOS.
 | Repo | Holds |
 |---|---|
 | **This one** (`Game.com open BIOS`) | The plan, `bios-spec.md`, the provenance log, the probe carts, the `conform` tool and its cleaned results, and the full BIOS source and assets as it is built. No Tiger material |
-| Emulator (COMplete) | `bios-map.md`, the spec room's notes. Nothing of this project until the BIOS is ready to ship in its `demo/` |
-| Studio (`gamecom-studio`) | `gc-asm`, which builds the BIOS, and today's small open BIOS (`bios/bios.s`), which its Play uses |
+| Emulator (COMplete) | `bios-map.md`, the spec room's notes. Its `demo/` takes the release images (not started; today it holds the small BIOS) |
+| Studio (`gamecom-studio`) | `gc-asm`, which builds the small open BIOS (`bios/bios.s`), which its Play uses today. Its Play takes the release images (not started) |
 
 The small open BIOS keeps working in the studio while this one grows. Once the full BIOS
-passes phase 6 it replaces it: the studio and the emulator's `demo/` take the built images
-from here. Whether the small one's source moves here now (and the studio fetches the images)
-or later is open. The source here is already split into one file per service group under
-`bios/` (`docs/conformance.md`).
+passes phase 6 it replaces it. Decided 2026-12-16 (user):
+
+- Images leave this repo only as tagged GitHub releases, made by `tools/release.sh`
+  (`docs/guide.md#releases`). v1.0.0 is the first: `open-internal.bin`, `open-kernel.bin` and
+  `SHA256SUMS`.
+- The studio can't build this BIOS (`obios` needs `gc-asm` from the studio), so its Play vendors
+  the release images. It runs the full BIOS with the 8 settings bytes that start slot 1 with the
+  intro off: `FFF0` = `4F 42 01 00 00 00 01 00` (`docs/guide.md`). Not started.
+- The emulator's `demo/` takes the release images. Not started.
+- The small BIOS's source does not move here. The studio keeps it, and gets this BIOS as images
+  only. The source here is split into one file per service group under `bios/`
+  (`docs/conformance.md`).
 
 ## 8. Risks and open questions
 
@@ -704,6 +714,8 @@ or later is open. The source here is already split into one file per service gro
   name of our own (not "Game.com BIOS"), keep it well clear.
 - **Open after phase 8**: the open items are listed in section 5, with section 7 of
   `bios-spec.md`.
-- **Open**: the BIOS's name. Whether the open-BIOS `check` runs in CI here (it can: no dumps needed
-  once probe results are committed). Whether the studio should switch Play to the full open
-  BIOS by default once phase 6 is done.
+- **The BIOS's name** is COMplete (2026-12-16, `06bb97e`).
+- **Open**: whether the open-BIOS `check` runs in CI here (it can: no dumps needed once probe
+  results are committed).
+- **Settled 2026-12-16**: the studio's Play switches to the full BIOS (with the start-slot-1
+  preset and the vendored release images, section 7). Not started.
