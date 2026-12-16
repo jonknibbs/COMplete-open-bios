@@ -344,7 +344,37 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
     paths cannot both be fitted with one pad); that probe's budget is 5%. `2f-race` passes
     only at test positions where the window phase happens to miss: its outcome depends on
     where our sample interrupts fall against the passes, which the pass length alone does not
-    fix. Noise floor after it (2026-12-16): every cart within on frames; Williams' pace is
+    fix. Post-halt wake (2026-12-16, bios-builder, black box; supersedes the 400-cycle pad,
+    the 389-415 mismatch and the 415-470 note above): the pad was never the console's wake. Probe
+    `2f-wake` (a halting call, the tick landing well inside the halt, the sync always the same)
+    shows the console's wake costs the same whatever the pass does: scan due with both scans on,
+    buttons only, touch only, both off, or no scan due, all within 0-0.4% of ours with one pad
+    (the differences are the scan's +15 and a few cycles of tick). What was different was the
+    sync: with a timer of count 1 the sync returns on the first tick after the probe starts, and
+    that tick (and the call that ends on it) runs about 384 cycles longer on the console than
+    any other tick (a sync of count 2, 3 or 5, or a second or third sync, returns 384 cycles
+    later against the same measured call). The spec room found the cause (spec 3.2, "Timer 7's
+    expiry"): that tick is timer 7's expiry (+385), which the probe runner's start state puts on
+    the first count step under the console; under ours timer 7 starts elsewhere, so it isn't. Every probe that synced on count 1 (`2f-pass`, `2f-race-nowait`,
+    `2f-race-wait`, and the scan-due-tick scratch probes above) therefore pinned the post-halt
+    pad to that long tick: 400 cycles, which cancels in a halting probe (sync and measured wake
+    both gain it) and shows only as the 389-415 mismatch. The pad is now 4 cycles (`GET_WNOPS`);
+    the timer-expiry tick is 12 cycles longer (`TICK_POST_PAD` 112: the window and after-read
+    zones 1244 vs 1234 and 1218 vs 1205 before, 1246 and 1217 now; and `2f-pass`'s "14 cycles
+    early" is gone). The new probes `2f-pass2`, `2f-race-nowait2` (135 starts, one apart) and
+    `2f-race-wait2` (155) are the same cases synced on count 2, starts moved 384 later, recorded
+    under the console: every outcome matches, `2f-pass2` within 2 cycles (budget 0.3%), the
+    other two within 25 (0.5%; was 5% on `2f-race-wait`). The pad's range is 14-18 cycles wide
+    (the zone edges, `2f-pass2`'s sawtooth), so 4 is its centre. The three old probes carried
+    timer 7's expiry on the console's side only and could pass under no pad that fits steady
+    wakes: retired with their recordings (the user's decision, 2026-12-16). Remaining: ours is +15 on every
+    scan (probe `2f`), which is the whole of `2f-race-wait2`'s +23 in the tail zone.
+    Noise floor after this change (`tools/noise-floor.sh --pace`): all 23 carts within on frames; pace
+    within everywhere except Williams (10.5 flips/s against 12.7-14.8, the luck below; was 9.3) and Batman's
+    flip-count note. Smoke differed on four carts (Indy 500 and Lights Out by one frame's count with the
+    same hash; Mortal Kombat Trilogy and Williams by hash: both still in play on our last
+    frame); re-blessed.
+    Noise floor after the previous change (2026-12-16): every cart within on frames; Williams' pace is
     flagged again (9.3 flips/s, apart at 3240): in smoke's idle run Defender's ship dies about
     3150 and the cart goes back to its title (our screens), the luck the user accepted for
     phase 5. Smoke re-blessed. The idle tick (scratch probes, 2026-12-12): 2F waiting for timers of 1-50 counts

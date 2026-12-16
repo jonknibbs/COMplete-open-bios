@@ -133,9 +133,7 @@ queue_has:
 ; as the spec's 2F table gives them (kept if no scan ran; r2, r3 kept when an event returns).
 GET_PRE = 4
 GET_PRE_NOPS = 2
-GET_WAKE = 40
-GET_WNOPS = 2
-GET_WNOPS2 = 0
+GET_WNOPS = 2                   ; the pass after a halt: nearly no pad (below)
 svc_get_event:
         pushw rr2               ; the caller's r2, r3: back when an event is returned
         pushw rr8
@@ -196,10 +194,11 @@ svc_get_event:
         pop IE1
         pop IE0
         pop PS1
-        mov r0, #GET_WAKE       ; timing parity: after the halt, the event comes back this many
-.wake:  dbnz r0, .wake          ;   tens of cycles later (probes 2f-race-nowait, 2f-race-wait)
-        nops GET_WNOPS          ; 2 cycles each: the sync call's scan with both off is shorter
-        nops GET_WNOPS2         ;   than it was when this pad was fitted
+        nops GET_WNOPS          ; timing parity: a wake returns an event as the console's does, 4 cycles
+                                ;   after the plain path. (Fitted through probes with a count-2 sync:
+                                ;   2f-race-wait2, 2f-race-nowait2, 2f-pass2. The 400 this was before came
+                                ;   from probes that synced on the console's first tick, which runs
+                                ;   about 384 cycles long: docs/plan.md phase 5, probe 2f-wake.)
         jmp .again
 .nonez: nop                     ; timing parity (the no-wait return with nothing queued)
         nop

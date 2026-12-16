@@ -3,7 +3,7 @@
 
 ; ---------------------------------------------------------------- system tick (Timer1)
 ; Entered by the Timer1 stub on register bank 38; runs on bank 48 and ends at 2142.
-TICK_POST_PAD = 100
+TICK_POST_PAD = 112             ; the console's post tick is 12 longer (2f-pass2, 2f-race-nowait2)
 TICK_SYS_PAD = 344
 systick:
         mov PS0, #SYSTICK_PS0
@@ -51,8 +51,8 @@ systick:
         sub r0, r4              ;   queue is full); timer 7 restarts at 10 and ends a 5E wait
         clr r1
         call event_post
-        cyc TICK_POST_PAD       ; timing parity: a post is +288 over a running count (spec 6;
-        movw rr0, #1            ;   probe 51-timers, less 50's queue scan)
+        cyc TICK_POST_PAD       ; timing parity: a post costs more than a running count (spec 6,
+        movw rr0, #1            ;   about +288); fitted to 2F's zones (see TICK_POST_PAD)
         br c, .store
         clr r0
         mov @rr2, r0

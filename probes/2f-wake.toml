@@ -1,0 +1,78 @@
+service = 0x2F
+note = "Get event in wait mode, no sample (it halts), where the tick that ends the halt lands well inside the halt (start 25600 and 25400 after the sync), under different wake states: a 4th tick (scan due) with both scans on, buttons only, touch only, both off, and a plain timer tick with no scan due. Every case syncs the same way (a timer of count 2, the tick 10 later; both scans off), so the cycles differ only by what the woken pass does. All of them match the open BIOS to a few dozen cycles, with one wake pad for every kind: the wake's length does not depend on whether a scan is due or on the scan. The same case synced on count 1 (the first tick after the probe starts) returns 384 cycles earlier on the console than on every other tick: that tick runs about 384 cycles long on the console (docs/plan.md phase 5); the open BIOS boots differently, so no case here uses it"
+watch = ["0130-014F", "0150-0152", "00B4-00BD"]
+ignore_carry = true
+cycles_within = 1.0
+
+
+[[case]]
+name = "scan due, both on, start 25600"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 2], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25600
+
+[[case]]
+name = "scan due, buttons only, start 25600"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 2], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x01], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25600
+
+[[case]]
+name = "scan due, touch only, start 25600"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 2], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x02], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25600
+
+[[case]]
+name = "scan due, both off, start 25600"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 2], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25600
+
+[[case]]
+name = "no scan due, both on, start 25600"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 2], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] }
+cycles_before = 25600
+
+[[case]]
+name = "no scan due, both off, start 25600"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 2], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] }
+cycles_before = 25600
+
+[[case]]
+name = "scan due, both on, start 25400"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 2], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25400
+
+[[case]]
+name = "scan due, buttons only, start 25400"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 2], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x01], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25400
+
+[[case]]
+name = "scan due, touch only, start 25400"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 2], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x02], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25400
+
+[[case]]
+name = "scan due, both off, start 25400"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 2], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25400
+
+[[case]]
+name = "no scan due, both on, start 25400"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 2], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] }
+cycles_before = 25400
+
+[[case]]
+name = "no scan due, both off, start 25400"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 2], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] }
+cycles_before = 25400

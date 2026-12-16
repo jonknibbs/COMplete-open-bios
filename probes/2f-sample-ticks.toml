@@ -3,7 +3,7 @@ note = "When the system tick falls while a sample plays (spec 3.1, 'While a samp
 watch = ["0130-014F", "0150-0152", "00B4-00BD"]
 ignore_carry = true
 # This probe measures; it does not guard: 0.5% is 400-1,650 cycles, more than the gaps it
-# shows (the scan-due ticks 4 and 8, 165-216 short under ours). Read them with --cycles 0.
+# shows (the scan-due ticks 4 and 8, about 355-371 short under ours). Read them with --cycles 0.
 cycles_within = 0.5
 
 [[case]]

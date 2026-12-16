@@ -1,13 +1,661 @@
-# Service 2F under the console's BIOS, run as a black box by `obios record 2f-pass`.
+# Service 2F under the console's BIOS, run as a black box by `obios record 2f-race-wait2`.
 # Do not edit; record again.
-probe = "2f-pass"
+probe = "2f-race-wait2"
 service = "2F"
 
 [[case]]
-name = "start 25090"
+name = "start 25570"
 returned = true
-cycles = 1562
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 9667
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25571"
+returned = true
+cycles = 9667
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25572"
+returned = true
+cycles = 9667
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25573"
+returned = true
+cycles = 9667
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25574"
+returned = true
+cycles = 9667
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25575"
+returned = true
+cycles = 9667
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25576"
+returned = true
+cycles = 9667
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25577"
+returned = true
+cycles = 9667
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25578"
+returned = true
+cycles = 9667
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25579"
+returned = true
+cycles = 9667
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25580"
+returned = true
+cycles = 9667
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25581"
+returned = true
+cycles = 9667
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25582"
+returned = true
+cycles = 9667
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25583"
+returned = true
+cycles = 9667
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25584"
+returned = true
+cycles = 9667
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25585"
+returned = true
+cycles = 9667
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25586"
+returned = true
+cycles = 9667
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25587"
+returned = true
+cycles = 9667
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25588"
+returned = true
+cycles = 9667
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25589"
+returned = true
+cycles = 36069
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25590"
+returned = true
+cycles = 36069
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25591"
+returned = true
+cycles = 36069
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25592"
+returned = true
+cycles = 36069
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25593"
+returned = true
+cycles = 36069
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25594"
+returned = true
+cycles = 36069
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25595"
+returned = true
+cycles = 36069
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25596"
+returned = true
+cycles = 36069
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25597"
+returned = true
+cycles = 36069
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -20,7 +668,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -28,10 +676,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25091"
+name = "start 25598"
 returned = true
-cycles = 1562
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36069
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -44,7 +692,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -52,10 +700,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25092"
+name = "start 25599"
 returned = true
-cycles = 1562
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36069
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -68,7 +716,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -76,10 +724,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25093"
+name = "start 25600"
 returned = true
-cycles = 1562
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36069
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -92,7 +740,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -100,10 +748,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25094"
+name = "start 25601"
 returned = true
-cycles = 1562
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36069
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -116,7 +764,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -124,10 +772,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25095"
+name = "start 25602"
 returned = true
-cycles = 1562
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36069
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -140,7 +788,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -148,10 +796,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25096"
+name = "start 25603"
 returned = true
-cycles = 1562
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36069
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -164,7 +812,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -172,10 +820,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25097"
+name = "start 25604"
 returned = true
-cycles = 1562
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36069
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -188,7 +836,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -196,10 +844,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25098"
+name = "start 25605"
 returned = true
-cycles = 1562
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36069
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -212,7 +860,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -220,10 +868,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25099"
+name = "start 25606"
 returned = true
-cycles = 1562
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36069
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -236,7 +884,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -244,10 +892,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25100"
+name = "start 25607"
 returned = true
-cycles = 1562
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36069
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -260,7 +908,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -268,10 +916,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25101"
+name = "start 25608"
 returned = true
-cycles = 1562
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36069
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -284,7 +932,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -292,10 +940,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25102"
+name = "start 25609"
 returned = true
-cycles = 1562
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36069
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -308,7 +956,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -316,10 +964,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25103"
+name = "start 25610"
 returned = true
-cycles = 1562
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36069
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -332,7 +980,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -340,10 +988,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25104"
+name = "start 25611"
 returned = true
-cycles = 1562
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36069
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -356,7 +1004,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -364,10 +1012,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25105"
+name = "start 25612"
 returned = true
-cycles = 1562
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36069
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -380,7 +1028,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -388,10 +1036,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25106"
+name = "start 25613"
 returned = true
-cycles = 1562
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36069
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -404,7 +1052,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -412,10 +1060,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25107"
+name = "start 25614"
 returned = true
-cycles = 1562
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36069
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -428,7 +1076,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -436,10 +1084,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25108"
+name = "start 25615"
 returned = true
-cycles = 1562
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36069
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -452,7 +1100,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -460,10 +1108,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25109"
+name = "start 25616"
 returned = true
-cycles = 1562
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36069
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -476,7 +1124,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -484,10 +1132,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25110"
+name = "start 25617"
 returned = true
-cycles = 1562
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36069
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -500,7 +1148,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -508,10 +1156,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25111"
+name = "start 25618"
 returned = true
-cycles = 1562
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36041
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -524,7 +1172,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -532,10 +1180,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25112"
+name = "start 25619"
 returned = true
-cycles = 1562
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36041
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -548,7 +1196,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -556,10 +1204,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25113"
+name = "start 25620"
 returned = true
-cycles = 1562
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36041
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -572,7 +1220,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -580,10 +1228,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25114"
+name = "start 25621"
 returned = true
-cycles = 1562
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36041
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -596,7 +1244,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -604,10 +1252,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25115"
+name = "start 25622"
 returned = true
-cycles = 1562
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36041
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -620,7 +1268,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -628,10 +1276,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25116"
+name = "start 25623"
 returned = true
-cycles = 1562
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36041
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -644,7 +1292,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -652,10 +1300,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25117"
+name = "start 25624"
 returned = true
-cycles = 1562
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36041
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -668,7 +1316,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -676,10 +1324,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25118"
+name = "start 25625"
 returned = true
-cycles = 1562
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36041
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -692,7 +1340,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -700,10 +1348,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25119"
+name = "start 25626"
 returned = true
-cycles = 1562
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36041
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -716,7 +1364,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -724,10 +1372,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25120"
+name = "start 25627"
 returned = true
-cycles = 1562
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36041
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -740,7 +1388,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -748,10 +1396,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25121"
+name = "start 25628"
 returned = true
-cycles = 1562
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36041
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -764,7 +1412,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -772,10 +1420,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25122"
+name = "start 25629"
 returned = true
-cycles = 1562
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36041
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -788,7 +1436,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -796,10 +1444,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25123"
+name = "start 25630"
 returned = true
-cycles = 1562
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36041
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -812,7 +1460,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -820,10 +1468,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25124"
+name = "start 25631"
 returned = true
-cycles = 1562
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36041
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -836,7 +1484,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -844,10 +1492,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25125"
+name = "start 25632"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36041
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -860,7 +1508,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -868,10 +1516,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25126"
+name = "start 25633"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36041
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -884,7 +1532,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -892,10 +1540,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25127"
+name = "start 25634"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36041
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -908,7 +1556,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -916,10 +1564,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25128"
+name = "start 25635"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36041
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -932,7 +1580,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -940,10 +1588,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25129"
+name = "start 25636"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36041
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -956,7 +1604,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -964,10 +1612,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25130"
+name = "start 25637"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36041
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -980,7 +1628,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -988,10 +1636,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25131"
+name = "start 25638"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36041
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -1004,7 +1652,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -1012,10 +1660,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25132"
+name = "start 25639"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36041
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -1028,7 +1676,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -1036,10 +1684,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25133"
+name = "start 25640"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36041
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -1052,7 +1700,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -1060,10 +1708,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25134"
+name = "start 25641"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36041
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -1076,7 +1724,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -1084,10 +1732,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25135"
+name = "start 25642"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36041
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -1100,7 +1748,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -1108,10 +1756,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25136"
+name = "start 25643"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36041
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -1124,7 +1772,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -1132,10 +1780,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25137"
+name = "start 25644"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36041
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -1148,7 +1796,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -1156,10 +1804,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25138"
+name = "start 25645"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36041
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -1172,7 +1820,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -1180,10 +1828,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25139"
+name = "start 25646"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36041
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -1196,7 +1844,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -1204,10 +1852,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25140"
+name = "start 25647"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36013
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -1220,7 +1868,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -1228,10 +1876,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25141"
+name = "start 25648"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36013
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -1244,7 +1892,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -1252,10 +1900,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25142"
+name = "start 25649"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36013
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -1268,7 +1916,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -1276,10 +1924,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25143"
+name = "start 25650"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36013
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -1292,7 +1940,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -1300,10 +1948,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25144"
+name = "start 25651"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36013
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -1316,7 +1964,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -1324,10 +1972,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25145"
+name = "start 25652"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36013
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -1340,7 +1988,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -1348,10 +1996,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25146"
+name = "start 25653"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36013
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -1364,7 +2012,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -1372,10 +2020,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25147"
+name = "start 25654"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36013
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -1388,7 +2036,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -1396,10 +2044,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25148"
+name = "start 25655"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36013
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -1412,7 +2060,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -1420,10 +2068,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25149"
+name = "start 25656"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36013
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -1436,7 +2084,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -1444,10 +2092,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25150"
+name = "start 25657"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36013
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -1460,7 +2108,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -1468,10 +2116,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25151"
+name = "start 25658"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36013
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -1484,7 +2132,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -1492,10 +2140,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25152"
+name = "start 25659"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36013
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -1508,7 +2156,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -1516,10 +2164,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25153"
+name = "start 25660"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36013
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -1532,7 +2180,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -1540,10 +2188,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25154"
+name = "start 25661"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36013
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -1556,7 +2204,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -1564,10 +2212,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25155"
+name = "start 25662"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36013
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -1580,7 +2228,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -1588,10 +2236,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25156"
+name = "start 25663"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36013
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -1604,7 +2252,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -1612,10 +2260,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25157"
+name = "start 25664"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36013
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -1628,7 +2276,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -1636,10 +2284,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25158"
+name = "start 25665"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36013
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -1652,7 +2300,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -1660,10 +2308,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25159"
+name = "start 25666"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36013
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -1676,7 +2324,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -1684,10 +2332,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25160"
+name = "start 25667"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36013
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -1700,7 +2348,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -1708,10 +2356,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25161"
+name = "start 25668"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36013
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -1724,7 +2372,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -1732,10 +2380,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25162"
+name = "start 25669"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36013
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -1748,7 +2396,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -1756,10 +2404,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25163"
+name = "start 25670"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36013
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -1772,7 +2420,7 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -1780,10 +2428,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25164"
+name = "start 25671"
 returned = true
-cycles = 1501
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 36013
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -1796,7 +2444,103 @@ vram_crc = "00000000 00000000"
 [case.io]
 
 [case.ram]
-00B4 = "0A 04"
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25672"
+returned = true
+cycles = 36013
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25673"
+returned = true
+cycles = 36013
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25674"
+returned = true
+cycles = 36013
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25675"
+returned = true
+cycles = 36013
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
 00B9 = "34"
 00BB = "34"
 0132 = "90"
@@ -1804,9 +2548,9 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25165"
+name = "start 25676"
 returned = true
-cycles = 1501
+cycles = 1244
 regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -1823,14 +2567,15 @@ vram_crc = "00000000 00000000"
 00B4 = "0A 04"
 00B9 = "34"
 00BB = "34"
+00BD = "08"
 0132 = "90"
 0150 = "00"
 0152 = "00"
 
 [[case]]
-name = "start 25166"
+name = "start 25677"
 returned = true
-cycles = 1501
+cycles = 1244
 regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -1847,14 +2592,15 @@ vram_crc = "00000000 00000000"
 00B4 = "0A 04"
 00B9 = "34"
 00BB = "34"
+00BD = "08"
 0132 = "90"
 0150 = "00"
 0152 = "00"
 
 [[case]]
-name = "start 25167"
+name = "start 25678"
 returned = true
-cycles = 1501
+cycles = 1244
 regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -1871,14 +2617,15 @@ vram_crc = "00000000 00000000"
 00B4 = "0A 04"
 00B9 = "34"
 00BB = "34"
+00BD = "08"
 0132 = "90"
 0150 = "00"
 0152 = "00"
 
 [[case]]
-name = "start 25168"
+name = "start 25679"
 returned = true
-cycles = 1501
+cycles = 1244
 regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -1895,14 +2642,15 @@ vram_crc = "00000000 00000000"
 00B4 = "0A 04"
 00B9 = "34"
 00BB = "34"
+00BD = "08"
 0132 = "90"
 0150 = "00"
 0152 = "00"
 
 [[case]]
-name = "start 25169"
+name = "start 25680"
 returned = true
-cycles = 1501
+cycles = 1244
 regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -1919,14 +2667,15 @@ vram_crc = "00000000 00000000"
 00B4 = "0A 04"
 00B9 = "34"
 00BB = "34"
+00BD = "08"
 0132 = "90"
 0150 = "00"
 0152 = "00"
 
 [[case]]
-name = "start 25170"
+name = "start 25681"
 returned = true
-cycles = 1501
+cycles = 1244
 regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -1943,14 +2692,15 @@ vram_crc = "00000000 00000000"
 00B4 = "0A 04"
 00B9 = "34"
 00BB = "34"
+00BD = "08"
 0132 = "90"
 0150 = "00"
 0152 = "00"
 
 [[case]]
-name = "start 25171"
+name = "start 25682"
 returned = true
-cycles = 1501
+cycles = 1244
 regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -1967,14 +2717,15 @@ vram_crc = "00000000 00000000"
 00B4 = "0A 04"
 00B9 = "34"
 00BB = "34"
+00BD = "08"
 0132 = "90"
 0150 = "00"
 0152 = "00"
 
 [[case]]
-name = "start 25172"
+name = "start 25683"
 returned = true
-cycles = 1501
+cycles = 1244
 regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -1991,14 +2742,15 @@ vram_crc = "00000000 00000000"
 00B4 = "0A 04"
 00B9 = "34"
 00BB = "34"
+00BD = "08"
 0132 = "90"
 0150 = "00"
 0152 = "00"
 
 [[case]]
-name = "start 25173"
+name = "start 25684"
 returned = true
-cycles = 1501
+cycles = 1244
 regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -2015,14 +2767,15 @@ vram_crc = "00000000 00000000"
 00B4 = "0A 04"
 00B9 = "34"
 00BB = "34"
+00BD = "08"
 0132 = "90"
 0150 = "00"
 0152 = "00"
 
 [[case]]
-name = "start 25174"
+name = "start 25685"
 returned = true
-cycles = 1501
+cycles = 1244
 regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -2039,14 +2792,15 @@ vram_crc = "00000000 00000000"
 00B4 = "0A 04"
 00B9 = "34"
 00BB = "34"
+00BD = "08"
 0132 = "90"
 0150 = "00"
 0152 = "00"
 
 [[case]]
-name = "start 25175"
+name = "start 25686"
 returned = true
-cycles = 1501
+cycles = 1244
 regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -2063,14 +2817,15 @@ vram_crc = "00000000 00000000"
 00B4 = "0A 04"
 00B9 = "34"
 00BB = "34"
+00BD = "08"
 0132 = "90"
 0150 = "00"
 0152 = "00"
 
 [[case]]
-name = "start 25176"
+name = "start 25687"
 returned = true
-cycles = 1501
+cycles = 1244
 regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -2087,14 +2842,15 @@ vram_crc = "00000000 00000000"
 00B4 = "0A 04"
 00B9 = "34"
 00BB = "34"
+00BD = "08"
 0132 = "90"
 0150 = "00"
 0152 = "00"
 
 [[case]]
-name = "start 25177"
+name = "start 25688"
 returned = true
-cycles = 1501
+cycles = 1244
 regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -2111,14 +2867,15 @@ vram_crc = "00000000 00000000"
 00B4 = "0A 04"
 00B9 = "34"
 00BB = "34"
+00BD = "08"
 0132 = "90"
 0150 = "00"
 0152 = "00"
 
 [[case]]
-name = "start 25178"
+name = "start 25689"
 returned = true
-cycles = 1501
+cycles = 1244
 regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -2135,14 +2892,15 @@ vram_crc = "00000000 00000000"
 00B4 = "0A 04"
 00B9 = "34"
 00BB = "34"
+00BD = "08"
 0132 = "90"
 0150 = "00"
 0152 = "00"
 
 [[case]]
-name = "start 25179"
+name = "start 25690"
 returned = true
-cycles = 1501
+cycles = 1244
 regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -2159,14 +2917,15 @@ vram_crc = "00000000 00000000"
 00B4 = "0A 04"
 00B9 = "34"
 00BB = "34"
+00BD = "08"
 0132 = "90"
 0150 = "00"
 0152 = "00"
 
 [[case]]
-name = "start 25180"
+name = "start 25691"
 returned = true
-cycles = 1501
+cycles = 1244
 regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -2183,14 +2942,15 @@ vram_crc = "00000000 00000000"
 00B4 = "0A 04"
 00B9 = "34"
 00BB = "34"
+00BD = "08"
 0132 = "90"
 0150 = "00"
 0152 = "00"
 
 [[case]]
-name = "start 25181"
+name = "start 25692"
 returned = true
-cycles = 1501
+cycles = 1244
 regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -2207,14 +2967,15 @@ vram_crc = "00000000 00000000"
 00B4 = "0A 04"
 00B9 = "34"
 00BB = "34"
+00BD = "08"
 0132 = "90"
 0150 = "00"
 0152 = "00"
 
 [[case]]
-name = "start 25182"
+name = "start 25693"
 returned = true
-cycles = 1501
+cycles = 1244
 regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -2231,14 +2992,15 @@ vram_crc = "00000000 00000000"
 00B4 = "0A 04"
 00B9 = "34"
 00BB = "34"
+00BD = "08"
 0132 = "90"
 0150 = "00"
 0152 = "00"
 
 [[case]]
-name = "start 25183"
+name = "start 25694"
 returned = true
-cycles = 1440
+cycles = 1244
 regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -2255,14 +3017,15 @@ vram_crc = "00000000 00000000"
 00B4 = "0A 04"
 00B9 = "34"
 00BB = "34"
+00BD = "08"
 0132 = "90"
 0150 = "00"
 0152 = "00"
 
 [[case]]
-name = "start 25184"
+name = "start 25695"
 returned = true
-cycles = 1440
+cycles = 1244
 regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -2279,14 +3042,15 @@ vram_crc = "00000000 00000000"
 00B4 = "0A 04"
 00B9 = "34"
 00BB = "34"
+00BD = "08"
 0132 = "90"
 0150 = "00"
 0152 = "00"
 
 [[case]]
-name = "start 25185"
+name = "start 25696"
 returned = true
-cycles = 1440
+cycles = 1244
 regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -2303,14 +3067,15 @@ vram_crc = "00000000 00000000"
 00B4 = "0A 04"
 00B9 = "34"
 00BB = "34"
+00BD = "08"
 0132 = "90"
 0150 = "00"
 0152 = "00"
 
 [[case]]
-name = "start 25186"
+name = "start 25697"
 returned = true
-cycles = 1440
+cycles = 1244
 regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -2327,14 +3092,15 @@ vram_crc = "00000000 00000000"
 00B4 = "0A 04"
 00B9 = "34"
 00BB = "34"
+00BD = "08"
 0132 = "90"
 0150 = "00"
 0152 = "00"
 
 [[case]]
-name = "start 25187"
+name = "start 25698"
 returned = true
-cycles = 1440
+cycles = 1244
 regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -2351,14 +3117,15 @@ vram_crc = "00000000 00000000"
 00B4 = "0A 04"
 00B9 = "34"
 00BB = "34"
+00BD = "08"
 0132 = "90"
 0150 = "00"
 0152 = "00"
 
 [[case]]
-name = "start 25188"
+name = "start 25699"
 returned = true
-cycles = 1440
+cycles = 1244
 regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -2375,14 +3142,15 @@ vram_crc = "00000000 00000000"
 00B4 = "0A 04"
 00B9 = "34"
 00BB = "34"
+00BD = "08"
 0132 = "90"
 0150 = "00"
 0152 = "00"
 
 [[case]]
-name = "start 25189"
+name = "start 25700"
 returned = true
-cycles = 1440
+cycles = 1244
 regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -2399,14 +3167,15 @@ vram_crc = "00000000 00000000"
 00B4 = "0A 04"
 00B9 = "34"
 00BB = "34"
+00BD = "08"
 0132 = "90"
 0150 = "00"
 0152 = "00"
 
 [[case]]
-name = "start 25190"
+name = "start 25701"
 returned = true
-cycles = 1440
+cycles = 1244
 regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -2423,14 +3192,15 @@ vram_crc = "00000000 00000000"
 00B4 = "0A 04"
 00B9 = "34"
 00BB = "34"
+00BD = "08"
 0132 = "90"
 0150 = "00"
 0152 = "00"
 
 [[case]]
-name = "start 25191"
+name = "start 25702"
 returned = true
-cycles = 1440
+cycles = 1244
 regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -2447,14 +3217,15 @@ vram_crc = "00000000 00000000"
 00B4 = "0A 04"
 00B9 = "34"
 00BB = "34"
+00BD = "08"
 0132 = "90"
 0150 = "00"
 0152 = "00"
 
 [[case]]
-name = "start 25192"
+name = "start 25703"
 returned = true
-cycles = 1440
+cycles = 1244
 regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -2471,14 +3242,15 @@ vram_crc = "00000000 00000000"
 00B4 = "0A 04"
 00B9 = "34"
 00BB = "34"
+00BD = "08"
 0132 = "90"
 0150 = "00"
 0152 = "00"
 
 [[case]]
-name = "start 25193"
+name = "start 25704"
 returned = true
-cycles = 1440
+cycles = 1244
 regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -2495,15 +3267,16 @@ vram_crc = "00000000 00000000"
 00B4 = "0A 04"
 00B9 = "34"
 00BB = "34"
+00BD = "08"
 0132 = "90"
 0150 = "00"
 0152 = "00"
 
 [[case]]
-name = "start 25194"
+name = "start 25705"
 returned = true
-cycles = 1440
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -2524,10 +3297,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25195"
+name = "start 25706"
 returned = true
-cycles = 1440
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -2548,10 +3321,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25196"
+name = "start 25707"
 returned = true
-cycles = 1440
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -2572,10 +3345,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25197"
+name = "start 25708"
 returned = true
-cycles = 1440
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -2596,10 +3369,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25198"
+name = "start 25709"
 returned = true
-cycles = 1440
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -2620,10 +3393,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25199"
+name = "start 25710"
 returned = true
-cycles = 1440
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -2644,10 +3417,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25200"
+name = "start 25711"
 returned = true
-cycles = 1440
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -2668,10 +3441,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25201"
+name = "start 25712"
 returned = true
-cycles = 1440
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -2692,10 +3465,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25202"
+name = "start 25713"
 returned = true
-cycles = 1440
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -2716,10 +3489,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25203"
+name = "start 25714"
 returned = true
-cycles = 1440
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -2740,10 +3513,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25204"
+name = "start 25715"
 returned = true
-cycles = 1440
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -2764,10 +3537,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25205"
+name = "start 25716"
 returned = true
-cycles = 1440
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -2788,10 +3561,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25206"
+name = "start 25717"
 returned = true
-cycles = 1440
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -2812,10 +3585,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25207"
+name = "start 25718"
 returned = true
-cycles = 1440
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -2836,10 +3609,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25208"
+name = "start 25719"
 returned = true
-cycles = 1440
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -2860,10 +3633,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25209"
+name = "start 25720"
 returned = true
-cycles = 1440
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -2884,10 +3657,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25210"
+name = "start 25721"
 returned = true
-cycles = 1440
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -2908,10 +3681,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25211"
+name = "start 25722"
 returned = true
-cycles = 1440
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -2932,10 +3705,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25212"
+name = "start 25723"
 returned = true
-cycles = 1440
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"
@@ -2956,10 +3729,10 @@ vram_crc = "00000000 00000000"
 0152 = "00"
 
 [[case]]
-name = "start 25213"
+name = "start 25724"
 returned = true
-cycles = 1440
-regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
 ps0 = "00"

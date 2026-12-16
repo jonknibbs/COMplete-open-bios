@@ -1,0 +1,292 @@
+# Service 2F under the console's BIOS, run as a black box by `obios record 2f-wake`.
+# Do not edit; record again.
+probe = "2f-wake"
+service = "2F"
+
+[[case]]
+name = "scan due, both on, start 25600"
+returned = true
+cycles = 36069
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "scan due, buttons only, start 25600"
+returned = true
+cycles = 29011
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "scan due, touch only, start 25600"
+returned = true
+cycles = 34969
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "scan due, both off, start 25600"
+returned = true
+cycles = 27911
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "no scan due, both on, start 25600"
+returned = true
+cycles = 27839
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 12"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "no scan due, both off, start 25600"
+returned = true
+cycles = 27839
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 12"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "scan due, both on, start 25400"
+returned = true
+cycles = 9839
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "scan due, buttons only, start 25400"
+returned = true
+cycles = 2781
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "scan due, touch only, start 25400"
+returned = true
+cycles = 8739
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "scan due, both off, start 25400"
+returned = true
+cycles = 1681
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "no scan due, both on, start 25400"
+returned = true
+cycles = 1581
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 13"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "no scan due, both off, start 25400"
+returned = true
+cycles = 1581
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 13"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"

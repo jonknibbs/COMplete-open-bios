@@ -858,7 +858,10 @@ vector:
    whose state is 1 (running) counts down by 1. When timer *n* (0-6) reaches 0 the BIOS posts
    event `90 + n` and frees the timer (state 0); if the queue is full it leaves the count at 1
    and retries at the next period. When timer 7 reaches 0 no event is posted; the system
-   restarts it at 10 counts and ends any `5E` wait (3.2).
+   restarts it at 10 counts, then ends any `5E` wait or, with no wait pending, blinks the
+   cursor if it is on (3.2, "Timer 7's expiry"). This makes that tick about **385 cycles**
+   longer than a count that does not expire, more with a blink; it comes after the same
+   tick's `90`-`96` posts (timers are taken in order 0-7).
 5. **Tick hook**: if `0169` bit 0 or bit 4 is set, call the routine at `[01AC]` (by default the
    BIOS tone sequencer, used by services `48`/`49`). When step 2 skipped the timers, the hook
    still runs if `00BC` bit 4 is set.
@@ -887,8 +890,46 @@ counter, timers and key-scan flag run about 14% fast for the duration.
 
 Eight timers at `0150-0167` (1.6). Timers 0-6 are for carts (services `31`, `32`, `50`, `51`);
 timer 7 is the system's: it runs from service `00` on as a free-running 10-count (about 0.49 s)
-period with no visible effect, and services `52`, `5D` and `5E` restart it (section 5). One
-count is 10 system ticks (49.2 ms, about 2.94 frames).
+period, and services `52`, `5D` and `5E` restart it (section 5). One count is 10 system ticks
+(49.2 ms, about 2.94 frames).
+
+**Timer 7's expiry** (spec room, 2026-12-16; measured under the console's BIOS). While timer 7
+is running (state 1 at `0165`), it expires on the 10th count step after its last restart
+(`00`, `52`, `5D`, or its own previous expiry; after `5E`, the step its count runs out), so
+once every 100 ticks (about 0.49 s) when nothing restarts it. Count steps are the ticks on
+which `00B4` runs out (3.1 step 4), so which tick that is follows `00B4` as well as the count
+at `0166-0167`. On the expiring tick, in this order:
+
+1. Timer 7 is restarted: state 1, count 10.
+2. If a `5E` wait is pending (`0201` non-zero), `0201` is cleared and the wait ends (the `5E`
+   entry). Nothing else happens (no blink on that expiry).
+3. Otherwise, if the cursor is on (`009D` bit 5 set), the cursor **blinks exactly as service
+   `5A` would** at that moment (section 6, Text, "Cursor"): bit 6 is toggled; when it becomes
+   set the cell under the text cursor is saved and the cursor glyph drawn, when it becomes clear
+   the cell is restored. It uses the text cursor, font, page and colours as they stand when
+   the tick is taken. With the cursor off (bit 5 clear) nothing is drawn and `009D` is not
+   changed.
+
+So a cart that turns the cursor on with `0D` and never calls `5A` still sees it blink, at
+0.49 s per phase, in step with timer 7 (a cart that also calls `5A` adds its own toggles).
+
+**Timing**: the expiring tick is longer than the same tick with timer 7 counting without
+expiring by **385 cycles** when there is no wait and the cursor is off (the common case).
+With the cursor on, the blink adds on top of that (measured with the font and cell the menu
+leaves at a cart's launch): **+1,574** when it draws a block cursor (bit 7 clear), **+1,331**
+an underscore cursor (bit 7 set), **+521** when it restores the cell. The `5E`-ending case is
+not measured. These cycles are part of whatever the tick interrupted, so a service call (a
+waiting `2F`, for instance) that the expiring tick lands in or ends is 385 cycles longer.
+
+*Black-box note* (the build room's `2f-*` probes): the probe runner's starting state has
+timer 7 running with count 1 (`0165-0167 = 01 00 01`, `00B4 = 0A`). A case that writes
+`00B4 = 01` makes the first tick a count step, and that step is timer 7's expiry: this is the
+"first tick about 384 cycles long" seen when a setup call syncs on a timer of count 1. Syncing
+on count 2 lands 10 ticks later, after the restart, and the measured call's own tick then
+finds timer 7 at 9 or 8. It is not specific to the first tick or to launch; it recurs every 10
+count steps. Under another BIOS the probe start has timer 7 at whatever count that BIOS left,
+so to compare the two a probe should set `0165-0167` itself (for example `01 00 0A` to keep
+the expiry out of the next 10 count steps, or `01 00 01` to put it on the next one).
 
 ### 3.3 Real-time clock (clock timer)
 
@@ -1462,6 +1503,12 @@ either waits for one or returns 0, depending on the input mode (`30`).
   (both scans on), then a queued event returned: **8,499** (probe 8,544). In wait mode, each
   pass that finds the queue empty before the returning one adds **61** cycles to these (plus
   any halt), handlers excluded.
+  Handlers included, a call that a tick interrupts or that a tick ends is longer by that
+  tick's own cost (3.1), which varies by tick; in particular a tick on which system timer 7
+  expires is **385 cycles** longer than its neighbours (more if the cursor is on; 3.2,
+  "Timer 7's expiry"). That expiry, not anything about the first tick of a run, is what makes
+  a waiting `2F` that ends on the first count step of the probe runner's start state about
+  384 cycles longer.
 - **Errors**: none.
 
 ### `4C` Save record
@@ -2224,7 +2271,9 @@ Timing: about 975 cycles for `15` (Internet cart), DMA instant.
 
 #### Cursor (`0D`, `0E`, `5A`, `67`, `68`)
 
-The cursor is a blinking glyph the **cart** blinks by calling `5A` periodically. The BIOS saves
+The cursor is a blinking glyph. The **cart** can blink it by calling `5A`, and the **system
+tick also blinks it by itself**, as `5A` would, each time system timer 7 expires (about every
+0.49 s) while the cursor is on and no `5E` wait is pending (3.2, "Timer 7's expiry"). The BIOS saves
 the cell under the cursor in a **save area on page 1**: columns `168 .. 168+w-1`, rows
 `128 .. 128+h-1` (the current font's cell size). A cart that draws on page 1 there loses that
 area to the cursor.
