@@ -1094,7 +1094,10 @@ The scan runs only inside service `2F`, only when a scan is due (every 4 ticks, 
 `00BD` bit 0) and the buttons (unless `00BD` bit 1) and takes the **first** pressed position in
 this order: touch columns 0-12 (each from row 0), then Up, Down, Left, Right, Menu, Pause,
 Sound, A, B, C, then Power, D. A position counts only if at least two of three quick reads of
-it agree. Then:
+it agree. A scan that falls due with the same tick as a timer event does not always come
+before that event: a tick taken between `2F`'s "scan due" test and its queue read returns the
+event at once and leaves the scan for the next `2F` call (`2F` entry, "A tick between the
+test and the read"). Then:
 
 - **Nothing pressed**: forget the last key (`00B7 = 0`). No release events exist.
 - **Same position as the last scan**: no event, unless auto-repeat is on (`00BD` bit 4) and the
@@ -1389,6 +1392,57 @@ either waits for one or returns 0, depending on the input mode (`30`).
      else halt with only Timer1 and the clock timer enabled (`IE0 = 00`, `IE1 = 50`), restore
      `IE0`, `IR0`, `IE1`, `IR1` to their values before the halt, and loop back to step 1. So in
      wait mode a key can arrive no sooner than the next due scan.
+- **Interrupts**: `2F` never masks interrupts. They stay as the caller had them (enabled, for
+  carts) across the "scan due" test of step 1, the queue read of step 2 and everything
+  between; only the halt of step 4 changes `IE0`/`IE1`. A tick can therefore be taken between
+  the test and the read, and nothing re-checks "scan due" before the read.
+- **A tick between the test and the read** (spec room, 2026-12-16). The system tick can, in
+  one interrupt, set "scan due" (every 4th tick) and post an event (a software timer's `90`-`96`,
+  3.1). What the cart gets depends only on where in the call that tick's interrupt is taken.
+  Positions are cycles from the gate's entry (1.1: the first cycle after the stub's jump lands
+  on `20F1`), interrupt handlers excluded; the `conform` probes' `cycles` count 45 more (a plain
+  no-wait call with nothing due is 241 here, 286 there). Interrupts are taken between
+  instructions; the instruction edges inside the window are at 149 and 159.
+  - **No-wait mode**, nothing queued before:
+    - taken at or before 143 (the start of the test; a request pending by then): the scan runs
+      first, then the event is returned. `00BD` bit 3 clear on return.
+    - **taken at 149 or 159** (a request becoming pending after 143 and by 159, a 16-cycle
+      window): the event is **returned at once, without the scan**; `00BD` bit 3 is still set
+      on return (and `r2`-`r7` are as in the "no scan ran" row), so the scan runs at the start
+      of the next `2F` call.
+    - taken at 168 or at any later edge before the call returns (it returns at 241): the call
+      returns `r0 = r1 = 0` (the queue had already been seen empty), bit 3 set and the event
+      left queued; the next call scans, then returns it.
+    - after the call: the next call scans, then returns it.
+  - **Wait mode while a sample plays** (no halt): the first pass has the same positions as
+    no-wait mode up to the read. A pass that finds the queue empty goes on to the mode and
+    sample tests and starts the next pass with the same test; passes repeat every **61 cycles**
+    (pass *k* = 0, 1, 2, ... has its test starting at 143 + 61*k*). In every pass the window is
+    the same: an interrupt taken at 149 + 61*k* or 159 + 61*k* returns the event at once
+    without the scan (bit 3 still set on return); one taken anywhere else in the pass is
+    followed by the next pass's test, so the scan runs first, then the event is returned.
+    Because the tick comes with one of the sample player's interrupts (3.1, about every 230
+    cycles), where it falls in the pass is set by that rhythm against the pass rather than by
+    when the call started: probe `2f-race` (one sample, 50 starts 8 cycles apart) never hit
+    the window, while Williams Arcade Classics under the console's BIOS (launch tap
+    `1200:30:40:60`, frames 1700-2088) got 2 of its 10 timer `90` events at once, the scan
+    still due (frames about 1832 and 1951), and the other 8 after the scan, about 20,000
+    cycles later.
+  - **Wait mode, no sample playing**: the first pass, before any halt, has the same window
+    (149, 159: event at once, scan still due). A tick taken after the read (168) and before
+    the halt (about 250) does not stop the halt: the call halts with the event queued and
+    comes back only after the next Timer1 or clock-timer interrupt ends the halt (up to one
+    tick, 27,180 cycles, later), and that pass scans first, then returns the event. A tick that
+    ends a halt is taken before the next pass's test, so after a halt the scan always runs
+    first.
+  - A BIOS that re-checks "scan due" with interrupts masked before the read, or masks across
+    the test and the read, never returns such an event at once and so differs from the
+    console in the window.
+  - Black-box agreement: probe `2f-race-nowait` (no-wait, starts 29 cycles apart) shows all four
+    outcomes, in this order as the start moves later against the tick: `r0 = 0` with the event
+    left (1,218 probe cycles, the 932-cycle tick handler included), the event at once (1,244),
+    scan then event (9,476 with the handler, 8,544 when the tick came before the call), then a
+    plain 286 when the tick lands after the call. The edges above fit all of its starts.
 - **Hardware registers**: during a scan, the input mux (`P1`, `P2`, `P3` bit 4) is driven
   column by column and left at `P1 = P2 = FF`, `P3` bit 4 set. `IE0/IE1/IR0/IR1` as above.
 - **RAM**: queue pointers, `00B6`, `00B7`, `00BD`, `017F`; `012F` on a posted key.
@@ -1402,6 +1456,12 @@ either waits for one or returns 0, depending on the input mode (`30`).
   4 ticks). Returning a queued event: about 270-290 cycles when no scan is due. A scan that
   stops at a held position reads fewer columns (conform, console BIOS: Up held, no event,
   7,989 cycles; A newly pressed, event posted and returned, 8,416 cycles).
+  From the gate's entry, handlers excluded (spec room, 2026-12-16; add 45 for the probes'
+  count): no-wait, nothing due, queue empty: **241**; a queued event returned with no scan
+  (including one posted by a tick in the window above): **267**; a scan with nothing pressed
+  (both scans on), then a queued event returned: **8,499** (probe 8,544). In wait mode, each
+  pass that finds the queue empty before the returning one adds **61** cycles to these (plus
+  any halt), handlers excluded.
 - **Errors**: none.
 
 ### `4C` Save record
@@ -3337,48 +3397,6 @@ above and removes them.)
   set by the click and the scan, not the passes), so they cannot measure it. How many cycles
   does one pass take on the console, with nothing queued and with a key event to drop? The
   open BIOS's passes are not padded until this is known.
-- **Events, `2F`: a due scan and a tick-posted event in the same tick** (build room,
-  2026-12-11): the system tick can, in one interrupt, set "key scan due" (`00BD` bit 3, every
-  4th tick) and post an event (e.g. a software timer's `90`). Is the due scan always run before
-  that event is returned from `2F`, wherever in the `2F` call the tick lands, (a) in wait mode,
-  both while a sample plays (no halt) and after a halt, and (b) in no-wait mode? Does the
-  console read "scan due" and the queue as one step with interrupts masked, so that a tick
-  landing between the two cannot be seen? And what does `2F` cost when it scans first and then
-  returns such an event? Why: under the open BIOS, Williams Arcade Classics sometimes gets its
-  timer event about 22,700 cycles early with the scan still pending; under the console's BIOS
-  the event comes after the scan.
-  What the entry already gives: steps 1-4 of `2F` put the due-scan check before the queue read
-  on every pass, and after each halt the wait loops back to step 1, so a tick that ends a halt
-  is followed by the scan before its event is returned. Still open: a tick landing after the
-  step-1 check and before the step-2 read (no-wait mode, and wait mode while a sample plays),
-  whether interrupts are masked across the two, and the cost. A spec-room run on 2026-12-11
-  could not answer it: the kernel disassembly, dumps and traces were refused by the permission
-  system, and `bios-map.md` does not cover it. A black-box probe would settle the observable
-  part: a cart calling `2F` in no-wait mode in a tight loop with a software timer set to expire
-  on a 4th tick (and the same with a sample playing in wait mode), recording whether the timer
-  event is ever returned while `00BD` bit 3 is still set, and timing that call.
-  Black-box result (build room, 2026-12-12, probe `2f-race`): wait mode with a sample playing,
-  the next tick both a 4th and a timer 0 expiry, the call started at 14 different points 29
-  cycles apart (counted from the sample's start under each BIOS): the console returned `90`
-  after the scan every time (`00BD` bit 3 clear, about 102,640 cycles from the call, the scan
-  included); so does the open BIOS. No start that returns the event first was found.
-  Black-box result (build room, 2026-12-12, probe `2f-race-nowait`): no-wait mode, both scans
-  on, no sample, the call started in 29-cycle steps after a wait-mode `2F` that ends on a tick.
-  When the tick lands before the call or early in it (the latest starts), the console scans,
-  then returns `90` (about 8,544 and 9,476 cycles). At one start the console returned `90` with `00BD` bit 3
-  still set and no scan (1,244 cycles): a tick landing in that one window of the call returns
-  its event at once, and the scan waits for the next call. When the tick lands
-  later in the call (the two starts just before) it returned nothing (`r0 = r1 = 0`, bit 3
-  set, `90` queued; 1,218 cycles), and when it lands after the call, the plain 286. So in no-wait mode a tick between the test and the read is not
-  re-checked. The same probe's setup shows the wait-mode return after a halt comes 348 cycles
-  later after the tick under the console's BIOS than the open BIOS had.
-
-  The open BIOS (build room, 2026-12-11, kept 2026-12-12) tests "scan due" once more with
-  interrupts masked just before the queue read when no scan ran on that pass, and scans first if
-  it is set (unless scans are held off, `00BD` bit 6), in both modes; a tick during the scan
-  itself is not re-checked. Reading the queue without that test in no-wait mode was tried: its
-  window fell one 29-cycle step from the console's, and Indy 500's smoke run then left the
-  console's (it matched before), while Williams Arcade Classics did not move.
 - **Gate, the exact edges of the dispatch window** (spec room, 2026-12-16): 1.1 "The gate is
   not re-entrant" now answers the 2026-12-12 question (the window exists under the console's
   BIOS; the interrupted call runs the handler's service). Its cycle edges (about 36-62 cycles

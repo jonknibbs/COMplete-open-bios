@@ -1,8 +1,8 @@
 # A full open BIOS: plan
 
 Status (2026-12-16): phases 0-8 are built, on `main`. Phases 0-6 are done; 7's done-when
-holds in a scenario and needs a hand check; 8 is partly done. All 50 scenarios pass under
-ours (42 cart scenarios, 8 open ones), and the 42 cart scenarios pass under the console's BIOS too.
+holds in a scenario and needs a hand check; 8 is partly done. All 51 scenarios pass under
+ours (42 cart scenarios, 9 open ones), and the 42 cart scenarios pass under the console's BIOS too.
 The ten spec questions
 answered on 2026-12-10 are built in (phase 1). Section 5 has each phase's status and the open
 items. The plan moved here from the emulator repo (COMplete) so
@@ -441,8 +441,10 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
   downloads, hangs up, and checks the lines, what was stored and the ranking. Scenarios in
   `tests/scenarios/open/` cover Mines and High scores (`apps-high-scores-mines`), the Terminal's
   log-in answer (`terminal-login`) and the greeting with your name (`name-greeting`). Online
-  scores have no scenario in `tests/scenarios` yet, so the done-when is not confirmed for every
-  feature. Not started: the clock and alarm, a calculator, notes, and the other homebrew
+  scores have one (`online-scores-no-service`, 2026-12-16): under the emulator's mock service,
+  which doesn't speak our protocol, it checks the dial, the hello, the "No score service
+  there" screen, the hang-up bytes and the way back; the protocol itself is `online test`'s.
+  Every built feature now has a test. Not started: the clock and alarm, a calculator, notes, and the other homebrew
   services (the UART ring buffer, a sound mixer, sprite helpers, a text window).
 
 Open items:
