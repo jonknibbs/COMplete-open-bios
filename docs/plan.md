@@ -319,7 +319,35 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
     from the console's: Williams did not move (fully apart at about 3145 before and after) and
     Indy 500's smoke run left the console's, so it was reverted. Kept: the wait-mode return
     after a halt now takes the console's 348 cycles more (the probe's sync; no smoke final
-    frame changed). The idle tick (scratch probes, 2026-12-12): 2F waiting for timers of 1-50 counts
+    frame changed). Rebuilt (2026-12-16, from the spec room's `2F` "Interrupts" and "A tick
+    between the test and the read"): `2F` never masks interrupts and does not re-check "scan
+    due" before the queue read, so the window is the console's: positions from the gate's
+    entry, the test at 143, the read edges 149 and 159 (a 16-cycle window), and a wait pass
+    with a sample of 61 cycles (built from a 6-cycle test, an 8-cycle read, a nop, the 9-cycle
+    compare, the exits, two 5-cycle compares, two nops and a jump). The 348-cycle pad after a halt is now a
+    400-cycle one (plus 4), since the path through the loop to the event is shorter (no stack
+    pushes, no re-check). The first version of the pass was 56 cycles, not 61 (`cmpw` costs 9
+    in gc-core, not 14; found in review, 2026-12-16): fixed, and the new probe `2f-pass` (wait
+    mode, sample flag set, a timer a few hundred cycles into the call, 124 starts one apart)
+    pins it: the returned cycles step by 61 as under the console, 1,562, 1,501, 1,440, ours
+    14 (0.9%) lower. With the true pass, the test position that fits all of `2f-pass`,
+    `2f-race`, `2f-race-nowait` and `2f-race-wait` is 44 cycles of delay before the test
+    (`GET_PRE`), with `SCAN_NONE` 6 and 4 cycles after a wake. The cost of that is that no-scan
+    calls are within 0.3-1.3% and the scans with touch off 1.0-1.5% over (probe `2f` now has
+    a 1.5% budget; B held, touch off is the worst, +14 on 951). Probes `2f-race-nowait` (now
+    with the edges of its three zones: starts 25240/41, 25298/99, 25319, 25326-29) and
+    `2f-race` pass, and the new `2f-race-wait` (wait mode, no sample, 90 starts two apart)
+    matches the console's outcome at every start: window, the tail zone that still halts, and
+    scan first. Its cycles match within 1.2% except the starts where the tick lands after the
+    halt began (+389, 4.1%): the time from wake to return in a call whose scan is due is about
+    400 cycles longer under ours there, as the 415-470 note above (the sync's and the call's
+    paths cannot both be fitted with one pad); that probe's budget is 5%. `2f-race` passes
+    only at test positions where the window phase happens to miss: its outcome depends on
+    where our sample interrupts fall against the passes, which the pass length alone does not
+    fix. Noise floor after it (2026-12-16): every cart within on frames; Williams' pace is
+    flagged again (9.3 flips/s, apart at 3240): in smoke's idle run Defender's ship dies about
+    3150 and the cart goes back to its title (our screens), the luck the user accepted for
+    phase 5. Smoke re-blessed. The idle tick (scratch probes, 2026-12-12): 2F waiting for timers of 1-50 counts
     (up to about 500 ticks) keeps the tick grid exactly under both BIOSes (27,179.1 cycles a
     tick); the only steps are timer 7's restarts (+385, every 10 counts), whose phase the
     probes inherit from each BIOS's own boot. `34` mode 0 or 2 restarts Timer1 under both
@@ -444,7 +472,7 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
   scores have one (`online-scores-no-service`, 2026-12-16): under the emulator's mock service,
   which doesn't speak our protocol, it checks the dial, the hello, the "No score service
   there" screen, the hang-up bytes and the way back; the protocol itself is `online test`'s.
-  Every built feature now has a test. Not started: the clock and alarm, a calculator, notes, and the other homebrew
+  Every built feature now has a test. Not started: the clock, a calculator, notes, and the other homebrew
   services (the UART ring buffer, a sound mixer, sprite helpers, a text window).
 
 Open items:
@@ -537,7 +565,7 @@ Ideas, in rough order of value:
    online plan wants (the emulator repo's `docs/online-plan.md`, section 7), a sound mixer, sprite helpers, a text
    window. Studio games use them only when they declare they need the open BIOS, so they
    still run on a stock console.
-7. **Apps**, later and optional: a clock and alarm, a calculator, notes, a small game. New
+7. **Apps**, later and optional: a clock, a calculator, notes, a small game (an alarm was dropped, 2026-12-16). New
    designs, not copies of Tiger's apps.
 
 Status (2026-12-11): the start screen (cart title and progress bar), the menu with saves (3),
@@ -545,7 +573,7 @@ settings with key click (4), a test screen with a link loopback (5), and the ext
 services `85`-`89` (6) are in. Our own art is drawn for the Lights Out screen (2). Apps (7):
 the apps screen, Mines (top 5), High scores with online scores, and Terminal are in. Settings
 has your name (kept in battery RAM, `FFE6-FFEF`), which the power-on greeting and the Terminal's
-log-in answer use. The clock and alarm, the calculator and notes are not started.
+log-in answer use. The clock, the calculator and notes are not started.
 
 It should run on real hardware too: no emulator-only hooks. Few people will reflash a
 console's kernel ROM, but a hardware-honest BIOS keeps the emulator honest.

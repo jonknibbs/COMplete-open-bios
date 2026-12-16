@@ -131,50 +131,56 @@ queue_has:
 ; ---------------------------------------------------------------- 2F get event
 ; r0 = event, r1 = parameter, or 0 0 in no-wait mode with nothing queued. r8-r15 kept; r2-r7
 ; as the spec's 2F table gives them (kept if no scan ran; r2, r3 kept when an event returns).
+GET_PRE = 4
+GET_PRE_NOPS = 2
+GET_WAKE = 40
+GET_WNOPS = 2
+GET_WNOPS2 = 0
 svc_get_event:
         pushw rr2               ; the caller's r2, r3: back when an event is returned
-.again: bbc INPUT_FLAGS, #3, .pad
-        bbs INPUT_FLAGS, #6, .pad
+        pushw rr8
+        mov r0, #GET_PRE        ; (r0 is free until the return) timing parity: the "scan due"
+.pre:   dbnz r0, .pre           ;   test starts 143 cycles after the gate's entry (spec 2F,
+        nops GET_PRE_NOPS       ;   "a tick between the test and the read")
+.again: bbs INPUT_FLAGS, #3, .due       ; interrupts stay as the caller had them from here to the
+        movw rr8, QUEUE_READ            ;   halt (spec 2F): a tick between this test and the
+        nop                             ;   queue read below posts its event without the scan.
+.cmp:   cmpw rr8, QUEUE_WRITE           ;   The test, the read and a nop are 16 cycles: the
+        br nz, .got                     ;   console's window (149 and 159, spec 2F)
+        bbs INPUT_FLAGS, #2, .nonez
+        bbc SYS_FLAGS, #0, .halt        ; no sample: wait for Timer1 or the clock
+        cmp r0, r0              ; a wait pass, with a sample playing, is 61 cycles from one test
+        cmp r0, r0              ;   to the next, as the console's (spec 2F, wait mode): test 6,
+        nop                     ;   read 8, nop 2, compare 9, branch 4, two flag tests 12,
+        nop                     ;   jump 6, and these two compares (5 each) and two nops
+        jmp .again              ;   (2 each) are the other 24
+.lock:  movw rr8, QUEUE_READ    ; the touch lock-out is running: no scan
+        br .cmp
+.due:   bbs INPUT_FLAGS, #6, .lock
         bclr INPUT_FLAGS, #3
         call key_scan_rr0
-        pushw rr8
-        push PS1
-        di
-        br .read
-.pad:   cyc 12                  ; timing parity (conformance/2f): no scan
-        pushw rr8
-        push PS1
-        di
-        bbs INPUT_FLAGS, #3, .late      ; a tick since the test: its scan comes first (spec 6,
-.read:  movw rr8, QUEUE_READ            ;   2F: the due scan before the queue)
+        movw rr8, QUEUE_READ
         cmpw rr8, QUEUE_WRITE
         br z, .empty
-        mov r0, (rr8)+
+.got:   mov r0, (rr8)+
         mov r1, (rr8)+
         cmpw rr8, #QUEUE_END    ; carry comes back set, unless the read pointer wrapped
         br nz, .s
         cyc 17
         movw rr8, #QUEUE
         movw QUEUE_READ, rr8
-        pop PS1
         popw rr8
         popw rr2
         cmp r0, r0              ; zero set, carry clear, as the console leaves them on a wrap
         ret
 .s:     movw QUEUE_READ, rr8
-        pop PS1
         popw rr8
         popw rr2
         setc
         ret
-.late:  bbs INPUT_FLAGS, #6, .read      ; (unless scans are held off)
-        pop PS1
-        popw rr8
-        br .again
-.empty: pop PS1
-        popw rr8
-        bbs INPUT_FLAGS, #2, .none
-        bbs SYS_FLAGS, #0, .again       ; a sample plays: no halt
+.empty: bbs INPUT_FLAGS, #2, .none
+        bbs SYS_FLAGS, #0, .again
+.halt:
         push PS1                ; wait for Timer1 or the clock
         push IE0
         push IE1
@@ -190,10 +196,15 @@ svc_get_event:
         pop IE1
         pop IE0
         pop PS1
-        cyc 348                 ; timing parity: after the halt, the event comes back 348 cycles
-                                ;   later on the console (probe 2f-race-nowait, its sync call)
+        mov r0, #GET_WAKE       ; timing parity: after the halt, the event comes back this many
+.wake:  dbnz r0, .wake          ;   tens of cycles later (probes 2f-race-nowait, 2f-race-wait)
+        nops GET_WNOPS          ; 2 cycles each: the sync call's scan with both off is shorter
+        nops GET_WNOPS2         ;   than it was when this pad was fitted
         jmp .again
-.none:  popw rr0                ; drop the saved r2, r3: they stay as the scan left them
+.nonez: nop                     ; timing parity (the no-wait return with nothing queued)
+        nop
+.none:  popw rr8
+        popw rr0                ; drop the saved r2, r3: they stay as the scan left them
         clr r0
         clr r1
         cmp r0, #0              ; no event: zero set, carry clear (spec 6, 2F)
@@ -202,7 +213,8 @@ svc_get_event:
 ; ---------------------------------------------------------------- the key scan (spec 4.3)
 ; Find the first pressed position, then post it if it is new (or repeats). r2-r7 as
 ; scan_matrix leaves them; r0, r1 kept (key_scan) or changed (key_scan_rr0, for 2F).
-SCAN_NONE = 22                  ; key scan timing (conformance/2f): both off
+SCAN_NONE = 6                   ; key scan timing (conformance/2f): both off. Fitted to 2F; it is
+                                ;   also the cost of popup_pass's key_scan (sysfar.s) with both off
 SCAN_TOUCH_COL = 88             ;   each touch column
 SCAN_TOUCH_END = 10             ;   all 13 touch columns read, none pressed
 SCAN_BOTH = 8                   ;   both read, nothing pressed: more
@@ -213,8 +225,8 @@ SCAN_POWER = 0
 SCAN_HIGH = 16                  ;   found in lines 8-9
 SCAN_COL14 = 151                ;   column 14 read, nothing pressed in it
 SCAN_TOUCH_BTN = 161            ;   touch read, then the buttons
-SCAN_HELD = 3                    ;   the same position as the last scan
-SCAN_NEW = 34                   ;   a new position
+SCAN_HELD = 0                    ;   the same position as the last scan
+SCAN_NEW = 30                   ;   a new position
 key_scan:
         pushw rr0
         call key_scan_rr0

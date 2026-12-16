@@ -1,0 +1,552 @@
+service = 0x2F
+note = "Get event in wait mode with no sample playing (it halts), the same race as 2f-race-nowait: the next tick is both a 4th (key scan due) and a 1st software-timer count. A setup call first syncs to a tick. The measured call starts cycles_before later, two cycles apart across the window: a tick between the due-scan test and the queue read returns the event at once with the scan still due (00BD bit 3 set); a tick after the read and before the halt still halts and comes back a tick later, after the scan; spec 2F, 'Wait mode, no sample playing'"
+watch = ["0130-014F", "0150-0152", "00B4-00BD"]
+ignore_carry = true
+# The lengths tell where the tick landed (a halt or not: about 27,000 cycles apart). The cases where the call halts and wakes after the scan is due run 1-4% longer here (about 400 cycles: docs/plan.md phase 5), so the budget is 5%.
+# Known: where the tick lands after the halt began (starts 25200-25210) ours runs +389 cycles (+4.0%), and +411..415 (+1.2%)
+# where it lands before the halt; GET_WAKE is fitted to the sync call, not to this path (docs/plan.md phase 5).
+cycles_within = 5.0
+
+
+
+
+[[case]]
+name = "start 25200"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25200
+
+[[case]]
+name = "start 25202"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25202
+
+[[case]]
+name = "start 25204"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25204
+
+[[case]]
+name = "start 25206"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25206
+
+[[case]]
+name = "start 25208"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25208
+
+[[case]]
+name = "start 25210"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25210
+
+[[case]]
+name = "start 25212"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25212
+
+[[case]]
+name = "start 25214"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25214
+
+[[case]]
+name = "start 25216"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25216
+
+[[case]]
+name = "start 25218"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25218
+
+[[case]]
+name = "start 25220"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25220
+
+[[case]]
+name = "start 25222"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25222
+
+[[case]]
+name = "start 25224"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25224
+
+[[case]]
+name = "start 25226"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25226
+
+[[case]]
+name = "start 25228"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25228
+
+[[case]]
+name = "start 25230"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25230
+
+[[case]]
+name = "start 25232"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25232
+
+[[case]]
+name = "start 25234"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25234
+
+[[case]]
+name = "start 25236"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25236
+
+[[case]]
+name = "start 25238"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25238
+
+[[case]]
+name = "start 25240"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25240
+
+[[case]]
+name = "start 25242"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25242
+
+[[case]]
+name = "start 25244"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25244
+
+[[case]]
+name = "start 25246"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25246
+
+[[case]]
+name = "start 25248"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25248
+
+[[case]]
+name = "start 25250"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25250
+
+[[case]]
+name = "start 25252"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25252
+
+[[case]]
+name = "start 25254"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25254
+
+[[case]]
+name = "start 25256"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25256
+
+[[case]]
+name = "start 25258"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25258
+
+[[case]]
+name = "start 25260"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25260
+
+[[case]]
+name = "start 25262"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25262
+
+[[case]]
+name = "start 25264"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25264
+
+[[case]]
+name = "start 25266"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25266
+
+[[case]]
+name = "start 25268"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25268
+
+[[case]]
+name = "start 25270"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25270
+
+[[case]]
+name = "start 25272"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25272
+
+[[case]]
+name = "start 25274"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25274
+
+[[case]]
+name = "start 25276"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25276
+
+[[case]]
+name = "start 25278"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25278
+
+[[case]]
+name = "start 25280"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25280
+
+[[case]]
+name = "start 25282"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25282
+
+[[case]]
+name = "start 25284"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25284
+
+[[case]]
+name = "start 25286"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25286
+
+[[case]]
+name = "start 25288"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25288
+
+[[case]]
+name = "start 25290"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25290
+
+[[case]]
+name = "start 25292"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25292
+
+[[case]]
+name = "start 25294"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25294
+
+[[case]]
+name = "start 25296"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25296
+
+[[case]]
+name = "start 25298"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25298
+
+[[case]]
+name = "start 25300"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25300
+
+[[case]]
+name = "start 25302"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25302
+
+[[case]]
+name = "start 25304"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25304
+
+[[case]]
+name = "start 25306"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25306
+
+[[case]]
+name = "start 25308"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25308
+
+[[case]]
+name = "start 25310"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25310
+
+[[case]]
+name = "start 25312"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25312
+
+[[case]]
+name = "start 25314"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25314
+
+[[case]]
+name = "start 25316"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25316
+
+[[case]]
+name = "start 25318"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25318
+
+[[case]]
+name = "start 25320"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25320
+
+[[case]]
+name = "start 25322"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25322
+
+[[case]]
+name = "start 25324"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25324
+
+[[case]]
+name = "start 25326"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25326
+
+[[case]]
+name = "start 25328"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25328
+
+[[case]]
+name = "start 25330"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25330
+
+[[case]]
+name = "start 25332"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25332
+
+[[case]]
+name = "start 25334"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25334
+
+[[case]]
+name = "start 25336"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25336
+
+[[case]]
+name = "start 25338"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25338
+
+[[case]]
+name = "start 25340"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25340
+
+[[case]]
+name = "start 25342"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25342
+
+[[case]]
+name = "start 25344"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25344
+
+[[case]]
+name = "start 25346"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25346
+
+[[case]]
+name = "start 25348"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25348
+
+[[case]]
+name = "start 25350"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25350
+
+[[case]]
+name = "start 25352"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25352
+
+[[case]]
+name = "start 25354"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25354
+
+[[case]]
+name = "start 25356"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25356
+
+[[case]]
+name = "start 25358"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25358
+
+[[case]]
+name = "start 25360"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25360
+
+[[case]]
+name = "start 25362"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25362
+
+[[case]]
+name = "start 25364"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25364
+
+[[case]]
+name = "start 25366"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25366
+
+[[case]]
+name = "start 25368"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25368
+
+[[case]]
+name = "start 25370"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25370
+
+[[case]]
+name = "start 25372"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25372
+
+[[case]]
+name = "start 25374"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25374
+
+[[case]]
+name = "start 25376"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25376
+
+[[case]]
+name = "start 25378"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [20] } }]
+ram = { "00BD" = [0x00], "0150" = [1, 0, 1], "00B4" = [1], "00B5" = [1] }
+cycles_before = 25378
+

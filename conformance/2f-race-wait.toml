@@ -1,0 +1,2178 @@
+# Service 2F under the console's BIOS, run as a black box by `obios record 2f-race-wait`.
+# Do not edit; record again.
+probe = "2f-race-wait"
+service = "2F"
+
+[[case]]
+name = "start 25200"
+returned = true
+cycles = 9659
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25202"
+returned = true
+cycles = 9659
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25204"
+returned = true
+cycles = 9659
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25206"
+returned = true
+cycles = 9659
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25208"
+returned = true
+cycles = 9659
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25210"
+returned = true
+cycles = 9659
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25212"
+returned = true
+cycles = 36061
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25214"
+returned = true
+cycles = 36061
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25216"
+returned = true
+cycles = 36061
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25218"
+returned = true
+cycles = 36061
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25220"
+returned = true
+cycles = 36061
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25222"
+returned = true
+cycles = 36061
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25224"
+returned = true
+cycles = 36061
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25226"
+returned = true
+cycles = 36061
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25228"
+returned = true
+cycles = 36061
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25230"
+returned = true
+cycles = 36061
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25232"
+returned = true
+cycles = 36061
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25234"
+returned = true
+cycles = 36061
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25236"
+returned = true
+cycles = 36061
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25238"
+returned = true
+cycles = 36061
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25240"
+returned = true
+cycles = 36061
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25242"
+returned = true
+cycles = 36033
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25244"
+returned = true
+cycles = 36033
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25246"
+returned = true
+cycles = 36033
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25248"
+returned = true
+cycles = 36033
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25250"
+returned = true
+cycles = 36033
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25252"
+returned = true
+cycles = 36033
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25254"
+returned = true
+cycles = 36033
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25256"
+returned = true
+cycles = 36033
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25258"
+returned = true
+cycles = 36033
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25260"
+returned = true
+cycles = 36033
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25262"
+returned = true
+cycles = 36033
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25264"
+returned = true
+cycles = 36033
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25266"
+returned = true
+cycles = 36033
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25268"
+returned = true
+cycles = 36033
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25270"
+returned = true
+cycles = 36005
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25272"
+returned = true
+cycles = 36005
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25274"
+returned = true
+cycles = 36005
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25276"
+returned = true
+cycles = 36005
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25278"
+returned = true
+cycles = 36005
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25280"
+returned = true
+cycles = 36005
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25282"
+returned = true
+cycles = 36005
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25284"
+returned = true
+cycles = 36005
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25286"
+returned = true
+cycles = 36005
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25288"
+returned = true
+cycles = 36005
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25290"
+returned = true
+cycles = 36005
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25292"
+returned = true
+cycles = 36005
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25294"
+returned = true
+cycles = 36005
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25296"
+returned = true
+cycles = 36005
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25298"
+returned = true
+cycles = 36005
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "09 03"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25300"
+returned = true
+cycles = 1244
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+00BD = "08"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25302"
+returned = true
+cycles = 1244
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+00BD = "08"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25304"
+returned = true
+cycles = 1244
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+00BD = "08"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25306"
+returned = true
+cycles = 1244
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+00BD = "08"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25308"
+returned = true
+cycles = 1244
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+00BD = "08"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25310"
+returned = true
+cycles = 1244
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+00BD = "08"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25312"
+returned = true
+cycles = 1244
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+00BD = "08"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25314"
+returned = true
+cycles = 1244
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+00BD = "08"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25316"
+returned = true
+cycles = 1244
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+00BD = "08"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25318"
+returned = true
+cycles = 1244
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+00BD = "08"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25320"
+returned = true
+cycles = 1244
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+00BD = "08"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25322"
+returned = true
+cycles = 1244
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+00BD = "08"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25324"
+returned = true
+cycles = 1244
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+00BD = "08"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25326"
+returned = true
+cycles = 1244
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+00BD = "08"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25328"
+returned = true
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25330"
+returned = true
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25332"
+returned = true
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25334"
+returned = true
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25336"
+returned = true
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25338"
+returned = true
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25340"
+returned = true
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25342"
+returned = true
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25344"
+returned = true
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25346"
+returned = true
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25348"
+returned = true
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25350"
+returned = true
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25352"
+returned = true
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25354"
+returned = true
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25356"
+returned = true
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25358"
+returned = true
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25360"
+returned = true
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25362"
+returned = true
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25364"
+returned = true
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25366"
+returned = true
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25368"
+returned = true
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25370"
+returned = true
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25372"
+returned = true
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25374"
+returned = true
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25376"
+returned = true
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+
+[[case]]
+name = "start 25378"
+returned = true
+cycles = 9476
+regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 04"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
