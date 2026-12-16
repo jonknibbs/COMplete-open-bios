@@ -11,6 +11,7 @@ open; see [`docs/plan.md`](docs/plan.md).
 
 | Doc | What it holds |
 |---|---|
+| [`docs/guide.md`](docs/guide.md) | **Start here**: what the open BIOS is, how to use every screen and app (with screenshots), how it works, and how to build and test it. A video tour is in [`docs/media/overview.mp4`](docs/media/overview.mp4) |
 | [`docs/plan.md`](docs/plan.md) | The plan: goals, the law, the clean-room process, the phases and where each stands, open items |
 | [`docs/bios-spec.md`](docs/bios-spec.md) | The behaviour spec the BIOS is built from: conventions, launch state, interrupts, events, every service, open questions |
 | [`docs/extensions.md`](docs/extensions.md) | The open BIOS's own services, `85` and up, for homebrew |
