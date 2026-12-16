@@ -400,6 +400,26 @@ random numbers, number formatting and drawing, and waiting a number of ticks. Ca
 under the original BIOS it returns with nothing changed, so your game can fall back to its own
 code there.
 
+### Starting a cartridge straight away (for emulators and tools)
+
+A tool that runs one game, such as the studio's Play, can skip the intro and the menu. Write
+these 8 bytes at `FFF0` in battery RAM before power-on:
+
+```
+FFF0: 4F 42 01 00 00 00 01 00
+```
+
+That is the settings' mark (`OB`), **Start with** set to slot 1, and the intro off. Every other
+setting keeps its default. The cartridge's start screen shows, and the game runs by frame 250.
+`tests/cold.toml` checks this ("host preset").
+
+### Releases
+
+`tools/release.sh vX.Y.Z` builds the two images, checks their sizes and that a second build
+gives the same bytes, and writes them with `SHA256SUMS` to `out/release/`. With `--publish` it
+also tags the commit and publishes a GitHub release with those files and
+[`release-notes.md`](release-notes.md). Run `tools/test.sh --all` first.
+
 ### Writing an app
 
 Each app has its own 8 KiB kernel bank and runs at `6000-7FFF`, using the menu's drawing and

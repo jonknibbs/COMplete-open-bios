@@ -322,3 +322,14 @@ poke = [{ frame = 150, addr = "0208", bytes = [1, 1, 0x83, 7, 1, 0xFF, 0xFF, 0xF
 [[case.after]]
 frame = 290
 peek = { "1AC" = [0xFF, 0x3D], "1AD" = [0xFF, 0x9C], "169" = [0xFF, 0x00] }
+
+# A host (the studio's Play) presets the settings to start the cart in slot 1 with no intro:
+# FFF0 = 4F 42 01 00 00 00 01 00 (docs/release-notes.md). No menu: the start screen, then the
+# cart runs (ACTIVE_APP = 4) between frames 225 and 250. Under the menu it would stay 0.
+[[case]]
+name = "host preset: straight into the cart in slot 1"
+frames = 300
+ram = { "FFF0" = [0x4F, 0x42, 0x01, 0x00, 0x00, 0x00, 0x01, 0x00] }
+[[case.after]]
+frame = 250
+peek = { "168" = [0xFF, 0x04] }

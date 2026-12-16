@@ -1,0 +1,46 @@
+The COMplete BIOS is an open replacement for the Game.com's built-in software, written from
+scratch under the MIT licence. It runs the original cartridges, as well as homebrew games, and
+needs no dumps of the console's own BIOS. It contains no code, art or sound from the original.
+
+## Files
+
+| File | Size | What it is |
+|---|---|---|
+| `open-internal.bin` | 4 KiB | The small ROM inside the CPU |
+| `open-kernel.bin` | 256 KiB | The main BIOS ROM |
+| `SHA256SUMS` | | Checksums of the two images |
+
+Put both `.bin` files where your emulator looks for the BIOS. COMplete tells them apart by their
+size, so their names don't matter. To build the same bytes yourself, check out this tag and run
+`cargo run --release -p obios -- build`.
+
+## What's in it
+
+- Every service the original cartridges call, matched to the original's results and timing.
+  All 42 cartridge test scenarios pass, as they do under the original BIOS.
+- A new menu showing both slots with each cartridge's icon, a saved-games manager, settings, a
+  test screen, a start-up intro with our own voice, and menu music.
+- Apps: High scores (with online score tables over a modem), Mines, Terminal, Clock, Calculator
+  and Board.
+- New services for homebrew games, numbered `85` and up.
+
+The guide, `docs/guide.md`, covers all of it.
+
+## For emulators and tools: starting a cartridge straight away
+
+To skip the intro and the menu, write these 8 bytes at `FFF0` in battery RAM before power-on.
+They start the cartridge in slot 1 and leave every other setting at its default:
+
+```
+FFF0: 4F 42 01 00 00 00 01 00
+```
+
+The cartridge's start screen shows first, and the game runs by frame 250 after power-on. The
+power-on keeps the original's timing, which games may depend on.
+
+## Known limits
+
+- It has been tried only in an emulator, not on a real console.
+- Wheel of Fortune's title music plays to the end. Under the original BIOS it is usually cut
+  short.
+- Games that print through the BIOS's text services show our font, not the original's.

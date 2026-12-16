@@ -55,6 +55,10 @@ The images are written to **`out/bios/`** in the repo, whatever directory you ru
 
 `out/` is git-ignored. Rebuild after changing anything in `bios/` or `assets/`.
 
+Built images are also published with each
+[GitHub release](https://github.com/jonknibbs/COMplete-open-bios/releases), with their checksums
+(`tools/release.sh` makes them; see [`docs/guide.md`](docs/guide.md#releases)).
+
 To use the images in an emulator, put both `.bin` files in its BIOS or ROM folder. COMplete's
 `gc-cli` tells the two images apart by their size. To run carts under the open BIOS in COMplete,
 use `bash tools/carts.sh` (see [`docs/conformance.md`](docs/conformance.md#carts)).
