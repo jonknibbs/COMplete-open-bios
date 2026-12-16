@@ -29,11 +29,13 @@ there (spec 1.7). Battery bytes from `FEE2` up are the open BIOS's own; see "Bat
 
 | Bank | App | Source |
 |---|---|---|
-| `0E` | High scores, with online scores | `bios/scores.s`, `bios/online.s` |
+| `0E` | High scores, with online scores; and the Board, which shares its link code | `bios/scores.s`, `bios/online.s`, `bios/board.s` |
 | 9 | Mines | `bios/mines.s` |
 | `0F` | Terminal | `bios/term.s` |
 | `11` | Clock | `bios/clock.s` |
 | `10` | Calculator | `bios/calc.s` |
+
+Free banks: `12-15` and `17-1E`. The on-screen keyboard (`bios/keys.s`) is in the shell's bank 3, so any app can call it.
 
 Three things to know when writing an app:
 
@@ -144,7 +146,7 @@ it.
 
 **The protocol.** Lines of printable ASCII. The console ends its lines with CR. The service
 ends its lines with CR, LF or both. Fields are separated by `|`; a `|` in a name or score goes
-as `/`, and a byte outside `20-7E` as `?`. The console reads at most 31 characters of a line.
+as `/`, and a byte outside `20-7E` as `?`. The console reads at most 31 characters of a line. `ERR` counts as an answer only with a space after it (so a modem's `ERROR` isn't one).
 It skips lines that don't start with one of the answers below, so a banner or an echo does no
 harm. It waits up to 10 seconds for each line, and a line starting `NO CARRIER` counts as the
 call dropping.
@@ -171,8 +173,82 @@ score is free text, so the console doesn't rank it. Suggested: rank by the numbe
 digits make, highest first, and Mines lowest first. Keep one row per game and initials, the
 best one. Treat a `PUT` it already has as done.
 
-RAM: `0313-0317` beside High scores' state, the line at `02E0-02FF`, and the rings at the
+RAM: `0313-0319` beside High scores' state, the line at `02E0-02FF`, and the rings at the
 Terminal's addresses (`0240-02DF`).
+
+The link code (`sc_dial`, `sc_off`, `sc_line`, `sc_reply_in`, `sc_fail` and the rest of `bios/online.s`) is
+shared with the Board. `sc_reply_in` takes the table of answers to listen for, so each app has its own.
+
+## Board
+
+A bulletin board over the modem: read what others posted, and post a message of your own. It
+needs a board service at the far end; `crates/online` is one (`cargo run -p online -- test`
+runs the Board against it, end to end). Under the emulator's own mock service the console says
+"No board service there".
+
+**The list.** **A** on the apps screen's Board row dials (as online scores do), says `BOARD 1`,
+and shows the newest four posts: a card for each, with the poster's name and the post's date
+on a shaded band and up to two rows of the text below it, newest first, and "1-4 of 12" under
+them. **Up**/**Down** move the list a post, **Left**/**Right** a screen, and the service is
+asked again each time. **A**, or a touch on the help line, writes a post. **B** and **Menu**
+hang up and go back to the apps; **Power** hangs up and switches off.
+
+**Writing.** A title bar with the count (`12/56`), who is posting (your name from Settings,
+`FFE6`; `---` if none is set), a box for the text (two rows of 28 characters, so a post is at
+most 56) and the on-screen keyboard of the Terminal (`bios/keys.s`). Touch a key, or move
+its highlight with the D-pad and press **A**. **C** deletes, **D** and the **RT** key send,
+**B** goes back to the list without sending (the text is dropped), and **Menu** hangs up and
+leaves. A post of nothing, or only spaces, isn't sent. Only printable ASCII can be typed; a
+`|` goes up as `/`. After a send the list comes back from the top with the new post on it.
+
+**Errors.** Each is a short screen. No answer from the modem, no board service (the hello
+wasn't answered with `OK`), and a line that drops are as in online scores: the console hangs
+up and **B** goes back to the apps. If the service refuses the post (`ERR ...`), a screen
+shows its reason; **B** or **A** goes back to the writing screen with the text still there,
+the line still up.
+
+**The line.** It is kept open from the first screen until the app is left, so posting doesn't
+dial again (a call takes a few seconds). The cost is
+that a service which drops an idle line is noticed only at the next send or read, which then
+says "The line dropped". While writing, the console polls for events as online scores do, and
+drops what the service sends.
+
+**The call and the protocol.** The dial and the hang-up are online scores' (see above). Lines
+are printable ASCII; the console ends its lines with CR, the service ends its own with CR, LF
+or both; the console reads at most 31 characters of a line, skips lines that start with none
+of the answers it wants, and waits up to 10 seconds for each. Fields are separated by `|`.
+
+| Console sends | Service answers |
+|---|---|
+| `BOARD 1` (hello, protocol version 1) | `OK ...` if it speaks it. Anything else, or nothing, and the console gives up |
+| `READ\|nn` (`nn`: two digits, the first post wanted; `00` is the newest) | For each of up to 4 posts, newest first from there, a line `P\|name\|date`, then one or two lines `T\|row`; then `END\|total` (two digits: the posts it holds). `ERR ...` counts as an `END` |
+| `POST\|name\|text` | `OK`, or `ERR reason` |
+| `BYE` | Nothing needed: the console hangs up |
+
+- `name` is 1-10 printable characters, as in Settings (`---` when the player has none).
+- `text` is 1-56 printable characters. The console sends a `|` in it as `/`; a byte outside
+  `20-7E` is sent as `?`. The service should refuse what it can't show: no text, a
+  name or text that is too long, bytes outside `20-7E`.
+- `date` is `YYYY-MM-DD`, the service's day when the post came in (the console's own clock may
+  be unset; ten characters).
+- `row` is a line of the text, at most 28 characters, so that a `T|` line is at most 30. The
+  service breaks the text: at spaces where it can, and at the 28th column where a word is
+  longer or the words would need a third row. The console draws the rows as they come, two at
+  most, and ignores more, and more than 4 posts.
+- Every line the service sends is at most 31 characters, which is all the console keeps.
+
+**What the service decides.** What to keep (`crates/online` keeps the newest 99 in memory, so
+that `total` has two digits), the date, and what to refuse. The console keeps no posts, only the
+list it is drawing.
+
+**RAM.** Nothing beyond the cart RAM an app may use: `0310-0312` (the first post shown, the
+total, the length being typed), `031C` (rows of the post being read), `0330-0368` (the text being
+typed, 57 bytes), the keyboard's `0328-0329`, and the online scores' bytes `0313-0319`, the line
+`02E0-02FF` and the rings `0240-02DF`. Why no more: no post is kept. The list is drawn as it
+arrives, because VRAM can't be read back by the CPU, and the only larger RAM, extended RAM
+`E000-F7FF`, is battery-backed and holds carts' data and the store (spec 1.7), so no app writes it.
+That is also why scrolling asks the service again (a second or two a screen at 2,400 baud).
+Nothing in battery RAM.
 
 ## Mines
 
@@ -265,7 +341,8 @@ moves); other codes are ignored, as are `ESC` sequences such as `ESC ( B`. Param
 
 **Keyboard.** Four rows of 13 keys on the bottom four touch rows: digits, letters, some
 punctuation, **SH** (the next key shifted: capitals and more symbols), **BS** (delete), **RT**
-(Return) and **SP** (space). While it is shown, the screen shows the status bar and the 11
+(Return) and **SP** (space). Its code and tables are `bios/keys.s` (kernel bank 3), shared with the
+Board, which also has a highlight on it that the D-pad moves. While it is shown, the screen shows the status bar and the 11
 terminal rows around the cursor.
 
 **How it works.** The terminal is drawn on VRAM page 1, which is shown while the keyboard is
@@ -273,7 +350,7 @@ hidden. With the keyboard, page 0 is shown: the window is copied onto it from pa
 after each batch of text. The cursor is an underline glyph, drawn only past the text already
 on its row (each row's written length is kept), so taking it away never erases a character.
 
-RAM: the state at `0310-0326`, the row lengths at `0220-0231`, the receive ring (128 bytes) at
+RAM: the state at `0310-0326` (the keyboard's shift and highlight are `KB_SHIFT` and `KB_HI`, `0328-0329`, set in `bios/keys.s`), the row lengths at `0220-0231`, the receive ring (128 bytes) at
 `0240-02BF` and the transmit ring (32 bytes) at `02C0-02DF`. Leaving switches the link off
 and puts it back as a cart expects to find it (spec 2.5): `3D` with nothing enabled, then the
 default rings (`0180`, `0188`, 8 bytes each), `00B1 = 00`, `URTC = 00` and `IE0 = 00`.

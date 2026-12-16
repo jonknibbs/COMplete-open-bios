@@ -349,6 +349,45 @@ menu:   mov MMU4, #3
         call launch_blink
         jmp shell_slot2
 
+; A list's markers: '>' on row r2 of r1 rows (x 4, from y 20, 12 apart), ' ' on the others.
+; draw_markers_at: rows from y r5, r8 apart. Keep every register.
+draw_markers:
+        push r5
+        push r8
+        mov r5, #20
+        mov r8, #12
+        call draw_markers_at
+        pop r8
+        pop r5
+        ret
+draw_markers_at:
+        push r0
+        push r3
+        push r4
+        push r5
+        push r6
+        push r7
+        mov r6, #INK
+        mov r7, #PAPER
+        mov r4, #4
+        clr r3
+.row:   mov r0, #' '
+        cmp r3, r2
+        br nz, .d
+        mov r0, #'>'
+.d:     call draw_char
+        add r5, r8
+        inc r3
+        cmp r3, r1
+        br nz, .row
+        pop r7
+        pop r6
+        pop r5
+        pop r4
+        pop r3
+        pop r0
+        ret
+
 draw_menu:
         movw rr12, #str_title
         call screen
@@ -506,18 +545,29 @@ saves:  call stop_refresh
         br .cancel
 .up:    mov r0, SH_SEL
         cmp r0, #0
-        br z, .cancel
+        br z, .sel
         dec r0
         br .sel
 .down:  mov r0, SH_SEL
         cmp r0, #RECORD_COUNT - 1
-        br z, .cancel
+        br z, .sel
         inc r0
-.sel:   mov SH_SEL, r0
+.sel:   mov SH_SEL, r0          ; a move redraws only the markers (and the help line when a
+        mov r2, r0              ;   question is cancelled), not the screen: no flash
+        mov r1, #RECORD_COUNT
+        call draw_markers
+        mov r0, SH_CONFIRM
+        cmp r0, #0
+        br z, .loop
+        clr r0
+        mov SH_CONFIRM, r0
+        movw rr12, #str_saves_help
+        call help
+        br .loop
 .cancel:
         clr r0
         mov SH_CONFIRM, r0
-        br .draw
+        jmp .draw
 
 ; One line per record: marker, number, id, and the title of an inserted cart with that id.
 ; The last record, when all ten are used, is the one a new game would push out.
@@ -999,7 +1049,7 @@ settings_on:
 .draw:  movw rr12, #str_settings
         call screen
         call draw_settings
-        movw rr12, #str_set_help
+.help:  movw rr12, #str_set_help
         mov r0, SH_ITEM
         cmp r0, #NAME_ROW
         br nz, .h
@@ -1032,8 +1082,16 @@ settings_on:
         cmp r0, #NAME_ROW
         br z, .loop
         inc r0
-.item:  mov SH_ITEM, r0
-        br .draw
+.item:  mov r3, SH_ITEM          ; a move redraws only the markers, and the help line when
+        mov SH_ITEM, r0         ;   it changes (on or off the name row): no flash
+        mov r2, r0
+        mov r1, #NAME_ROW + 1
+        call draw_markers
+        cmp r3, #NAME_ROW
+        br z, .help
+        cmp r0, #NAME_ROW
+        br z, .help
+        br .loop
 .a:     mov r0, SH_ITEM
         cmp r0, #NAME_ROW
         br nz, .loop
@@ -1046,7 +1104,19 @@ settings_on:
         cmp r0, #NAME_ROW
         jmp z, name_edit
         call change_setting
-        jmp .draw
+        mov r3, SH_ITEM         ; clear that row's value and draw the list over itself
+        mult rr2, #12
+        add r3, #20
+        mov r9, r3
+        mov r8, #110
+        mov r10, #90
+        mov r11, #12
+        mov r12, #PAPER
+        call box
+        mov r6, #INK
+        mov r7, #PAPER
+        call draw_settings
+        jmp .loop
 
 ; Add r2 (1 or -1) to the setting in row SH_ITEM, wrapping within its range.
 change_setting:

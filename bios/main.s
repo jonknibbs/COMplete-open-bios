@@ -41,6 +41,7 @@
         .include "store.s"
         .include "carts.s"
         .include "apps.s"
+        .include "keys.s"
         .include "boot.s"       ; power-on only
 
         .bank 4
@@ -63,6 +64,7 @@
         .org $6000
         .include "scores.s"
         .include "online.s"
+        .include "board.s"      ; the Board shares this bank for the link code (online.s)
 
         .bank TERM_BANK         ; apps, at MMU3 (6000-7FFF) while they run (apps.s)
         .org $6000

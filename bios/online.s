@@ -9,6 +9,7 @@ SC_ITEM = SC + 4                ; the game shown: a carts row, or SC_COUNT for M
 SC_LINK = SC + 5                ; 0 off, 1 the link on (modem in command mode), 2 connected
 SC_KEY = SC + 6                 ; the key that ended a wait (B, Menu, Power), 0 if none
 SC_SHOWN = SC + 7               ; rows of the service's list drawn
+SC_ANS = SC + 8                 ; sc_reply_in: the answers it is matching (word)
 SC_LINE = $02E0                 ; a received line: at most 31 characters, then 00
 SC_LINE_MAX = 31
 SC_TX = $02C0                   ; the link's rings (3D), in cart RAM: as the Terminal's
@@ -83,21 +84,23 @@ sc_online:
         inc r0
         mov SC_ITEM, r0
         br .show
-.leave: push r0
-        call sc_off
-        pop r0
-        ret
 ; Something failed (rr12: why), or a wait was ended by a key (SC_KEY).
 .nomodem:
         movw rr12, #str_on_no_modem
-        br .fail
+        jmp sc_fail
 .noserv:
         movw rr12, #str_on_no_service
-        br .fail
+        jmp sc_fail
 .lost:  movw rr12, #str_on_lost
-.fail:  mov r0, SC_KEY
+        jmp sc_fail
+.leave: jmp sc_leave
+
+; A call failed: hang up and show the message at rr12 until B, Menu or Power; r0 = which. If a
+; key ended the wait (SC_KEY), it is hung up and left at once, with r0 = the key.
+sc_fail:
+        mov r0, SC_KEY
         cmp r0, #0
-        br nz, .leave
+        br nz, sc_leave
         call sc_note
         call sc_off
         movw rr12, #str_on_help_back
@@ -112,11 +115,21 @@ sc_online:
         br nz, .wait
 .back:  ret
 
+; Hang up and leave with r0 as it is.
+sc_leave:
+        push r0
+        call sc_off
+        pop r0
+        ret
+
 ; The status line: the string at rr12. Keeps rr12.
 sc_note:
+        mov r5, #SC_NOTE_Y
+; The same on the row at pixel row r5.
+sc_note_at:
         pushw rr12
         mov r8, #0
-        mov r9, #SC_NOTE_Y
+        mov r9, r5
         mov r10, #200
         mov r11, #8
         clr r12
@@ -124,7 +137,6 @@ sc_note:
         popw rr12
         pushw rr12
         mov r4, #20
-        mov r5, #SC_NOTE_Y
         mov r6, #INK
         mov r7, #PAPER
         call draw_string
@@ -365,26 +377,26 @@ sc_is:  pushw rr12
 ; Wait (10 seconds a line) for the service's answer, skipping lines it doesn't start: r0 = 1
 ; OK, 2 ERR, 3 ROW, 4 END. Carry set: none in time, or a key, or the line dropped. Keeps rr2.
 sc_reply:
+        movw rr4, #sc_answers
+; The same with the answers at rr4: zero-terminated strings, ended by one more 00. r0 = the
+; number of the one the line starts with (1 for the first). The Board has its own (board.s).
+sc_reply_in:
         pushw rr2
+        movw SC_ANS, rr4
 .again: movw rr8, #10 * SC_SECOND
         call sc_line
         br c, .done
-        movw rr12, #str_on_ok
+        movw rr12, SC_ANS
         mov r2, #1
-        call sc_is
+.try:   call sc_is
         br z, .is
-        movw rr12, #str_on_err
-        mov r2, #2
-        call sc_is
-        br z, .is
-        movw rr12, #str_on_row
-        mov r2, #3
-        call sc_is
-        br z, .is
-        movw rr12, #str_on_end
-        mov r2, #4
-        call sc_is
-        br z, .is
+        inc r2
+.skip:  mov r0, (rr12)+         ; on to the next answer
+        cmp r0, #0
+        br nz, .skip
+        mov r0, @rr12
+        cmp r0, #0
+        br nz, .try
         movw rr12, #str_on_nocarrier
         call sc_is
         br nz, .again
@@ -396,6 +408,9 @@ sc_reply:
         clrc
 .done:  popw rr2
         ret
+
+sc_answers:
+        .db "OK", 0, "ERR ", 0, "ROW|", 0, "END", 0, 0
 
 ; ---------------------------------------------------------------- the protocol
 ; PUT every listed cart score (with the player's initials) and each of Mines' top 5. A score
@@ -669,7 +684,3 @@ str_on_put_mines: .db "PUT|MINES|", 0
 str_on_mines_end: .db "|Mines", $0D, 0
 str_on_get:     .db "GET|", 0
 str_on_get_mines: .db "GET|MINES", $0D, 0
-str_on_ok:      .db "OK", 0
-str_on_err:     .db "ERR", 0
-str_on_row:     .db "ROW|", 0
-str_on_end:     .db "END", 0

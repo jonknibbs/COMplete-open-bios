@@ -58,3 +58,15 @@ shot calculator      900 --press 300:menu:5 --press 400:down:4:20:4 --press 500:
                          $(tap 600 15 120) $(tap 620 46 120) $(tap 640 46 136) $(tap 660 46 104) \
                          $(tap 680 123 104) $(tap 700 15 104) $(tap 720 176 136) $(tap 780 123 88) \
                          $(tap 800 77 120) $(tap 820 176 136)
+shot board-none     1600 --modem --press 300:menu:5 --press 400:down:4:20:5 --press 520:a:5
+
+# The Board's list and its compose screen need our service behind the modem, not the emulator's
+# mock one: crates/online plays the run and writes them (target/release/online, cargo build -p online).
+if [ ${#want[@]} -eq 0 ] || printf '%s\n' "${want[@]}" | grep -qx 'board-list\|board-post'; then
+  mkdir -p "$tmp/board"
+  ./target/release/online shots "$tmp/board" >/dev/null
+  for name in board-list board-post; do
+    ffmpeg -loglevel error -y -i "$tmp/board/$name.png" -vf scale=iw*3:ih*3:flags=neighbor "$out/$name.png"
+    echo "$out/$name.png"
+  done
+fi

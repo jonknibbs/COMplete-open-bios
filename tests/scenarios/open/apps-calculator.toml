@@ -30,4 +30,4 @@ hash = "FBB6D794"
 [[check]]
 frame = 1700  # back on the apps screen
 not_blank = true
-hash = "F5A7725F"
+hash = "CBA2D3C4"

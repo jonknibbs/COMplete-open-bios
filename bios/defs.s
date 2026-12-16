@@ -206,6 +206,8 @@ TERM_BANK = $0F                 ; the Terminal app (apps.s, term.s)
 MINES_BANK = 9                  ; the Mines app (apps.s, mines.s)
 CLOCK_BANK = $11                ; the Clock app (apps.s, clock.s)
 CALC_BANK = $10                 ; the Calculator app (apps.s, calc.s)
+BOARD_BANK = SCORES_BANK        ; the Board app (board.s): in High scores' bank, to share its link
+                                ;   code (online.s); banks 12-15 and 17-1E are still free
 AUTO_OFF_SHORT = 90
 AUTO_OFF_LONG = 150
 

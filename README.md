@@ -15,8 +15,9 @@ open; see [`docs/plan.md`](docs/plan.md).
 | [`docs/plan.md`](docs/plan.md) | The plan: goals, the law, the clean-room process, the phases and where each stands, open items |
 | [`docs/bios-spec.md`](docs/bios-spec.md) | The behaviour spec the BIOS is built from: conventions, launch state, interrupts, events, every service, open questions |
 | [`docs/extensions.md`](docs/extensions.md) | The open BIOS's own services, `85` and up, for homebrew |
-| [`docs/apps.md`](docs/apps.md) | The built-in apps (High scores with online scores, Mines, Terminal, Clock, Calculator), how to write one, and the battery RAM they use |
+| [`docs/apps.md`](docs/apps.md) | The built-in apps (High scores with online scores, Mines, Terminal, Clock, Calculator, Board), how to write one, and the battery RAM they use |
 | [`docs/conformance.md`](docs/conformance.md) | Testing: the conformance probes, the extension checks and running carts under the open BIOS |
+| [`docs/hardware-plan.md`](docs/hardware-plan.md) | What running the open BIOS on a real console would take: which chip to replace, with what, and the steps |
 | [`docs/provenance.md`](docs/provenance.md) | The clean-room log: one line per session that changed the BIOS or the spec |
 | [`CLAUDE.md`](CLAUDE.md) | The clean-room rules every session here follows |
 

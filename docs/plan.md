@@ -488,14 +488,18 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
   check on hardware is still to do.
 - **8 Extras: partly.** Extension services `85`-`89` are in and pass `obios check` (ext-85 to
   ext-89; see `docs/extensions.md`). Apps: Menu in the main menu (or `M APPS`) opens the apps
-  screen, which holds five apps (see `docs/apps.md`): Mines (bank 9, a top 5 with initials),
+  screen, which holds six apps (see `docs/apps.md`): Mines (bank 9, a top 5 with initials),
   High scores (bank `0E`: the carts' score records, read as spec 1.7 describes, with the date
   each record last opened and the score it beat; and Mines' top 5) and Terminal (bank `0F`: a
   Hayes modem on the link port, 32 × 18 with a few ANSI codes and an on-screen keyboard; it
   answers the first log-in prompt of each call with your name when one is set), Clock (bank
   `11`, 2026-12-16: large seven-segment time, weekday and date, 24- or 12-hour kept at
   `FFF5`) and Calculator (bank `10`, 2026-12-16: ten digits with a point, + - x /, worked as
-  keyed; 12-digit decimal arithmetic inside, E on overflow or /0; touch keypad or D-pad).
+  keyed; 12-digit decimal arithmetic inside, E on overflow or /0; touch keypad or D-pad) and
+  Board (2026-12-16: a bulletin board over the modem, sharing High scores' bank and link code:
+  the newest four posts drawn as they arrive, a post typed on the Terminal's keyboard, now shared
+  as `bios/keys.s`; our own `BOARD 1` / `READ` / `POST` protocol in `docs/apps.md`, served by
+  `crates/online`, whose `online test` runs a board round trip; scenario `online-board-no-service`).
   High scores
   also has online scores: **A** dials a modem and uploads and downloads score
   lists with our own line protocol (`docs/apps.md`). `online test` (`crates/online`) runs that
@@ -507,7 +511,7 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
   which doesn't speak our protocol, it checks the dial, the hello, the "No score service
   there" screen, the hang-up bytes and the way back; the protocol itself is `online test`'s.
   Clock and Calculator have `apps-clock` and `apps-calculator`. Every built feature has a test.
-  Not started: notes, and the other homebrew
+  Notes was dropped in favour of the board (the user's choice, 2026-12-16). Not started: the other homebrew
   services (the UART ring buffer, a sound mixer, sprite helpers, a text window).
 
 Open items:
@@ -580,11 +584,30 @@ What can change and what can't:
   option can come later, off by default, per game, like the emulator's enhancements.
 - **Can change**: everything the BIOS shows and does on its own, and new services numbered
   after the last one (`85` up), which no commercial cart calls.
+- **Changed on purpose, though a cart can see it**: the clock's power-on date is **1 January
+  2026** (the console's is 10 October 1996, spec 3.3), the user's choice on 2026-12-16 ("nobody
+  lives in 1996 anymore"). The same weekday (Thursday), so only the year, month and day move.
+  A cart that prints the year as "19" and two digits would show it oddly: none known.
+- **Screens that don't flash** (2026-12-16): moving the selection in Saved games, Settings and
+  the apps screen redraws only the `>` markers (and the help line when it changes), and
+  changing a setting only that row's value, not the whole screen. The on-screen keyboard
+  (Terminal, Board) redraws only the old and new key when its highlight moves.
 
 Ideas, in rough order of value:
 
 1. **Quick start**: no intro, or a one-second one. Straight to the menu, or straight to the
    cart in slot 1 (the current open BIOS's behaviour, as a setting).
+   **A start-up voice and animation** (asked for 2026-12-16): a short opening animation of our
+   own and a spoken line in a robot voice as the console comes on. Rules it must keep: the
+   words are ours and never "Game.com" or "Tiger" (no branding, CLAUDE.md): the line is
+   **"COMpletely reactivated"** (the user's choice, 2026-12-16; a play on COMplete, this
+   project's own name, the emulator's); the voice is recorded
+   or synthesised from scratch (a voice we have the rights to, then our own robot effect), never
+   sampled from or modelled on the console's. Size: the player's 4-bit ADPCM at about 8 kHz is
+   about 4 KB a second, so a two-second line fits in one free kernel bank. Time: scenarios and
+   smoke press keys from frame 300, so the intro and voice end within about 4 seconds of power-on
+   (or the tests are re-timed); a key press skips it; and a setting turns it off (with Quick
+   start). Only at power-on, not on the way back from a cart or an app.
 2. **A clean menu**: both slots with each cart's 64 × 64 icon (the header pointer at `600F`)
    and title; the clock; our own art in the four shades.
 3. **Save manager**: the ten records at `FC60` by game, with how recently each was used.
@@ -600,7 +623,7 @@ Ideas, in rough order of value:
    online plan wants (the emulator repo's `docs/online-plan.md`, section 7), a sound mixer, sprite helpers, a text
    window. Studio games use them only when they declare they need the open BIOS, so they
    still run on a stock console.
-7. **Apps**, later and optional: a clock, a calculator, notes, a small game (an alarm was dropped, 2026-12-16). New
+7. **Apps**, later and optional: a clock, a calculator, a bulletin board, a small game (an alarm was dropped, and notes in favour of the board, 2026-12-16). New
    designs, not copies of Tiger's apps.
 
 Status (2026-12-11): the start screen (cart title and progress bar), the menu with saves (3),
@@ -608,10 +631,14 @@ settings with key click (4), a test screen with a link loopback (5), and the ext
 services `85`-`89` (6) are in. Our own art is drawn for the Lights Out screen (2). Apps (7):
 the apps screen, Mines (top 5), High scores with online scores, and Terminal are in. Settings
 has your name (kept in battery RAM, `FFE6-FFEF`), which the power-on greeting and the Terminal's
-log-in answer use. Clock and Calculator are in (2026-12-16); notes is not started.
+log-in answer use. Clock, Calculator and the Board are in (2026-12-16); notes was dropped in favour of the board.
 
 It should run on real hardware too: no emulator-only hooks. Few people will reflash a
 console's kernel ROM, but a hardware-honest BIOS keeps the emulator honest.
+`docs/hardware-plan.md` (2026-12-16) sets out what putting it on a real console would take:
+only the kernel chip changes (the CPU's own internal BIOS stays, and our kernel already meets
+its checks, spec 1.8), on flash or an EPROM on an adapter; the first step is the emulator
+run of our kernel with the console's internal BIOS.
 
 ## 7. Where it lives
 

@@ -4,9 +4,9 @@ press = ["300:c:5", "340:down:4:20:5", "460:left:5", "500:b:5", "600:menu:5", "7
 [[check]]
 frame = 870  # 24-hour: 23:00
 not_blank = true
-hash = "D4EBCA0D"
+hash = "D6CEEC91"
 
 [[check]]
 frame = 1000  # 12-hour: 11:00 PM
 not_blank = true
-hash = "9E239B82"
+hash = "9C06BD1E"

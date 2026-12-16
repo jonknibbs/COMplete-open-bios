@@ -15,7 +15,9 @@ app_table:
         .db CLOCK_BANK, 0
         .dw str_app_calc, calc
         .db CALC_BANK, 0
-APP_COUNT = 5
+        .dw str_app_board, board
+        .db BOARD_BANK, 0
+APP_COUNT = 6
 
 apps:   call stop_refresh
         clr r0
@@ -59,8 +61,13 @@ apps:   call stop_refresh
         cmp r0, #APP_COUNT - 1
         br z, .loop
         inc r0
-.item:  mov SH_ITEM, r0
-        br .draw
+.item:  mov SH_ITEM, r0          ; a move redraws only the markers: no flash
+        mov r2, r0
+        mov r1, #APP_COUNT
+        mov r5, #24
+        mov r8, #16
+        call draw_markers_at
+        br .loop
 .power: call svc_power_off
         jmp menu
 .open:  clr r2
@@ -102,6 +109,7 @@ str_app_scores: .db "High scores", 0
 str_app_term:   .db "Terminal", 0
 str_app_clock:  .db "Clock", 0
 str_app_calc:   .db "Calculator", 0
+str_app_board:  .db "Board", 0
 
 ; Set up the score table in battery RAM (defs.s, HS; docs/apps.md, Battery RAM) if it isn't yet:
 ; all empty, initials AAA, and the best time an older open BIOS kept for Mines (FFF8-FFFA)

@@ -24,9 +24,9 @@ boot:   di
 .clr:   mov (rr0)+, r2
         cmpw rr0, #$0400
         br nz, .clr
-        movw rr0, #CLOCK        ; the clock at its power-on default: year 10, 10/10, 00:00:00
-        mov r2, #$0A
-        mov r3, #$10
+        movw rr0, #CLOCK        ; the clock at power-on: 1 January 2026, 00:00:00 (year 2E). The
+        mov r2, #$01            ;   console's is 10 October 1996 (spec 3.3); ours differs on
+        mov r3, #$2E            ;   purpose, the user's choice (plan section 6)
         mov (rr0)+, r3
         mov (rr0)+, r2
         mov (rr0)+, r2

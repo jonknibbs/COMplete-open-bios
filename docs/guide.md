@@ -35,7 +35,7 @@ and free to use (MIT licence). It:
   the same results, down to how long each routine takes;
 - **has a new menu and settings**, with a clock, your name, and a test screen;
 - **adds apps**: High scores (with online score tables over a modem), Mines, a Terminal, a
-  Clock and a Calculator;
+  Clock, a Calculator and a Board (a bulletin board over a modem);
 - **adds services for new games** ("homebrew") written for the console today.
 
 It contains no code, art or sound from the original. Section 8 explains how that is kept true.
@@ -223,6 +223,24 @@ It works one step at a time as you key it, like most pocket calculators: 2 + 3 Ã
 Results are rounded to fit the display's ten digits. Inside it keeps twelve, so 0.1 + 0.2 gives exactly 0.3. An
 answer too big to show, or a division by zero, shows **E**; press **C** to carry on.
 
+### Board
+
+![Board: the posts](images/board-list.png) ![Board: writing a post](images/board-post.png)
+
+A bulletin board over a modem on the link port: read what other people have posted, and post
+something yourself. **A** dials and shows the newest posts, each with who wrote it, the day, and
+what they said. **Up/Down** scroll, **A** (or a touch on the help line) writes a post, and
+**B** hangs up.
+
+To write, type on the touch keyboard, or move its highlight with the D-pad and press **A**.
+**C** deletes, **D** (or the **RT** key) sends it, and **B** goes back without sending. A post
+can be 56 characters long, and goes up under the name you set in Settings (or `---`). When it's
+sent, the list comes back with your post at the top.
+
+If nothing answers, or what answers isn't a board, it says so and hangs up
+(![Board: no service](images/board-none.png)). The board service is our own design; this
+repository includes one (section 9).
+
 ---
 
 ## 8. How it works
@@ -369,12 +387,14 @@ row to the app table in `bios/apps.s`. [`apps.md`](apps.md) lists the rules (whi
 may use, the stack, button repeat) and documents each app; `bios/clock.s` is a short one to
 copy from.
 
-### The online score service
+### The online score and board service
 
-`crates/online` is the score service behind High scores' online tables, and an end-to-end test
-of it: `cargo run -p online -- test` boots the BIOS, dials it through the emulator's modem,
-uploads and downloads scores, and checks what arrived. The protocol is plain text lines,
-described in [`apps.md`](apps.md#online-scores), so a real server can speak it over a real modem.
+`crates/online` is the service behind High scores' online tables and the Board, and an
+end-to-end test of both: `cargo run -p online -- test` boots the BIOS, dials it through the
+emulator's modem, uploads and downloads scores, then reads the board, posts a message and reads
+it again, and checks what arrived. The protocols are plain text lines, described in
+[`apps.md`](apps.md#online-scores) and [`apps.md`](apps.md#board), so a real server can speak
+them over a real modem.
 
 ### Where to read next
 

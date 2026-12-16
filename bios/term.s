@@ -17,7 +17,6 @@ TM_P2 = TM + 5
 TM_PN = TM + 6                  ;   which one digits go to (0 or 1; a third shifts them down)
 TM_LINE = TM + 7                ; 0 link off, 1 modem in command mode, 2 online
 TM_KEYS = TM + 8                ; 1: the keyboard is shown
-TM_SHIFT = TM + 9               ; 1: the next key is shifted
 TM_MC = TM + 10                 ; characters of "CONNECT" matched
 TM_MN = TM + 11                 ; characters of "NO CARRIER" matched
 TM_WIN = TM + 12                ; first terminal row in the keyboard view's window
@@ -54,7 +53,10 @@ term:   call stop_refresh
         mov TM_ESC, r0
         mov TM_LINE, r0
         mov TM_KEYS, r0
-        mov TM_SHIFT, r0
+        mov KB_SHIFT, r0
+        mov r0, #$FF            ; no key highlighted (the Board has a D-pad choice)
+        mov KB_HI, r0
+        clr r0
         mov TM_MC, r0
         mov TM_MN, r0
         mov TM_WIN, r0
@@ -991,7 +993,7 @@ tm_status:
         mov r0, TM_KEYS
         cmp r0, #0
         br z, .done
-        call tm_keyboard
+        call kb_draw
 .done:  popw rr12
         ret
 
@@ -1003,7 +1005,7 @@ tm_view:
         jmp svc_show1
 .keys:  clr r13
         call tm_frame
-        call tm_keyboard
+        call kb_draw
         mov r0, #1
         mov TM_DIRTY, r0
         call tm_window
@@ -1045,127 +1047,19 @@ tm_window:
 .done:  ret
 
 ; ---------------------------------------------------------------- the keyboard
-; Four rows of 13 keys on touch rows 6-9 of page 0. Specials: 01 shift, 08 delete, 0D return.
-tm_keyboard:
-        clr r8                  ; the gaps between keys in ink
-        mov r9, #96
-        mov r10, #200
-        mov r11, #64
-        mov r12, #INK
-        clr r13
-        call fill_rect
-        mov r6, #INK
-        mov r7, #1
-        clr r1                  ; key
-.key:   clr r2                  ; r2 = row, r3 = column
-        mov r3, r1
-.row:   cmp r3, #13
-        br c, .cell
-        sub r3, #13
-        inc r2
-        br .row
-.cell:  clr r14
-        mov r15, r3
-        mov r0, tm_key_x(rr14)
-        mov r8, r0
-        inc r8
-        addw rr14, #1
-        mov r0, tm_key_x(rr14)
-        mov r10, r0
-        sub r10, r8
-        mov r9, r2
-        swap r9
-        add r9, #97
-        mov r11, #14
-        mov r12, #1
-        call box
-        mov r4, r8              ; its label
-        mov r5, r9
-        add r5, #3
-        call tm_key_code
-        cmp r0, #$20
-        br c, .special
-        cmp r0, #' '
-        br z, .special
-        add r4, #4
-        call draw_char
-        br .next
-.special:
-        add r4, #1
-        movw rr12, #str_tm_bs
-        cmp r0, #8
-        br z, .s
-        movw rr12, #str_tm_rt
-        cmp r0, #$0D
-        br z, .s
-        movw rr12, #str_tm_sp
-        cmp r0, #' '
-        br z, .s
-        movw rr12, #str_tm_sh
-        mov r0, TM_SHIFT
-        cmp r0, #0
-        br z, .s
-        mov r6, #1              ; shift on: inverted
-        mov r7, #INK
-.s:     call draw_string
-        mov r6, #INK
-        mov r7, #1
-.next:  inc r1
-        cmp r1, #52
-        jmp nz, .key
-        ret
-
-; r0 = key r1's code, shifted if shift is on.
-tm_key_code:
-        clr r14
-        mov r15, r1
-        mov r0, TM_SHIFT
-        cmp r0, #0
-        br nz, .sh
-        mov r0, tm_keys(rr14)
-        ret
-.sh:    mov r0, tm_keys_shift(rr14)
-        ret
-
-; Key r0 (0-51) touched: shift toggles; any other key is sent (if the link is on) and ends
-; the shift.
-tm_key: mov r1, r0
-        call tm_key_code
-        cmp r0, #1
-        br nz, .send
-        mov r0, TM_SHIFT
-        xor r0, #1
-        mov TM_SHIFT, r0
-        jmp tm_keyboard
-.send:  mov r1, TM_LINE
-        cmp r1, #0
-        br z, .unshift
-        call tm_send
-.unshift:
-        mov r0, TM_SHIFT
+; Drawn and read by bios/keys.s (kernel bank 3), which the Board shares.
+; Key r0 (0-51) touched: SH toggles the shift; any other key is sent if the link is on.
+tm_key: call kb_press
         cmp r0, #0
         br z, .done
-        clr r0
-        mov TM_SHIFT, r0
-        jmp tm_keyboard
+        mov r1, TM_LINE
+        cmp r1, #0
+        br z, .done
+        call tm_send
 .done:  ret
 
 tm_arrows:
         .db "ABDC"
-
-; Each key column's left edge (13 columns of about 15.4 pixels, as the touch cells), and 200.
-tm_key_x:
-        .db 0, 15, 30, 46, 61, 76, 92, 107, 123, 138, 153, 169, 184, 200
-tm_keys:
-        .db "1234567890-=", 8
-        .db "qwertyuiop@./"
-        .db "asdfghjkl:", $3B, $27, $0D
-        .db 1, "zxcvbnm,?!", " ", " "
-tm_keys_shift:
-        .db "!", $22, "#$%^&*()_+", 8
-        .db "QWERTYUIOP[]", $5C
-        .db "ASDFGHJKL<>|", $0D
-        .db 1, "ZXCVBNM~`-", " ", " "
 
 str_tm_title:   .db "TERMINAL", 0
 str_tm_off:     .db "OFFLINE  ", 0
@@ -1188,7 +1082,3 @@ str_tm_user:    .db "user:", 0
 str_tm_login_as: .db "Log-in prompts get: ", 0
 str_tm_crlf:    .db $0D, $0A, 0
 str_tm_nocarrier: .db "NO CARRIER", 0
-str_tm_bs:      .db "BS", 0
-str_tm_rt:      .db "RT", 0
-str_tm_sp:      .db "SP", 0
-str_tm_sh:      .db "SH", 0

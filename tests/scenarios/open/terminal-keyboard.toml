@@ -1,0 +1,18 @@
+description = "Terminal (apps): C shows the on-screen keyboard, a touch on SH shifts it (capitals, SH inverted), a touch on a key types it (offline, nothing is sent) and ends the shift. Guards bios/keys.s, which the Board shares."
+press = ["300:menu:5", "400:down:4:20:2", "500:a:5", "600:c:5"]
+tap = ["700:7:152:4", "800:22:152:4"]
+
+[[check]]
+frame = 650  # the keyboard
+not_blank = true
+hash = "EAFC2B2D"
+
+[[check]]
+frame = 760  # shifted
+not_blank = true
+hash = "AF38CF82"
+
+[[check]]
+frame = 860  # unshifted again
+not_blank = true
+hash = "EAFC2B2D"
