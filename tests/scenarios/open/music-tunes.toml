@@ -1,0 +1,43 @@
+description = "Settings > Music steps through the tunes with Right: Ambient (FFF7 = 00), Bossa (02), Lullaby (03), Arcade (04), off (01), then Ambient again; then Left steps back: off (01), Arcade (04). Each tune starts at once with the music state kept installed; off silences the generators."
+press = ["300:c:5", "400:down:4:20:10", "800:right:5", "1000:right:5", "1200:right:5", "1400:right:5", "1600:right:5", "1800:left:5", "2000:left:5"]
+
+[[check]]
+frame = 700  # the Music row: Ambient, the default
+not_blank = true
+ram = ["FFF7=00", "0208=01", "0209=01", "0040=83"]
+hash = "A1FD0F42"
+
+[[check]]
+frame = 900  # Bossa
+ram = ["FFF7=02", "0208=01", "0209=01", "0040=83"]
+hash = "A2698C60"
+
+[[check]]
+frame = 1100  # Lullaby
+ram = ["FFF7=03", "0208=01", "0209=01", "0040=83"]
+hash = "658C639F"
+
+[[check]]
+frame = 1300  # Arcade
+ram = ["FFF7=04", "0208=01", "0209=01", "0040=83"]
+hash = "76495413"
+
+[[check]]
+frame = 1500  # off
+ram = ["FFF7=01", "0208=01", "0209=00", "0040=00"]
+hash = "512112E1"
+
+[[check]]
+frame = 1700  # round to Ambient
+ram = ["FFF7=00", "0208=01", "0209=01", "0040=83"]
+hash = "A1FD0F42"
+
+[[check]]
+frame = 1900  # Left from Ambient: off
+ram = ["FFF7=01", "0208=01", "0209=00", "0040=00"]
+hash = "512112E1"
+
+[[check]]
+frame = 2100  # Left from off: the last tune, Arcade
+ram = ["FFF7=04", "0208=01", "0209=01", "0040=83"]
+hash = "76495413"

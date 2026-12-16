@@ -1,0 +1,66 @@
+# Ambient (the default): an original piece, composed for this project (nothing from any existing
+# tune, and nothing from the console). Slow and spacious: a low sine pad that swells in under each
+# note, and a sparse, glassy bell line above it that rings and fades. 16 bars of 4 seconds, about
+# 64 seconds that loop with no seam. How to change it: README.md here.
+
+name Ambient
+tempo 50
+master 70
+bar 16
+
+# A plain sine for the pad, and a sine with a touch of odd harmonics for the bells (a glassy edge,
+# still soft).
+wave pure  1.00
+wave glass 1.00 0.00 0.14 0.00 0.05
+
+# Envelopes in 40 ms steps (about a second in all), so nothing starts hard.
+# 0 bell: a soft strike that rings down to a quiet hum. 1 pad: a slow swell, then steady (it
+# starts part-way up, so a chord change dips rather than stops).
+# 2 swell: a long melody note that blooms and stays. 3 low: the pad's roots, a little fuller.
+instrument 0 bell  level 7 step 40 env  4  9 13 15 16 15 14 13 12 11 10  9  8  8  7  6  6  5  5  4  4  4  3  3
+instrument 1 pad   level 6 step 40 env  6  7  7  8  8  9  9 10 10 11 11 12 12 12 13 13 13 13 13 13 13 13 13 13
+instrument 2 swell level 6 step 40 env  4  5  6  8  9 10 12 13 14 15 15 15 14 14 13 13 12 12 12 11 11 11 11 11
+instrument 3 low   level 7 step 40 env  7  8  8  9 10 10 11 12 12 13 13 14 14 14 14 13 13 13 13 13 13 13 13 13
+
+# 60 beats a minute (a sixteenth is a quarter second), a chord to a bar, F major with no hurry:
+#   1-4   Fmaj9 | Fmaj9 | Am7 | Am7
+#   5-8   Dm9 | Dm9 | Bbmaj7#11 | Csus2
+#   9-16  the same chords again, the bells higher and then settling.
+# The pad (voice 1) rolls each chord slowly: the root for a dotted quarter, the fifth for a
+# quarter, and a colour note (a ninth, seventh or third) for a dotted quarter.
+
+voice 0 wave glass
+| @0 r:4 A4:6:7 C5:6:6
+| @0 G5:8:6 E5:8:5
+| @2 E5:12:6 @0 D5:4:5
+| @0 C5:6:6 A4:10:5
+| @0 r:2 F5:6:6 E5:8:5
+| @2 A4:16:5
+| @0 D5:4:6 E5:4:5 F5:8:6
+| @2 G5:10:5 @0 D5:6:4
+| @0 C6:6:5 A5:10:5
+| @0 G5:4:5 E5:4:5 C5:8:5
+| @2 E5:16:5
+| @0 r:4 G4:6:5 A4:6:5
+| @0 D5:8:6 C5:8:5
+| @2 A4:16:5
+| @0 F4:4:5 A4:4:5 D5:8:5
+| @2 E5:12:4 r:4
+
+voice 1 wave pure
+| @3 F2:6 @1 C3:4 G3:6
+| @3 F2:6 @1 C3:4 A3:6
+| @3 A2:6 @1 E3:4 G3:6
+| @3 A2:6 @1 E3:4 C4:6
+| @3 D2:6 @1 A2:4 E3:6
+| @3 D2:6 @1 A2:4 F3:6
+| @3 Bb2:6 @1 F3:4 A3:6
+| @3 C3:6 @1 G3:4 D4:6
+| @3 F2:6 @1 C3:4 G3:6
+| @3 F2:6 @1 C3:4 A3:6
+| @3 A2:6 @1 E3:4 G3:6
+| @3 A2:6 @1 E3:4 B3:6
+| @3 D2:6 @1 A2:4 E3:6
+| @3 D2:6 @1 A2:4 F3:6
+| @3 Bb2:6 @1 F3:4 A3:6
+| @3 C3:6 @1 G3:4 E3:6

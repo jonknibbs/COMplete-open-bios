@@ -118,7 +118,7 @@ and goes back.
 | Key click | A click on each key and touch in the menus |
 | Your name | Opens the name editor (below) |
 | Start-up intro | **on** or **off**: the short opening animation and spoken line when you switch on (below) |
-| Music | **on** or **off**: the calm menu music (below); takes effect at once |
+| Music | **Ambient**, **Bossa**, **Lullaby**, **Arcade** or **off**: the menu music (below); takes effect at once |
 
 ### The start-up intro
 
@@ -133,11 +133,24 @@ click setting doesn't affect it.
 
 ### Menu music
 
-A quiet, slow bossa nova (our own tune, about 38 seconds, then it repeats) plays on the main menu, Saved games,
-Settings and the apps list, and carries on as you move between them. It stops when an app or a cartridge
-opens, on the Test screen and when the console switches off. The key click is still heard (the music
-ducks for it). **Settings → Music** turns it off. The score is `assets/music.txt`, a text file with its own
-how-to-change notes; `obios` compiles it into the BIOS.
+Background music plays on the main menu, Saved games, Settings and the apps list, and carries on
+as you move between them. **Settings → Music** chooses the tune with Left and Right, and the new
+one starts at once:
+
+| Tune | What it is |
+|---|---|
+| **Ambient** (the default) | Slow sine pads that swell in, with soft glassy bells above; about a minute, then it repeats |
+| **Bossa** | A quiet, slow bossa nova; about 38 seconds |
+| **Lullaby** | A music-box waltz; about 29 seconds |
+| **Arcade** | A brisk chiptune; about 28 seconds |
+| **off** | No music (it comes after Arcade, or one step Left from Ambient) |
+
+All four are our own tunes. It stops when an app or a cartridge
+opens, on the Test screen and when the console switches off. With the music on, the key click is a
+short burst of noise on the third sound generator and the music plays on through it (the click sample
+needs the DAC, which silences the tone generators). The scores are text files in `assets/music/`, one
+per tune; its `README.md` says how to change one or add another, and `obios` compiles them into the
+BIOS.
 
 ### Your name
 

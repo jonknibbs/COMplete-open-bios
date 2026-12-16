@@ -1,11 +1,11 @@
-description = "Settings > Music: moved down to its row and turned off with Right; the byte kept is FFF7 = 01, the generators go quiet at once and the music state stays installed."
-press = ["300:c:5", "400:down:4:20:10", "800:right:5"]
+description = "Settings > Music: moved down to its row and turned off with Left (one step back from the first tune, Ambient); the byte kept is FFF7 = 01, the generators go quiet at once and the music state stays installed."
+press = ["300:c:5", "400:down:4:20:10", "800:left:5"]
 
 [[check]]
 frame = 700  # Settings, on the Music row, on
 not_blank = true
 ram = ["FFF7=00", "0209=01", "0040=83"]
-hash = "08FD1973"
+hash = "A1FD0F42"
 
 [[check]]
 frame = 900  # off

@@ -1,0 +1,57 @@
+# Arcade: an original piece, composed for this project (nothing from any existing tune, and
+# nothing from any game or from the console). A brisk chiptune: a reedy lead over an octave-
+# bouncing bass. 16 bars, about 28 seconds that loop with no seam. How to change it: README.md here.
+
+name Arcade
+tempo 22
+master 70
+bar 16
+
+# A soft square (odd harmonics, falling off) for the lead, and a sine for the bass.
+wave reed 1.00 0.00 0.30 0.00 0.15 0.00 0.07
+wave sine 1.00
+
+# 0 lead: quick attack, a short decay to a steady tone. 1 bass: a short pluck.
+instrument 0 lead level 7 step 20 env 12 16 14 12 11 10 10 10  9  9  9  9  9  9  9  9  9  9  9  9  9  9  9  9
+instrument 1 bass level 8 step 10 env 10 16 14 12 10  8  7  6  5  5  4  4  3  3  3  3  3  3  3  3  3  3  3  3
+
+# A minor, about 136 beats a minute (a sixteenth is 110 ms), a chord a bar:
+#   1-8   Am | F | C | G | Am | F | G | E
+#   9-16  F | G | Em | Am | Dm | G | C | E   (and round to Am)
+# The bass bounces between the root and its octave on every eighth note.
+
+voice 0 wave reed
+| @0 A4:2:7 C5:2:6 E5:2:6 A5:4:8 G5:2:6 E5:4:6
+| @0 F5:4:7 E5:2:6 C5:2:6 A4:4:6 C5:4:6
+| @0 E5:2:7 G5:2:6 C6:4:8 B5:2:6 G5:2:6 E5:4:6
+| @0 D5:4:7 G5:4:7 B4:4:6 D5:4:6
+| @0 A4:2:7 C5:2:6 E5:2:6 A5:4:8 B5:2:6 C6:4:7
+| @0 A5:4:7 F5:4:6 C5:2:6 F5:2:6 A5:4:7
+| @0 G5:3:7 F5:3:6 E5:2:6 D5:4:6 B4:4:6
+| @0 G#4:4:6 B4:4:6 E5:6:7 r:2
+| @0 C6:4:7 A5:2:6 F5:2:6 C5:4:6 F5:4:6
+| @0 B5:4:7 G5:2:6 D5:2:6 B4:4:6 D5:4:6
+| @0 E5:2:7 G5:2:6 B5:4:8 A5:2:6 G5:2:6 E5:4:6
+| @0 A5:6:7 E5:2:6 C5:4:6 A4:4:6
+| @0 D5:2:7 F5:2:6 A5:4:7 G5:2:6 F5:2:6 D5:4:6
+| @0 B4:2:7 D5:2:6 G5:4:7 F5:2:6 D5:2:6 B4:4:6
+| @0 C5:2:7 E5:2:6 G5:4:7 E5:2:6 C5:2:6 G4:4:6
+| @0 G#4:4:6 B4:4:6 E5:4:7 G#5:4:7
+
+voice 1 wave sine
+| @1 A2:2 A3:2:6 A2:2 A3:2:6 A2:2 A3:2:6 A2:2 A3:2:6
+| @1 F2:2 F3:2:6 F2:2 F3:2:6 F2:2 F3:2:6 F2:2 F3:2:6
+| @1 C3:2 C4:2:6 C3:2 C4:2:6 C3:2 C4:2:6 C3:2 C4:2:6
+| @1 G2:2 G3:2:6 G2:2 G3:2:6 G2:2 G3:2:6 G2:2 G3:2:6
+| @1 A2:2 A3:2:6 A2:2 A3:2:6 A2:2 A3:2:6 A2:2 A3:2:6
+| @1 F2:2 F3:2:6 F2:2 F3:2:6 F2:2 F3:2:6 F2:2 F3:2:6
+| @1 G2:2 G3:2:6 G2:2 G3:2:6 G2:2 G3:2:6 G2:2 G3:2:6
+| @1 E2:2 E3:2:6 E2:2 E3:2:6 E2:2 E3:2:6 E2:2 E3:2:6
+| @1 F2:2 F3:2:6 F2:2 F3:2:6 F2:2 F3:2:6 F2:2 F3:2:6
+| @1 G2:2 G3:2:6 G2:2 G3:2:6 G2:2 G3:2:6 G2:2 G3:2:6
+| @1 E2:2 E3:2:6 E2:2 E3:2:6 E2:2 E3:2:6 E2:2 E3:2:6
+| @1 A2:2 A3:2:6 A2:2 A3:2:6 A2:2 A3:2:6 A2:2 A3:2:6
+| @1 D2:2 D3:2:6 D2:2 D3:2:6 D2:2 D3:2:6 D2:2 D3:2:6
+| @1 G2:2 G3:2:6 G2:2 G3:2:6 G2:2 G3:2:6 G2:2 G3:2:6
+| @1 C3:2 C4:2:6 C3:2 C4:2:6 C3:2 C4:2:6 C3:2 C4:2:6
+| @1 E2:2 E3:2:6 E2:2 E3:2:6 E2:2 E3:2:6 E2:2 E3:2:6

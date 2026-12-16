@@ -1,17 +1,17 @@
-description = "Key click on with the music playing: the click has the generators to itself (the music is ducked: state 02, SGC 88 from the sample player) and the music resumes after it (state 01, SGC 83)."
+description = "Key click on with the music playing: the click is a burst of noise on SG2 under the notes (state stays 01, SGC 87 with SG2 on), and SG2 is silent and SGC back to 83 after it."
 press = ["300:c:5", "400:down:4:20:7", "600:right:5", "900:up:5"]
 
 [[check]]
 frame = 800  # Key click on, the music playing
 ram = ["0208=01", "0040=83"]
-hash = "0027020E"
+hash = "A927143F"
 
 [[check]]
-frame = 901  # just after the Up key: the click
-ram = ["0208=02", "0040=88"]
-hash = "0027020E"
+frame = 901  # just after the Up key: the click sounding (the screen has already moved: the click no longer holds it up)
+ram = ["0208=01", "0040=87"]
+hash = "F52B54B7"
 
 [[check]]
-frame = 1000  # the click is over: the music again
-ram = ["0208=01", "0040=83"]
-hash = "5C2B4286"
+frame = 1000  # the click is over: the music plays on
+ram = ["0208=01", "0040=83", "020C=00", "004A=00"]
+hash = "F52B54B7"

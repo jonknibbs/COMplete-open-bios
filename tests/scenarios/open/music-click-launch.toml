@@ -1,4 +1,4 @@
-description = "A launch from the menu with Key click on while the music plays: the click that the music ducked for does not move the launch (its tick grid is kept), and the launch state is the spec's (generators off, power-on waveform, hook back, music RAM clear)."
+description = "A launch from the menu with Key click on while the music plays: the key click (on SG2, under the music) does not move the launch, and the launch state is the spec's (generators off, power-on waveform, hook back, music RAM clear)."
 cart = "Lights Out (1997) (71-735).tgc"
 press = ["300:c:5", "400:down:4:20:7", "600:right:5", "700:b:5", "1200:a:5"]
 
@@ -9,4 +9,4 @@ ram = ["0208=01", "0040=83"]
 [[check]]
 frame = 1500  # the cart's start screen
 not_blank = true
-ram = ["0040=00", "0169=00", "01AC=3D", "01AD=9C", "0208=00", "0209=00", "0060=A8", "0061=CB", "006F=54", "0070=A8", "007F=54"]
+ram = ["0040=00", "0169=00", "01AC=3D", "01AD=9C", "0208=00", "0209=00", "020C=00", "004A=00", "0060=A8", "0061=CB", "006F=54", "0070=A8", "007F=54"]

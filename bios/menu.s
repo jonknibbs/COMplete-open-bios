@@ -18,7 +18,7 @@ SET_OFF = SETTINGS + 3          ; 0 3 minutes, 1 5 minutes, 2 never
 SET_CLICK = SETTINGS + 4        ; 1: the menu clicks on each key and touch
 SET_HOURS12 = SETTINGS + 5      ; 1: the Clock shows 12-hour time (clock.s)
 SET_INTRO = SETTINGS + 6        ; 1: no start-up intro at power-on (0, the default: the intro plays)
-SET_MUSIC = SETTINGS + 7        ; 1: no menu music (0, the default: it plays; music.s)
+SET_MUSIC = SETTINGS + 7        ; the menu music: 0 the first tune (the default), 1 off, 2 and up the other tunes (music.s)
 SET_ROWS = 11                   ; the settings screen's rows
 SET_Y0 = 16                     ; the first row's y: 11 rows at a pitch of 12, the last text ends at y 144, where the help bar starts
 
@@ -200,17 +200,20 @@ next_event:
 next_event_with:
         push r1
         mov INPUT_FLAGS, r0
-        call mus_resume         ; the music, after a click, plays on while the screen waits
         call svc_get_event
         cmp r0, #$8F            ; a key or touch: click, if that's set
         br nc, .done
         push r0
         mov r0, SET_CLICK
         cmp r0, #1
-        pop r0
-        br nz, .done
-        call mus_pause          ; the click has the sound generators to itself
-        call svc_click
+        br nz, .no
+        mov r0, MUS_STATE       ; the music armed: its click, on SG2, under the notes (music.s)
+        cmp r0, #1
+        br nz, .smp
+        call mus_click
+        br .no
+.smp:   call svc_click          ; no music (an app, the test screen): the click sample
+.no:    pop r0
 .done:  pop r1
         ret
 
@@ -675,37 +678,20 @@ BLINK = SH + 8                  ; the frame's colour now
 ; to a whole number of passes, the loop's phase against the ticks is the one it had before the
 ; music, and the click and the launch after it fall on the same cycles (measured against a build
 ; without the music, taps at frames 1200-1230 with Lights Out: 0, +-2 cycles from where the
-; processor wakes from halt; the numbers include the flag test below). If a click was ducked for
-; (Settings > Key click on), that click began MUSIC_CLICK_SHIFT cycles later and the tick grid
-; with it, which the stall takes off again.
+; processor wakes from halt). The key click (Settings > Key click on) plays on SG2 under the
+; music's hook, so it leaves the tick grid alone and the launch is the same with it or without.
 MUSIC_PAD = 57
-MUSIC_PAD_CLICK = 56           ; more padding when a click was ducked for: the loop's phase against the ticks, which
-MUSIC_CLICK_SHIFT = 590         ;   that click anchors, and how much later the click and all after it came (cycles)
-MUSIC_PLAIN_COST = 31           ; the cycles the flag's test above costs in the plain path (taken off the stall)
-LAUNCH_SHIFT = SH + 9           ; MUS_SHIFT as the launch found it
 launch_blink:
         mov r0, #INK
         mov BLINK, r0
         mov r6, TICKS
         call mus_stop           ; the music off and the sound hardware as a cart expects it, after
         cyc MUSIC_PAD           ;   the tick count is read (a tick may pass meanwhile: blink_to counts it)
-        mov r0, MUS_SHIFT       ; 1: the key's click was ducked for, and started a little later
-        mov LAUNCH_SHIFT, r0
-        cmp r0, #0
-        br z, .noduck
-        cyc MUSIC_PAD_CLICK
-.noduck:
         movw rr4, #0
         mov r7, #1
         movw rr2, #LAUNCH_CLICK
         call blink_to
-        mov r0, LAUNCH_SHIFT
-        cmp r0, #0
-        br z, .plain
-        stall LAUNCH_CLICK_X - MUSIC_CLICK_SHIFT
-        br .clicked
-.plain: stall LAUNCH_CLICK_X - MUSIC_PLAIN_COST
-.clicked:
+        stall LAUNCH_CLICK_X - 5     ; the flag test the duck had took 5 cycles over its allowance; kept
         mov r6, TICKS
         call svc_click
         movw rr4, #0
@@ -1143,8 +1129,12 @@ settings_on:
         mov r0, SH_ITEM
         cmp r0, #NAME_ROW
         jmp z, name_edit
-        call change_setting
-        call mus_apply          ; Music takes effect at once
+        cmp r0, #SET_ROWS - 1   ; the Music row (the last): the tunes, then off; at once (music.s)
+        br nz, .gen
+        call mus_step
+        br .redraw
+.gen:   call change_setting
+.redraw:
         mov r3, SH_ITEM         ; clear that row's value and draw the list over itself
         mult rr2, #12
         add r3, #SET_Y0
@@ -1212,8 +1202,8 @@ setting_rows:
         .db 0, 0
         .dw SET_INTRO
         .db 0, 1
-        .dw SET_MUSIC
-        .db 0, 1
+        .dw SET_MUSIC           ; its own order (music_step, music.s)
+        .db 0, MUSIC_TUNES
 
 draw_settings:
         mov r5, #SET_Y0
@@ -1257,16 +1247,17 @@ draw_settings:
         movw rr12, #str_on_word
         br .str
 .notclick:
-        cmp r1, #9              ; the intro and the music (row 10): "on" unless turned off
+        cmp r1, #9              ; the intro: "on" unless turned off
         br c, .n1
+        br nz, .tune
         movw rr12, #str_on_word
         mov r0, SET_INTRO
-        cmp r1, #9
-        br z, .onoff
-        mov r0, SET_MUSIC
-.onoff: cmp r0, #1
+        cmp r0, #1
         br nz, .str
         movw rr12, #str_off_word
+        br .str
+.tune:  call mus_name           ; the music (row 10): the tune's name, or "off" (music.s)
+        movw rr12, #SH_TMP
         br .str
 .n1:    cmp r1, #1
         br nz, .num
@@ -1336,8 +1327,8 @@ load_settings:
         br c, .intro
         clr r0
         mov SET_INTRO, r0
-.intro: mov r0, SET_MUSIC
-        cmp r0, #2
+.intro: mov r0, SET_MUSIC       ; a tune's number, or 1 (off); else the first tune: 0
+        cmp r0, #MUSIC_TUNES + 1
         br c, .music
         clr r0
         mov SET_MUSIC, r0

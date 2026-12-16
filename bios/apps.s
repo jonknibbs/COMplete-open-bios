@@ -77,7 +77,7 @@ apps:   call stop_refresh
 .power: call svc_power_off
         jmp menu
 .open:  call mus_stop           ; an app has the sound to itself
-        mov r0, #1              ; an app runs: MUS (0208-0227) is its RAM now, so power_off
+        mov r0, #1              ; an app runs: MUS (0208-022B) is its RAM now, so power_off
         mov ACTIVE_APP, r0      ;   mustn't stop the music from it (apps_back clears this)
         clr r2
         mov r3, SH_ITEM

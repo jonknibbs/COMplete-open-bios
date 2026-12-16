@@ -90,10 +90,8 @@ pub fn bios() -> Result<Images, String> {
         "voice.snd" => std::fs::read(root().join("assets").join("voice.pcm"))
             .map(|pcm| crate::sound::voice(&pcm))
             .map_err(|e| format!("assets/voice.pcm: {e}")),
-        "music-data.s" => std::fs::read_to_string(root().join("assets").join("music.txt"))
-            .map_err(|e| format!("assets/music.txt: {e}"))
-            .and_then(|text| crate::music::source(&text))
-            .map(String::into_bytes),
+        "music-data.s" => crate::music::load(&root().join("assets").join("music"))
+            .map(|tunes| crate::music::source(&tunes).into_bytes()),
         "art-sheet-0.bin" => crate::art::sheet05().map(|s| s[..0x2000].to_vec()),
         "art-sheet-1.bin" => crate::art::sheet05().map(|s| s[0x2000..].to_vec()),
         "font-sheet-0.bin" => crate::font::sheet().map(|s| s[..0x2000].to_vec()),

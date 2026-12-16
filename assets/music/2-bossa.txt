@@ -1,35 +1,8 @@
-# The open BIOS's menu music: an original piece, composed for this project (nothing from any
-# existing tune, and nothing from the console). Two voices, one on each tone generator, about
-# 38 seconds that loop with no seam (the last bar leads back into the first). It plays on the
-# menu, Saved games, Settings and the apps list; Settings > Music turns it off.
-#
-# HOW TO CHANGE IT
-#   Edit this file and rebuild (`bash tools/test.sh`, or `cargo run --release -p obios -- build`);
-#   crates/obios/src/music.rs turns it into the note data the BIOS plays (bios/music.s).
-#
-#   tempo N         system ticks to a sixteenth note. 200 ticks make a second, so 40 gives 75 beats
-#                   a minute (a quarter note is 4 sixteenths = 0.8 s). 30 = 100 BPM, 50 = 60 BPM.
-#   master N        overall volume in percent (100 = as the instruments below are set).
-#   bar N           sixteenths in a bar; every bar line below is checked to add up to it, and the
-#                   two voices must come to the same length (that is what makes the loop seamless).
-#   wave NAME h1 h2 h3 ...
-#                   a waveform of our own: the strength of each harmonic (1.0 = the base tone,
-#                   0.3 = a third as strong a second harmonic, negative flips its phase). It is
-#                   scaled to fill the generator's 32 steps of 4 bits. Few harmonics = soft.
-#   instrument N NAME level L env e0 e1 ... e23
-#                   N is 0-3. L is the generator level (volume) of a full-velocity note, 1-31: keep
-#                   it low (the loudest the BIOS's own sounds go is 31). env is the loudness over
-#                   time in 20 ms steps from the note's start, 0 (silent) to 16 (full); the last
-#                   value is held while the note lasts (24 numbers).
-#   voice V wave NAME     V is 0 (generator SG0) or 1 (SG1), with the waveform it plays.
-#   | tokens...           one bar of the voice above:
-#        NOTE:DUR         NOTE is a letter A-G, an optional # or b, and an octave (A4 = 440 Hz,
-#                         C4 = middle C, notes D#1 to C#7); DUR is its length in sixteenths.
-#        NOTE:DUR:VEL     the same, with a velocity 1-9 (9 if left out) that scales its loudness.
-#        r:DUR            a rest (the note before it dies away quickly).
-#        @N               use instrument N for the notes after it.
-#   Each voice plays one note at a time. Lines starting with # are comments.
+# Bossa: an original piece, composed for this project (nothing from any existing tune, and
+# nothing from the console). Two voices, one on each tone generator, about 38 seconds that loop
+# with no seam (the last bar leads back into the first). How to change it: README.md here.
 
+name Bossa
 tempo 30
 master 70
 bar 16

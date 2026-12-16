@@ -4,11 +4,11 @@ press = ["300:c:5", "400:down:4:20:9", "700:right:5"]
 [[check]]
 frame = 600  # Settings, on the intro row, on
 not_blank = true
-hash = "2FF865BB"
+hash = "86F8738A"
 ram = ["FFF6=00"]
 
 [[check]]
 frame = 800  # off
 not_blank = true
-hash = "95738327"
+hash = "3C739516"
 ram = ["FFF6=01"]

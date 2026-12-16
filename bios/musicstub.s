@@ -28,12 +28,12 @@ mus_start:
         mus_entry music_start
 mus_stop:
         mus_entry music_stop
-mus_apply:
-        mus_entry music_apply
-mus_pause:
-        mus_entry music_pause
-mus_resume:
-        mus_entry music_resume
+mus_step:
+        mus_entry music_step
+mus_name:
+        mus_entry music_name
+mus_click:
+        mus_entry music_click
 mus_reset:
         mus_entry music_reset
 

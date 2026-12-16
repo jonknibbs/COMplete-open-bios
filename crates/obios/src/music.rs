@@ -1,21 +1,32 @@
-//! The menu music: turns the score `assets/music.txt` (how to write one is in its header) into
-//! assembly source for bios/music.s: the two waveforms, the instrument envelopes, the period of
-//! each note and each voice's list of notes. The tune is our own, composed for this project.
+//! The menu music: turns the scores in `assets/music/` (how to write one is in its README) into
+//! assembly source for bios/music.s: for each tune its two waveforms, instrument envelopes, tempo
+//! and each voice's list of notes, and one table of note periods for them all. The tunes are our
+//! own, composed for this project.
+//!
+//! The scores are taken in the order of their file names; the first is the default (Settings >
+//! Music value 00). Value 01 is "off", and 02 and up are the other tunes in order.
 //!
 //! The stream of a voice is a list of 3-byte events, ended by a 00 byte:
 //! `dur` (sixteenths, 1-255), `note` (the BIOS's note number 10-55, 00 a rest) and `level`
 //! (instrument in bits 5-7, the generator level of the note at full envelope in bits 0-4).
+//!
+//! A tune's envelope table has a row of 1 + ENV_LEN bytes for each instrument: how many times
+//! the player halves a note's age in ticks to get its envelope step (1, 2 or 3: steps of 10, 20
+//! or 40 ms), then the steps' loudness 0-16.
 
 use std::collections::HashMap;
 use std::f64::consts::TAU;
+use std::path::Path;
 
-/// Steps in an envelope (20 ms each); the last is held.
+/// Steps in an envelope; the last is held.
 pub const ENV_LEN: usize = 24;
 /// Instruments a score may define.
 const MAX_INS: usize = 4;
 /// The first and last note numbers the period table covers (spec 6, tone sequencer: 3A = A4).
 const NOTE_MIN: u32 = 0x10;
 const NOTE_MAX: u32 = 0x55;
+/// The longest tune name: the Settings row has room for 7 characters (and a 00 makes 8).
+const NAME_MAX: usize = 7;
 
 struct Wave {
     steps: [i8; 32],
@@ -23,6 +34,7 @@ struct Wave {
 
 struct Instrument {
     level: f64,
+    shift: u8,
     env: [u8; ENV_LEN],
 }
 
@@ -31,6 +43,15 @@ struct Event {
     note: u32,
     level: u8,
     ins: usize,
+}
+
+/// One score, compiled.
+pub struct Tune {
+    pub name: String,
+    tempo: u32,
+    waves: [Vec<u8>; 2],
+    env: Vec<u8>,
+    streams: [Vec<u8>; 2],
 }
 
 /// A note name ("C#4", "Bb2") as the BIOS's note number.
@@ -91,8 +112,9 @@ fn db(label: &str, bytes: &[u8], out: &mut String) {
     }
 }
 
-/// The score as assembly source (`music-data.s`).
-pub fn source(text: &str) -> Result<String, String> {
+/// Compile one score; `file` names it in error messages.
+pub fn parse(file: &str, text: &str) -> Result<Tune, String> {
+    let mut name: Option<String> = None;
     let mut tempo = 40u32;
     let mut master = 100.0f64;
     let mut bar = 16u32;
@@ -104,7 +126,7 @@ pub fn source(text: &str) -> Result<String, String> {
     let mut bar_no = 0u32;
     let mut cur_voice: Option<usize> = None;
     for (n, line) in text.lines().enumerate() {
-        let at = |m: &str| format!("assets/music.txt line {}: {m}", n + 1);
+        let at = |m: &str| format!("{file} line {}: {m}", n + 1);
         let line = cut_comment(line);
         let line = line.trim();
         if line.is_empty() {
@@ -113,34 +135,50 @@ pub fn source(text: &str) -> Result<String, String> {
         let w: Vec<&str> = line.split_whitespace().collect();
         let num = |s: &str| s.parse::<f64>().map_err(|_| at(&format!("`{s}` is not a number")));
         match w[0] {
+            "name" => {
+                let s = line[4..].trim();
+                if s.is_empty() || s.len() > NAME_MAX || !s.bytes().all(|c| (0x20..0x7F).contains(&c)) {
+                    return Err(at(&format!("a name is 1 to {NAME_MAX} plain characters")));
+                }
+                name = Some(s.to_owned());
+            }
             "tempo" => tempo = num(w.get(1).ok_or_else(|| at("tempo needs a number"))?)? as u32,
             "master" => master = num(w.get(1).ok_or_else(|| at("master needs a number"))?)?,
             "bar" => bar = num(w.get(1).ok_or_else(|| at("bar needs a number"))?)? as u32,
             "wave" => {
-                let name = w.get(1).ok_or_else(|| at("wave needs a name"))?;
+                let wname = w.get(1).ok_or_else(|| at("wave needs a name"))?;
                 let h: Result<Vec<f64>, String> = w[2..].iter().map(|s| num(s)).collect();
-                waves.insert((*name).to_owned(), wave(&h?));
+                waves.insert((*wname).to_owned(), wave(&h?));
             }
             "instrument" => {
                 let k: usize = w.get(1).and_then(|s| s.parse().ok()).filter(|&k| k < MAX_INS).ok_or_else(|| at("instrument 0-3"))?;
                 let li = w.iter().position(|s| *s == "level").ok_or_else(|| at("instrument needs `level L`"))?;
                 let ei = w.iter().position(|s| *s == "env").ok_or_else(|| at("instrument needs `env ...`"))?;
                 let level = num(w.get(li + 1).ok_or_else(|| at("level needs a number"))?)?;
+                let shift = match w.iter().position(|s| *s == "step") {
+                    None => 2,
+                    Some(si) => match w.get(si + 1).copied() {
+                        Some("10") => 1,
+                        Some("20") => 2,
+                        Some("40") => 3,
+                        _ => return Err(at("step is 10, 20 or 40 (ms)")),
+                    },
+                };
                 let mut env = [0u8; ENV_LEN];
                 let vals: Result<Vec<f64>, String> = w[ei + 1..].iter().map(|s| num(s)).collect();
                 let vals = vals?;
                 if vals.is_empty() || vals.len() > ENV_LEN {
-                    return Err(at(&format!("an envelope has 1 to {ENV_LEN} numbers")));
+                    return Err(at(&format!("an envelope has 1 to {ENV_LEN} numbers (put `step` before `env`)")));
                 }
                 for (i, e) in env.iter_mut().enumerate() {
                     *e = vals[i.min(vals.len() - 1)].round().clamp(0.0, 16.0) as u8;
                 }
-                ins[k] = Some(Instrument { level, env });
+                ins[k] = Some(Instrument { level, shift, env });
             }
             "voice" => {
                 let v: usize = w.get(1).and_then(|s| s.parse().ok()).filter(|&v| v == voices.len() && v < 2).ok_or_else(|| at("voices are 0 then 1"))?;
-                let name = w.get(3).ok_or_else(|| at("voice V wave NAME"))?;
-                voices.push(((*name).to_owned(), Vec::new()));
+                let wname = w.get(3).ok_or_else(|| at("voice V wave NAME"))?;
+                voices.push(((*wname).to_owned(), Vec::new()));
                 cur_voice = Some(v);
                 cur_ins = 0;
                 bar_no = 0;
@@ -183,49 +221,119 @@ pub fn source(text: &str) -> Result<String, String> {
             other => return Err(at(&format!("`{other}` is not understood"))),
         }
     }
+    let name = name.ok_or_else(|| format!("{file}: no `name` line (the Settings row shows it)"))?;
     if voices.len() != 2 {
-        return Err("assets/music.txt: two voices are needed".into());
+        return Err(format!("{file}: two voices are needed"));
     }
     let total: Vec<u32> = voices.iter().map(|(_, e)| e.iter().map(|e| e.dur).sum()).collect();
     if total[0] == 0 || total[1] == 0 {
-        return Err("assets/music.txt: a voice has no notes (the player would loop on it forever)".into());
+        return Err(format!("{file}: a voice has no notes (the player would loop on it forever)"));
     }
     if total[0] != total[1] {
-        return Err(format!("assets/music.txt: voice 0 is {} sixteenths long and voice 1 {}: the loop would not be seamless", total[0], total[1]));
+        return Err(format!("{file}: voice 0 is {} sixteenths long and voice 1 {}: the loop would not be seamless", total[0], total[1]));
     }
     if !(1..=255).contains(&tempo) {
-        return Err("assets/music.txt: tempo is 1 to 255 ticks to a sixteenth".into());
+        return Err(format!("{file}: tempo is 1 to 255 ticks to a sixteenth"));
     }
+    let wave_of = |v: usize| -> Result<Vec<u8>, String> {
+        let wname = &voices[v].0;
+        waves.get(wname).map(wave_bytes).ok_or_else(|| format!("{file}: no wave `{wname}`"))
+    };
+    let mut env = Vec::new();
+    for i in &ins {
+        match i {
+            Some(i) => {
+                env.push(i.shift);
+                env.extend(i.env);
+            }
+            None => {
+                env.push(2);
+                env.extend([0u8; ENV_LEN]);
+            }
+        }
+    }
+    let stream = |v: usize| {
+        let mut bytes = Vec::new();
+        for e in &voices[v].1 {
+            bytes.extend([e.dur as u8, e.note as u8, (e.ins as u8) << 5 | e.level]);
+        }
+        bytes.push(0);
+        bytes
+    };
+    Ok(Tune { name, tempo, waves: [wave_of(0)?, wave_of(1)?], env, streams: [stream(0), stream(1)] })
+}
 
+/// Every score in `dir` (its `*.txt` files, in the order of their names).
+pub fn load(dir: &Path) -> Result<Vec<Tune>, String> {
+    let mut files: Vec<_> = std::fs::read_dir(dir)
+        .map_err(|e| format!("{}: {e}", dir.display()))?
+        .filter_map(Result::ok)
+        .map(|e| e.path())
+        .filter(|p| p.extension().is_some_and(|x| x == "txt"))
+        .collect();
+    files.sort();
+    if files.is_empty() {
+        return Err(format!("{}: no scores (*.txt)", dir.display()));
+    }
+    // 00 and 02-FF are tunes (01 is off): the instrument byte leaves room for far more than that.
+    if files.len() > 32 {
+        return Err(format!("{}: at most 32 tunes", dir.display()));
+    }
+    files
+        .iter()
+        .map(|p| {
+            let label = format!("assets/music/{}", p.file_name().unwrap_or_default().to_string_lossy());
+            let text = std::fs::read_to_string(p).map_err(|e| format!("{label}: {e}"))?;
+            parse(&label, &text)
+        })
+        .collect()
+}
+
+/// The tunes as assembly source for the music bank (`music-data.s`): constants first, then
+/// `music_tunes` (a tune's header by Settings > Music value), `music_names` (the Settings row's
+/// text by value, 8 bytes each), the headers and the data.
+pub fn source(tunes: &[Tune]) -> String {
     let mut out = String::new();
-    out.push_str("; Made by crates/obios/src/music.rs from assets/music.txt: do not edit.\n");
-    out.push_str(&format!("MUSIC_TPS = {tempo}\nMUSIC_ENV_LEN = {ENV_LEN}\nMUSIC_NOTE_MIN = ${NOTE_MIN:02X}\n"));
-    for (v, (name, _)) in voices.iter().enumerate() {
-        let w = waves.get(name).ok_or_else(|| format!("assets/music.txt: no wave `{name}`"))?;
-        db(&format!("music_wave{v}"), &wave_bytes(w), &mut out);
+    out.push_str("; Made by crates/obios/src/music.rs from assets/music/: do not edit.\n");
+    out.push_str(&format!("MUSIC_TUNES = {}\nMUSIC_ENV_LEN = {ENV_LEN}\nMUSIC_NOTE_MIN = ${NOTE_MIN:02X}\n", tunes.len()));
+    // By value: 00 the first tune, 01 off (the first tune's header, unused), 02 up the rest.
+    let by_value: Vec<Option<usize>> = std::iter::once(Some(0)).chain(std::iter::once(None)).chain((1..tunes.len()).map(Some)).collect();
+    let hdrs: Vec<String> = by_value.iter().map(|t| format!("music_t{}", t.unwrap_or(0))).collect();
+    out.push_str(&format!("music_tunes:\n        .dw {}\n", hdrs.join(", ")));
+    let names: Vec<String> = by_value.iter().map(|t| t.map_or("music_off".to_owned(), |t| format!("music_n{t}"))).collect();
+    out.push_str(&format!("music_names:\n        .dw {}\n", names.join(", ")));
+    let name_db = |s: &str| {
+        let mut b = s.as_bytes().to_vec();
+        b.resize(8, 0);
+        b.iter().map(|c| format!("${c:02X}")).collect::<Vec<_>>().join(", ")
+    };
+    out.push_str(&format!("music_off:\n        .db {}       ; \"off\"\n", name_db("off")));
+    for (t, tune) in tunes.iter().enumerate() {
+        out.push_str(&format!("music_n{t}:\n        .db {}       ; \"{}\"\n", name_db(&tune.name), tune.name));
+    }
+    // The header: +0 stream 0, +2 stream 1, +4 envelopes, +6 wave 0, +8 wave 1 (words), +10 tempo.
+    for t in 0..tunes.len() {
+        out.push_str(&format!(
+            "music_t{t}:\n        .dw music_t{t}_s0, music_t{t}_s1, music_t{t}_env, music_t{t}_w0, music_t{t}_w1\n        .db {}\n",
+            tunes[t].tempo
+        ));
     }
     // The power-on waveform (sound.rs `tables`, offset 0A0), for putting back when the music stops.
     db("music_poweron", &crate::sound::tables()[0xA0..0xB0], &mut out);
-    let mut env = Vec::new();
-    for i in &ins {
-        env.extend(i.as_ref().map_or([0u8; ENV_LEN], |i| i.env));
-    }
-    db("music_env", &env, &mut out);
     out.push_str("music_periods:\n");
     for chunk in (NOTE_MIN..=NOTE_MAX).collect::<Vec<_>>().chunks(8) {
         let v: Vec<String> = chunk.iter().map(|&n| format!("${:04X}", period(n))).collect();
         out.push_str(&format!("        .dw {}\n", v.join(", ")));
     }
-    out.push_str("music_streams:\n        .dw music_stream0, music_stream1\n");
-    for (v, (_, events)) in voices.iter().enumerate() {
-        let mut bytes = Vec::new();
-        for e in events {
-            bytes.extend([e.dur as u8, e.note as u8, (e.ins as u8) << 5 | e.level]);
-        }
-        bytes.push(0);
-        db(&format!("music_stream{v}"), &bytes, &mut out);
+    for (t, tune) in tunes.iter().enumerate() {
+        out.push_str(&format!("; {}\n", tune.name));
+        db(&format!("music_t{t}_w0"), &tune.waves[0], &mut out);
+        db(&format!("music_t{t}_w1"), &tune.waves[1], &mut out);
+        db(&format!("music_t{t}_env"), &tune.env, &mut out);
+        db(&format!("music_t{t}_s0"), &tune.streams[0], &mut out);
+        db(&format!("music_t{t}_s1"), &tune.streams[1], &mut out);
     }
-    Ok(out)
+    out
 }
 
 /// The line without its comment: a `#` starts one unless a note letter A-G comes straight
@@ -255,24 +363,38 @@ mod tests {
     }
 
     #[test]
-    fn the_score_builds_and_loops() {
-        let text = std::fs::read_to_string(crate::build::root().join("assets").join("music.txt")).unwrap();
-        let src = source(&text).unwrap();
-        assert!(src.contains("music_stream0:") && src.contains("music_stream1:"));
-        // Both voices come to the same length (checked by `source`), and the table is whole.
-        let tempo = text.lines().find_map(|l| l.trim().strip_prefix("tempo ")).unwrap().trim();
-        assert!(src.contains(&format!("MUSIC_TPS = {tempo}\n")));
+    fn the_scores_build_and_loop() {
+        let tunes = load(&crate::build::root().join("assets").join("music")).unwrap();
+        assert!(tunes.len() >= 2);
+        let src = source(&tunes);
+        assert!(src.contains(&format!("MUSIC_TUNES = {}\n", tunes.len())));
+        for t in 0..tunes.len() {
+            assert!(src.contains(&format!("music_t{t}_s0:")) && src.contains(&format!("music_t{t}_s1:")));
+        }
+        // Value 01 is off: its name, and the first tune's header.
+        assert!(src.contains("music_names:\n        .dw music_n0, music_off,"));
+        assert!(src.contains("music_tunes:\n        .dw music_t0, music_t0,"));
     }
 
     #[test]
     fn a_voice_without_bars_is_refused() {
-        let text = "bar 16\nwave w 1\ninstrument 0 k level 8 env 16\nvoice 0 wave w\nvoice 1 wave w\n";
-        assert!(source(text).unwrap_err().contains("no notes"));
+        let text = "name T\nbar 16\nwave w 1\ninstrument 0 k level 8 env 16\nvoice 0 wave w\nvoice 1 wave w\n";
+        assert!(parse("t", text).err().unwrap().contains("no notes"));
     }
 
     #[test]
     fn an_uneven_voice_is_refused() {
-        let text = "bar 16\nwave w 1\ninstrument 0 k level 8 env 16\nvoice 0 wave w\n| C4:16\nvoice 1 wave w\n| C4:8 C4:4\n";
-        assert!(source(text).unwrap_err().contains("12 sixteenths, not 16"));
+        let text = "name T\nbar 16\nwave w 1\ninstrument 0 k level 8 env 16\nvoice 0 wave w\n| C4:16\nvoice 1 wave w\n| C4:8 C4:4\n";
+        assert!(parse("t", text).err().unwrap().contains("12 sixteenths, not 16"));
+    }
+
+    #[test]
+    fn names_and_steps() {
+        let base = "bar 16\nwave w 1\ninstrument 0 k level 8 step 40 env 16\nvoice 0 wave w\n| C4:16\nvoice 1 wave w\n| C4:16\n";
+        assert!(parse("t", base).err().unwrap().contains("no `name`"));
+        assert!(parse("t", &format!("name Eightchr\n{base}")).err().unwrap().contains("1 to 7"));
+        let t = parse("t", &format!("name Seven77\n{base}")).unwrap();
+        assert_eq!(t.env[0], 3);
+        assert!(parse("t", &base.replace("step 40", "step 30").replace("bar", "name T\nbar")).err().unwrap().contains("step is"));
     }
 }
