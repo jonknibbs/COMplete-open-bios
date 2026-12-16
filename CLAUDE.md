@@ -61,4 +61,6 @@ compare bytes. No other session or agent here may.
 ## Repo
 
 - No console dumps or cart images are committed (`.gitignore`).
+- Images leave this repo only as tagged GitHub releases, made by `tools/release.sh` (see
+  `docs/guide.md#releases`). Never copy a built image into another repo by hand.
 - Stage explicit paths only. Commits use the GitHub noreply address, as the other COMplete repos do.
