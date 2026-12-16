@@ -12,7 +12,7 @@ hash = "110C65DD"
 [[check]]
 frame = 2100  # back in the menu
 not_blank = true
-hash = "53F7B01C"
+hash = "6BF45762"  # the clock reads 00:00:32 (the tick and clock now start after the 183,500-cycle reformat)
 
 [[check]]
 frame = 3000  # Mortal Kombat Trilogy, from slot 2

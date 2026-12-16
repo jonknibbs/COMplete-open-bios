@@ -126,9 +126,13 @@ start:  call queue_clear
         call sound_init         ; link rings, waveform (sound.s)
         mov CLKT, #$80          ; the clock: once a second (enabled with the tick, later)
         call detect_carts
-        bset SYS_FLAGS2, #0     ; 00BC = 01 at the power-on init (spec 2.3)
-        mov r2, #MSG_INIT       ; power-on init, slot 1 first, interrupts still off
-        call init_carts
+        call store_check        ; the cold-start store check (store.s; spec 1.7): reformats, or
+                                ;   asks keep or clear. 00BC bit 0 = reformatted (01 at the init, 2.3)
+        mov r2, #MSG_INIT       ; power-on init, slot 1 first, interrupts off (the prompt, if it ran,
+        call init_carts         ;   leaves the tick on: spec 2.3)
+        bbc SYS_FLAGS2, #0, .kept
+        call store_late         ; reformatted: the records and the Solitaire score, after the init
+.kept:
         movw rr0, #$0000        ; 01B8-01BF after the carts' power-on init (spec 1.6): 00 00
         movw $01B8, rr0         ;   00 00, 01 01 01, 00; their launch init and start see them
         movw $01BA, rr0

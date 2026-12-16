@@ -55,6 +55,8 @@ Three things to know when writing an app:
 | `FFE6-FFEF` | Your name (see "Your name" below): up to 10 characters `20-7E`, the first not a space, then `00`s. Anything else counts as no name, and the shell clears it |
 | `FFF0-FFF4` | Settings (`bios/menu.s`) |
 
+A cold-start reformat (silent, or B at the keep-or-clear prompt; `bios/store.s`, spec 1.7) zeroes `FEE0-FEE1` and the table `FEE2-FFE5` (the shell sets it up again) and keeps `FFE6-FFFF` (name and settings).
+
 A date is a word: the clock's year (0-99, from 1980) in bits 9-15, month in 5-8, day in 0-4;
 `0000` is none. `hs_date` (`bios/system.s`, kernel bank 2) gives today's.
 

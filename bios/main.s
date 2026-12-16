@@ -38,6 +38,7 @@
         .org $8000
         .include "menu.s"
         .include "power.s"
+        .include "store.s"
         .include "carts.s"
         .include "apps.s"
         .include "boot.s"       ; power-on only

@@ -284,7 +284,9 @@ Extended RAM `E000-FFFF` keeps its contents while the console is off. The BIOS u
 | `FC20-FC5F` | Scratch: overwritten by service `4C` whenever it reorders records (overlaps the end of `56`'s buffer) |
 | `FC60-FEDF` | **Ten save records** of 64 (`40`) bytes, in most-recently-used order (`FC60` is the newest). These are the console's **high-score store** (below) |
 | `FEE0-FEE1` | The BIOS's own Solitaire best score (word, high byte first). Only the BIOS reads or writes it; carts never do |
-| `FEE2-FFFF` | Not seen in use |
+| `E000-F3FF` | The BIOS's phone book, with its signature at `F3FC-F3FF`. Checked at every cold start (below, "The store check at a cold start"); carts never use it |
+| `FEE2-FEE7` | The BIOS Calendar's remembered page (BIOS only; reset by the store check's reformat) |
+| `FEE8-FFFF` | Not seen in use |
 
 A save record: bytes `+0-1` the game id (word, high byte first; `0000` = free), byte `+2` a
 byte the cart gave when the record was created, bytes `+3` to `+3F` (61 bytes) the cart's data.
@@ -329,15 +331,105 @@ Arcade Classics (two records, one of them created empty). Henry and Tiger Web Li
 record in that run. Every observed record uses `+2 = 00` for its listed record and the
 name / `01` / score / `00` layout; some keep extra save bytes after the score's `00`.
 
-**Clearing.** The list offers no way to delete or edit entries. The only clearing is at power-on:
-when the BIOS finds its own battery store unformatted (it checks the phone-book area
-`E000-F3FF` and a signature it keeps at `F3FC-F3FF`, as on a console whose backup battery ran
-out), it reformats `E000-F3FF` and also sets all of `FC60-FEDF` to `00` (every record freed)
-and the Solitaire best score at `FEE0-FEE1` to `0000`. A cart's record otherwise survives
-until `4C` recycles its slot for an eleventh game. (The reformat of `E000` and `F3FC-F3FF` is
-observed at power-on with blank extended RAM; the clearing of the records is from reading, see
-Questions.) A cart that overwrites `E000-F3FF` (for example through service `63`) can
-therefore cost every game its record at the next power-on.
+**Clearing.** The list offers no way to delete or edit entries. The only clearing is the
+**store check at a cold start**, described next. A cart's record otherwise survives until `4C`
+recycles its slot for an eleventh game. A cart that overwrites `E000-F3FF` (for example
+through service `63`) can therefore cost every game its record at the next cold start.
+
+#### The store check at a cold start
+
+Measured black box (2026-12-16): power-on from save states whose extended RAM was prepared
+with records at `FC60`, a Solitaire score, marker bytes everywhere else, and the variations
+below; then `E000-FFFF` compared after 200 frames.
+
+**When.** Only at a **cold start** (CPU reset, as when the console first gets power), in
+frame 0, before any cart is sent its power-on init. It is **not** repeated when the console
+wakes from `6E` (Power): the wake does not run it, and the wake clears `00BC`, so bit 0 below
+reads 0 after any wake. (The wake part is from reading; the emulator does not wake from `6E`.)
+
+**The store** is the BIOS's phone book, kept in `E000-F3FF`:
+
+- `F3FC-F3FF`: the signature, four bytes each `AA`.
+- From `E000`: a chain of entries, each one byte `F0`, one length byte *n*, then *n* + 1 more
+  bytes (so an entry takes *n* + 3 bytes and the next one starts right after it). The chain
+  ends at a byte `FF` where an entry would start. An empty store is one entry with *n* = 0
+  followed by the end: `E000-E003` = `F0 00 00 FF`. A lone `FF` at `E000` (no entries) is
+  also accepted.
+- Bytes after the `FF` up to `F3FB` are not checked.
+
+**Unformatted** means either: (1) any of `F3FC-F3FF` is not `AA`; or (2) the signature is
+right but walking the chain from `E000` meets a byte other than `F0` or `FF` where an entry
+should start. Blank (all-`00`) extended RAM fails both. The console does not check that the
+chain stays inside `E000-F3FB`; the open BIOS should treat a chain that runs past `F3FB` as
+unformatted (the console's result then depends on whatever bytes follow).
+
+**Unformatted: silent reformat.** No screen, no key needed. Results (all observed):
+
+| Range | After the reformat |
+|---|---|
+| `E000-E003` | `F0 00 00 FF` (one empty entry, then the end) |
+| `E004-F3FB` | `00`, every byte |
+| `F3FC-F3FF` | `AA AA AA AA` |
+| `F400-FBFF` | Untouched (both `80` big save slots kept) |
+| `FC00-FC5F` | Untouched by the reformat (`FC00-FC27` changes anyway: the intro's `56` decode, 1.7 table) |
+| `FC60-FEDF` | `00`, **every byte** (ids, the `+2` byte and all data), not only the ids |
+| `FEE0-FEE1` | `0000` (Solitaire best score) |
+| `FEE2-FEE7` | Reset to the BIOS Calendar's default page (the year and month it shows first; only the BIOS reads these six bytes) |
+| `FEE8-FFFF` | Untouched |
+
+The order matters slightly to carts: `E000-F3FF` and `FEE2-FEE7` are written before the cart's
+power-on init message, but `FC60-FEDF` and `FEE0-FEE1` only **after** it returns, so a cart
+reading records during its power-on init would still see the old ones. The reformat of
+`E000-F3FB` is slow: it takes about 154,000 cycles of frame 0, which is why the power-on init
+comes about 183,500 cycles after reset on a blank console (2.3).
+
+**Formatted: the "data found" prompt.** When the store passes, the console does not go
+straight on: it enables interrupts, starts the system tick and turns the LCD on with a prompt
+screen: a box with three lines saying that data was found, that A keeps it and that B
+clears it. It then waits, with no time limit, for a key event: **A** (`8B`) keeps everything
+(nothing in `E000-FFFF` is written); **B** (`8C`) clears exactly as the silent reformat above
+(observed byte for byte identical). Every other key, Power, Menu, Pause, and touches are
+ignored. In both cases the boot then continues (the next frame after the key, the cart gets its
+power-on init). On a real console this is what the player sees after a cold start with the
+backup battery still holding the store, for example after changing the main batteries. The
+wording and look are user-visible and ours to choose; the choice (keep or clear, nothing else)
+and what each choice writes are what must match.
+
+**`00BC` bit 0** is set when the store was reformatted at this cold start (silently or by B)
+and clear when it was kept. It stays as set until `6E` clears `00BC`. The BIOS's own
+applications use it to clear their battery data (the records, the Solitaire score, the
+Calendar page) at their power-on init. Whether any cart reads it is not known (Questions).
+
+**State at the cart's power-on init after the prompt.** Because the prompt ran the tick, a cart
+whose power-on init follows a kept or cleared prompt does not see 2.3's state exactly. Observed
+with Lights Out, A pressed at frame 60, init at frame 61: interrupts disabled again but
+`IE1 = 50` and the Timer1 tick programmed and counting (`TM1C = 81`); the LCD on
+(`LCDC = B0`); the tick counter `0112` and the clock advanced by the time the prompt was up;
+`00BC = 08` (bit 0 clear, bit 3 toggling); text state in `0080-00BF` set up; the A event's
+entry left in the queue's storage at `0130` (the queue itself empty); software timer 7 in
+use. Cart RAM `00C0-00FF` is `00` as in 2.3. The open BIOS should give a cart the same kind
+of state (tick running, interrupts disabled at the entry) after its own prompt; no cart is
+known to depend on either version.
+
+**A different signature in the open BIOS.** No cart reads `E000-F3FF` or the signature: no
+cart calls `62`/`63`, and in a launch run of every dump (Cartridge touched at frame 1200, A
+pressed ten times from frame 2500, 4,800 frames) none changed a byte of `E000-F3FF`. So no
+cart-visible behaviour depends on the signature's bytes or the chain format. What a different
+choice changes is only which records survive a cold start:
+
+- If the open BIOS accepts the console's store (signature `AA AA AA AA` and a valid chain as
+  above), a console moved from the console's BIOS keeps its records, and the player is asked
+  keep or clear as on the console's BIOS.
+- If it accepts only its own signature, the first cold start under it wipes `FC60-FEDF` on
+  every console moved to it, silently.
+- In the other direction, the console's BIOS accepts the store only if the signature and
+  chain above are intact, so an open BIOS that writes `E000-F3FF` in another format (its own
+  phone book, its own signature) costs every record at the first cold start after moving back.
+  Keeping `E000-F3FF` in the console's format, or not writing it except when reformatting, avoids
+  that.
+- `FEE2-FEE7` hold the console's Calendar page, which only the BIOS reads. A console moved
+  either way will find the other BIOS's bytes there; each BIOS should accept or reset what it
+  finds there without harm. No cart reads them.
 
 **What the player sees (user-visible; ours to redesign).** From the main menu the player opens
 a High Score screen that lists, first, the BIOS's own Solitaire best score (always present,
@@ -467,8 +559,13 @@ Measured with Lights Out in slot 1 (about 183,500 cycles after reset):
   2-3 the far end's lines (inputs; 1 with no cable). `P3C` is never changed after reset.
   Section 6, "The link lines".
 - The LCD has not been set up (`LCDC = 00`); carts call service `00` here themselves.
-- Kernel RAM: vectors and bank bytes at their defaults; the event queue empty; `00BC`,
-  `00BD`, `00A8` all `00`; the clock at its power-on default (3.3).
+- Kernel RAM: vectors and bank bytes at their defaults; the event queue empty; `00BC = 01`
+  (bit 0: the store was just reformatted, 1.7), `00BD`, `00A8` both `00`; the clock at its
+  power-on default (3.3).
+- All of the above is for blank extended RAM, where the store check reformats silently (most
+  of the 183,500 cycles is that reformat). When the store is valid the console first shows its
+  keep-or-clear prompt, and the init then sees the tick running, `IE1 = 50`, the LCD on and
+  `00BC` bit 0 clear unless B was chosen (1.7, "The store check at a cold start").
 
 ### 2.4 State at the start message
 
@@ -530,7 +627,7 @@ Measured with Lights Out in slot 1: power-on, the Cartridge icon touched at fram
 | `00BC` / `00BD` / `00A8` | `01` / `00` / `00` | `01` / as the menu left it (observed `24`) / `00` | Cleared at the wake; `00BC` bit 3 then toggles each second / `00` / `00` |
 | Cart RAM `00C0-00FF` | `00` | As the cart left it | **`00`** (cleared at the wake) |
 | Cart RAM `01B0-01E7`, `0208-03BF` | `00` (`0198-03FF` cleared at reset). Just **after** the power-on init returns (before the tick starts) the BIOS writes `01B8-01BB = 00`, `01BC-01BE = 01`, `01BF = 00` (1.6) | As the cart left it (`01BC-01BE = 01` unless the cart changed them) | As it was before power-off (not rewritten at the wake) |
-| Extended RAM `E000-FFFF` | Battery-backed; kept, except that when the BIOS's own store is unformatted it reformats `E000-F3FF` and clears `FC60-FEE1` (1.7, High scores) | Same, never touched | Same (whether the wake repeats the store check is not known; Questions) |
+| Extended RAM `E000-FFFF` | Battery-backed; kept, except as the cold-start store check leaves it (1.7, "The store check at a cold start"): on a reformat, `E000-F3FF` and `FEE2-FEE7` are already rewritten at this message, while `FC60-FEDF` and `FEE0-FEE1` are cleared only after it returns | Same, never touched | Kept: the wake does not repeat the store check |
 | Tick counter `0112` | `00` | Running, never reset since power-on (standard run: `B1`) | Kept, running |
 | Tick dividers `00B4`/`00B5` | `00`/`00` (loaded when the tick starts) | Just reloaded (`0A`/`04`): the Timer1 tick is restarted about 2,200 cycles before this init (below) | Reloaded (`0A`/`04`) |
 | Clock `0124-0129` | Power-on default (3.3) | Running | Kept; it did **not** advance while the console was off (3.3) |
@@ -3186,12 +3283,21 @@ above and removes them.)
   read 1 with no cable, following the emulator's port model (taken from a hardware core with
   link play confirmed), not a measurement on a real console. A real console with nothing in
   the link port, running `42`, would confirm it.
-- **Battery RAM, clearing the high scores** (spec room): the power-on reformat of `E000-F3FF`
-  is observed, but the clearing of `FC60-FEE1` that goes with it is from reading only (the
-  emulator always starts with blank extended RAM, so records were never present to be
-  cleared). Also not checked: whether waking from `6E` repeats the store check, and how a real
-  console's extended RAM looks after the battery is removed. A run that powers on with
-  records present and the `F3FC-F3FF` signature damaged would confirm it.
+- **Battery RAM, the cold-start store check, remaining** (spec room, 2026-12-16; the build
+  room's "what to implement" and the earlier "clearing the high scores" are answered in 1.7,
+  "The store check at a cold start"): still open are how a real console's extended RAM looks
+  after the backup battery is removed (all `00`, all `FF`, or noise: each fails the check, so
+  the result is the same reformat), when a real console does a cold start (battery change,
+  reset) rather than a `6E` wake, whether the wake really skips the check on hardware (from
+  reading only; the emulator does not wake), and whether any cart reads `00BC` bit 0 (a byte
+  scan of the dumps for bit tests on `00BC` gives too many false matches to tell).
+- **`00BC` bit 0 after a kept store, at the launch** (build room, 2026-12-16): 1.7 says bit 0
+  stays as the store check left it until `6E`, so after A at the prompt it is clear, and 2.5's
+  "init when the Cartridge application starts" row (`00BC = 01`) and 2.4's start message
+  ("bit 0 set") were measured with blank RAM only. The open BIOS leaves bit 0 clear at the
+  launch init after a kept store and sets it at the start message (as before, unconditionally).
+  What the console shows at the launch init and at the start after a kept store is not given.
+- **The prompt and a key held from power-on** (build room, 2026-12-16): does the console's keep-or-clear prompt act on A or B held from power-on (before any release)? Build note: ours waits for a scan that finds no key pressed, then acts only on a new press, so a held key is not a choice.
 - **Events, a post into a full queue** (build room): probe `2f-wrap` (a key scan posting with
   15 events waiting) shows the console writing the event code into the unused entry at the
   write pointer (`014E`, or `014A` with the queue wrapped) while the post still fails and
@@ -3212,18 +3318,6 @@ above and removes them.)
   `A0` and `A5` now behave as the scan and timers do: code and parameter written at the
   write pointer, neither pointer moved, carry set. That is our choice, not a finding about
   the console's other paths; this question stays open for them.
-- **Battery RAM, the power-on reformat: what to implement** (build room, 2026-12-11): 1.7
-  "Clearing" gives the effect (reformat `E000-F3FF`, free every record in `FC60-FEDF`, zero
-  `FEE0-FEE1`) but not enough to build it. Needed as behaviour: (a) the exact test for
-  "unformatted": which bytes of `E000-F3FF` are checked and against what, and the signature's
-  four bytes at `F3FC-F3FF`; (b) exactly what the reformat writes into `E000-F3FF` (every
-  byte, or which ranges and values, and the signature); (c) whether `FC60-FEDF` is set to
-  `00` byte for byte (the whole record, data included) or only the ids; (d) whether anything
-  else in `F400-FFFF` is touched (the open BIOS keeps its own bytes at `FEE2-FFEF` and
-  `FFF0-FFF4`, which a reformat must or must not clear); (e) whether a cart can see the
-  difference if the open BIOS uses its own signature, given that a console moved from the
-  console's BIOS to ours would otherwise lose every record on its first power-on. The open
-  BIOS does not reformat until this is answered.
 - **Launch, step result 1** (build room, 2026-12-11): 2.2 says that when a cart returns
   `r0 = 1` from message 1 "the BIOS handles the event code in `r1` as a menu event (it may
   start a BIOS application), then calls again with 1". Which codes in `r1` do what (Power?

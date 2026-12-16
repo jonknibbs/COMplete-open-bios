@@ -789,8 +789,11 @@ start_screen:
 ; 4,900 cycles later. After that the tick runs regularly under both BIOSes, so a cart launched
 ; later finds the same count and phase. boot_irq (bank 5) counts BOOT_TICKS regular ticks,
 ; waits BOOT_WAIT cycles, then does the restart.
-BOOT_TICKS = 1517
-BOOT_WAIT = 25104
+; The tick starts after the carts' power-on init and the store check's late clear, which on blank
+; extended RAM now take 166,891 cycles more than before the check (store.s): 1511 ticks and a shorter
+; wait (1517 ticks and 25,104 before it) keep the restart at the same cycle (41.29 million).
+BOOT_TICKS = 1511
+BOOT_WAIT = 21288
 ; The ticks left are kept in rr10 of the system tick's register bank (48, spec 1.5), which the
 ; tick, the timers and the tone hook never use.
 boot_tick:

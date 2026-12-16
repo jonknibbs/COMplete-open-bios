@@ -1,7 +1,7 @@
 # A full open BIOS: plan
 
-Status (2026-12-11): phases 0-8 are built, on `main`. Phases 0-4 and 6 are done; 7's done-when
-holds in a scenario and needs a hand check; 5 and 8 are partly done. All 50 scenarios pass under
+Status (2026-12-16): phases 0-8 are built, on `main`. Phases 0-6 are done; 7's done-when
+holds in a scenario and needs a hand check; 8 is partly done. All 50 scenarios pass under
 ours (42 cart scenarios, 8 open ones), and the 42 cart scenarios pass under the console's BIOS too.
 The ten spec questions
 answered on 2026-12-10 are built in (phase 1). Section 5 has each phase's status and the open
@@ -191,7 +191,10 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
   rule, and our player reads it: Sonic Jam's speech plays, correlating 0.98 with the console's.
   Our own key click and synthesized sounds are in `crates/obios/src/sound.rs`. The Terminal app
   (phase 8) drives the same UART services (`3C`-`42`) against the emulator's mock modem.
-- **5 Timing parity: partly; done-when not yet met.** The gate dispatches in place at `20F1`.
+- **5 Timing parity: done (2026-12-16).** Every cart is within the console's noise floor on
+  frames (`tools/noise-floor.sh`); Williams' pace flag is a different idle game (its ship
+  dies), accepted by the user as luck. Polish left, none of it outside the floor: `47`, `84`,
+  `4C` and `56`'s long codes (below). The gate dispatches in place at `20F1`.
   `conform` passes 118/118 (probe `7b` is cycles-only) and `check` 8/8. The key scan (`2F`),
   `1D`, the fills (`26`/`27`), `7A` and `4F` are padded to the console's recorded cycle counts.
   The launch, the start screen and power-on follow spec 2.5's tick schedule. Software timers
@@ -351,7 +354,7 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
   `noise-floor.sh` now fails a pace flag only when our frames are fully apart before 3600.
   Next:
   - Compat-triage (2026-12-12) found a cause for each `OUTSIDE` cart; none is luck:
-    - Wheel of Fortune (fixed 2026-12-12: the gate below; its late menu is still open): the
+    - Wheel of Fortune (the gate below; its title now plays out, a kept difference): the
       old gate (`bios/gate.s`) wrote the service address to `012A` and
       jumped through it with interrupts on. Wheel's own Timer1 handler re-enables interrupts and
       calls `52`, which overwrites `012A` in that window, so the cart's `2F` runs `52`, returns
@@ -451,10 +454,15 @@ Open items:
   scenarios (`name-greeting`, `terminal-login`), but are not checked on hardware.
 - Online scores pass `online test` against our score service. Nothing has been tried on a real
   modem. The Terminal's rate is an open question (spec section 7).
-- The power-on reformat in spec 1.7 ("Clearing": `E000-F3FF` and the signature at `F3FC-F3FF`,
-  then `FC60-FEDF` and the Solitaire best score) is not in the open BIOS yet. The spec room has
-  a question on what to implement (spec section 7). The spec room was refused the kernel tools
-  twice (this one and `2F`), so the answer is pending.
+- The cold-start store check (spec 1.7) is built (`bios/store.s`, called from `start` in
+  `bios/power.s`): the console's store format on purpose (user-approved exception to the byte-string
+  rule, for interop), a silent reformat of blank or damaged RAM (about 183,500 cycles to the
+  init, as the console's), a keep-or-clear prompt of our own for a valid store (A keeps, B
+  clears, nothing else counts), `00BC` bit 0 set only when reformatted, `FC60-FEE1` cleared
+  after the init, and our score table (`FEE2-FFE5`) cleared with the reformat (name and
+  settings kept). Tested by `obios cold` (`tests/cold.toml`, 8 cases; part of `tools/test.sh`).
+  `BOOT_TICKS`/`BOOT_WAIT` were moved so the power-on tick restart stays at 41.29 million
+  cycles. Open: `00BC` bit 0 at the launch after a kept store (spec section 7).
 - `2F`: a due scan and a tick-posted event in the same tick. The build re-checks the due scan
   with interrupts masked, as noted in spec section 7. The spec room has not confirmed it, for
   the same reason as the power-on reformat.
@@ -477,7 +485,7 @@ Open items:
   idle level of `P3` bits 2-3 (the emulator's port model says 1 with no cable), `6E` wake,
   the `81` layout (no coverage run has reached it), power-off during a sample, the DMA time of
   `76`/`77` and whether hardware applies `DMPL` to them, extended RAM as a DMA surface,
-  overlapping copies in `20`/`5C`, the battery RAM clearing with the power-on reformat,
+  overlapping copies in `20`/`5C`, the cold-start store check's hardware details,
   February, mode-1 glyph meanings, direct reads of the text state, sound rates, kernel samples
   reached other than through `33`, and `41` writing both lines.
 - Timing from the 2026-12-10 spec round, to compare against (phase 5): `20` and `5C` have
@@ -561,6 +569,11 @@ or later is open. The source here is already split into one file per service gro
   is interoperability; the content is ours. Phase 1 lists every such case.
 - **A string carts check for.** If any cart checks the kernel for `Tiger` text, we carry the
   bytes it needs (Accolade) and never display them. None is known.
+- **The battery store's format (exception, user-approved 2026-12-16).** No cart reads the
+  console's store at `E000-F3FF`, but we check and write it in the console's format (spec 1.7:
+  signature `AA AA AA AA`, the `F0`/length chain) so a player's records survive moving a
+  console between the two BIOSes. A data format for interoperability (Sega v. Accolade, the
+  EU Software Directive), not code or branding; `bios/store.s` records it.
 - **Timing.** The hardest part. Phase 5 may show that some games depend on the exact cycle cost
   of a blit; then that cost is part of the spec, measured black-box.
 - **Clean-room discipline with one developer.** The two rooms are sessions, not people. The
