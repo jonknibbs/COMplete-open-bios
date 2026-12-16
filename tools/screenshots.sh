@@ -41,7 +41,7 @@ shot menu            300
 shot saves           400 --press 300:b:5
 shot settings        400 --press 300:c:5
 shot name-editor     800 $name_open
-shot intro           110
+shot intro           180
 shot greeting       1320 $name_open $(tap 800 192 152) --press 900:b:5 --press 1000:power:5 --press 1200:power:5
 shot test            400 --press 300:d:5
 shot test-battery    500 --press 300:d:5 --press 400:a:5

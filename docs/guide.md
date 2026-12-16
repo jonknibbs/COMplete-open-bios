@@ -4,7 +4,7 @@ This guide explains what the COMplete BIOS (the open BIOS) is, how to use it, an
 what you need to know to switch it on and find your way around, and gets more technical as it
 goes. Stop reading whenever you have what you need.
 
-**Video:** a 75-second tour of every screen and app is in
+**Video:** an 86-second tour of every screen and app, with its sound (the start-up voice and the menu music), is in
 [`docs/media/overview.mp4`](media/overview.mp4).
 
 Contents:
@@ -121,6 +121,8 @@ and goes back.
 | Music | **on** or **off**: the calm menu music (below); takes effect at once |
 
 ### The start-up intro
+
+![The start-up intro, with the name spelt out](images/intro.png)
 
 When you switch on, the screen draws a line that opens into a band, spells out the BIOS's name,
 **COMplete**, in it, and a robot voice says "completely reactivated" while a bar fills; it takes about four
