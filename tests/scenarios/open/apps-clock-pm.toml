@@ -1,0 +1,12 @@
+description = "Apps: Clock after Settings sets the hour back past midnight to 23: 23:00, then A for 12-hour, 11:00 PM."
+press = ["300:c:5", "340:down:4:20:5", "460:left:5", "500:b:5", "600:menu:5", "700:down:4:20:3", "800:a:5", "900:a:5"]
+
+[[check]]
+frame = 870  # 24-hour: 23:00
+not_blank = true
+hash = "D4EBCA0D"
+
+[[check]]
+frame = 1000  # 12-hour: 11:00 PM
+not_blank = true
+hash = "9E239B82"

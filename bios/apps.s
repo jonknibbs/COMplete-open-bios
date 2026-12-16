@@ -11,7 +11,11 @@ app_table:
         .db MINES_BANK, 0
         .dw str_app_term, term
         .db TERM_BANK, 0
-APP_COUNT = 3
+        .dw str_app_clock, clock
+        .db CLOCK_BANK, 0
+        .dw str_app_calc, calc
+        .db CALC_BANK, 0
+APP_COUNT = 5
 
 apps:   call stop_refresh
         clr r0
@@ -96,6 +100,8 @@ str_apps_help:  .db "A OPEN  B BACK", 0
 str_app_mines:  .db "Mines", 0
 str_app_scores: .db "High scores", 0
 str_app_term:   .db "Terminal", 0
+str_app_clock:  .db "Clock", 0
+str_app_calc:   .db "Calculator", 0
 
 ; Set up the score table in battery RAM (defs.s, HS; docs/apps.md, Battery RAM) if it isn't yet:
 ; all empty, initials AAA, and the best time an older open BIOS kept for Mines (FFF8-FFFA)

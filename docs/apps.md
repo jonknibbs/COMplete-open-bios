@@ -32,6 +32,8 @@ there (spec 1.7). Battery bytes from `FEE2` up are the open BIOS's own; see "Bat
 | `0E` | High scores, with online scores | `bios/scores.s`, `bios/online.s` |
 | 9 | Mines | `bios/mines.s` |
 | `0F` | Terminal | `bios/term.s` |
+| `11` | Clock | `bios/clock.s` |
+| `10` | Calculator | `bios/calc.s` |
 
 Three things to know when writing an app:
 
@@ -54,6 +56,7 @@ Three things to know when writing an app:
 | `FF0A-FFE5` | Ten game entries of 22 bytes: game id (`0000` free), the date it last opened its save record, its score text when last seen on the Scores screen (9), the score before that (9). Texts are `00`-padded |
 | `FFE6-FFEF` | Your name (see "Your name" below): up to 10 characters `20-7E`, the first not a space, then `00`s. Anything else counts as no name, and the shell clears it |
 | `FFF0-FFF4` | Settings (`bios/menu.s`) |
+| `FFF5` | The Clock's hours: `01` 12-hour, anything else 24-hour (cleared with the settings when they are first set up) |
 
 A cold-start reformat (silent, or B at the keep-or-clear prompt; `bios/store.s`, spec 1.7) zeroes `FEE0-FEE1` and the table `FEE2-FFE5` (the shell sets it up again) and keeps `FFE6-FFFF` (name and settings).
 
@@ -198,6 +201,43 @@ NEW BEST! for first place, else TOP 5!. The top 5 is shown on the High scores sc
 RAM: the field at `0220-0294`, one byte per cell (bits 0-3 the count, bit 4 a mine, bit 5
 opened, bit 6 flagged), and the state at `0310-0321` (state 4 while waiting for initials).
 Battery RAM: the top 5 at `FEE7` (see "Battery RAM").
+
+## Clock
+
+The time in large seven-segment digits (hours and minutes), with the seconds small to their
+right, and under them the weekday and the date ("Wednesday", "16 December 2026"). **A**
+switches between 24-hour and 12-hour time (12-hour shows AM or PM and drops the hour's leading
+zero); the choice is kept at `FFF5`. **B** or **Menu** goes back to the apps. The time and date
+are set in Settings. The weekday is worked out from the date: the clock's years run 1980-2079.
+
+It looks at the clock four times a second and redraws only what changed (each big digit, the
+seconds, AM/PM, the date). Our own design and digits (rectangles, no font). RAM: `0310-0316`.
+
+## Calculator
+
+A pocket calculator: ten digits, a decimal point, + - × ÷ and a change of sign, worked one
+operation at a time as it is keyed (2 + 3 × 4 = gives 20). A keypad of 20 keys fills the lower
+half of the screen: touch a key, or move the highlight with the D-pad and press **A**. **B**
+deletes the last digit keyed, **C** clears everything, **Menu** goes back to the apps.
+
+| | | | | |
+|---|---|---|---|---|
+| 7 | 8 | 9 | / | C |
+| 4 | 5 | 6 | x | CE |
+| 1 | 2 | 3 | - | DEL |
+| 0 | . | +/- | + | = |
+
+The display shows the number keyed, or the result, right-aligned in small seven-segment digits,
+with the operation waiting at its left. Results are rounded to the ten digits the display
+holds (below 1, the 0 before the point is one of them, so nine places after it: 1 / 3 shows
+0.333333333), and trailing zeros after the point are dropped. Inside, a number keeps 12 decimal digits and an
+exponent, so 0.1 + 0.2 is exactly 0.3. A result of 10,000,000,000 or more, or a division by 0,
+shows **E**, and only C clears it; one smaller than the display can show (under 0.000000001)
+shows 0. An operation key pressed twice changes the operation; = with nothing keyed does
+nothing.
+
+RAM: the numbers and work space at `0220-029C`, the state at `0310-0318`. Nothing in battery
+RAM.
 
 ## Terminal
 

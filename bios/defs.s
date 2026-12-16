@@ -204,6 +204,8 @@ SERVICE_COUNT = $8A             ; services 00-84, and our own 85-89
 SCORES_BANK = $0E               ; the High scores app (apps.s, scores.s)
 TERM_BANK = $0F                 ; the Terminal app (apps.s, term.s)
 MINES_BANK = 9                  ; the Mines app (apps.s, mines.s)
+CLOCK_BANK = $11                ; the Clock app (apps.s, clock.s)
+CALC_BANK = $10                 ; the Calculator app (apps.s, calc.s)
 AUTO_OFF_SHORT = 90
 AUTO_OFF_LONG = 150
 

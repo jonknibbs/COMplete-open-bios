@@ -72,6 +72,14 @@
         .org $6000
         .include "mines.s"
 
+        .bank CLOCK_BANK        ; apps, at MMU3 (6000-7FFF) while they run (apps.s)
+        .org $6000
+        .include "clock.s"
+
+        .bank CALC_BANK         ; apps, at MMU3 (6000-7FFF) while they run (apps.s)
+        .org $6000
+        .include "calc.s"
+
         .bank $0A               ; our art on sheet DMBR 05: Lights Out blits it (spec 6, Text)
         .org $4000
         .incbin "art-sheet-0.bin"

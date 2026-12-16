@@ -1,8 +1,8 @@
 # A full open BIOS: plan
 
 Status (2026-12-16): phases 0-8 are built, on `main`. Phases 0-6 are done; 7's done-when
-holds in a scenario and needs a hand check; 8 is partly done. All 51 scenarios pass under
-ours (42 cart scenarios, 9 open ones), and the 42 cart scenarios pass under the console's BIOS too.
+holds in a scenario and needs a hand check; 8 is partly done. All 55 scenarios pass under
+ours (42 cart scenarios, 13 open ones), and the 42 cart scenarios pass under the console's BIOS too.
 The ten spec questions
 answered on 2026-12-10 are built in (phase 1). Section 5 has each phase's status and the open
 items. The plan moved here from the emulator repo (COMplete) so
@@ -458,11 +458,15 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
   check on hardware is still to do.
 - **8 Extras: partly.** Extension services `85`-`89` are in and pass `obios check` (ext-85 to
   ext-89; see `docs/extensions.md`). Apps: Menu in the main menu (or `M APPS`) opens the apps
-  screen, which holds three apps (see `docs/apps.md`): Mines (bank 9, a top 5 with initials),
+  screen, which holds five apps (see `docs/apps.md`): Mines (bank 9, a top 5 with initials),
   High scores (bank `0E`: the carts' score records, read as spec 1.7 describes, with the date
   each record last opened and the score it beat; and Mines' top 5) and Terminal (bank `0F`: a
   Hayes modem on the link port, 32 × 18 with a few ANSI codes and an on-screen keyboard; it
-  answers the first log-in prompt of each call with your name when one is set). High scores
+  answers the first log-in prompt of each call with your name when one is set), Clock (bank
+  `11`, 2026-12-16: large seven-segment time, weekday and date, 24- or 12-hour kept at
+  `FFF5`) and Calculator (bank `10`, 2026-12-16: ten digits with a point, + - x /, worked as
+  keyed; 12-digit decimal arithmetic inside, E on overflow or /0; touch keypad or D-pad).
+  High scores
   also has online scores: **A** dials a modem and uploads and downloads score
   lists with our own line protocol (`docs/apps.md`). `online test` (`crates/online`) runs that
   end to end against our score service: it boots the open BIOS, goes online, uploads and
@@ -472,7 +476,8 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
   scores have one (`online-scores-no-service`, 2026-12-16): under the emulator's mock service,
   which doesn't speak our protocol, it checks the dial, the hello, the "No score service
   there" screen, the hang-up bytes and the way back; the protocol itself is `online test`'s.
-  Every built feature now has a test. Not started: the clock, a calculator, notes, and the other homebrew
+  Clock and Calculator have `apps-clock` and `apps-calculator`. Every built feature has a test.
+  Not started: notes, and the other homebrew
   services (the UART ring buffer, a sound mixer, sprite helpers, a text window).
 
 Open items:
@@ -573,7 +578,7 @@ settings with key click (4), a test screen with a link loopback (5), and the ext
 services `85`-`89` (6) are in. Our own art is drawn for the Lights Out screen (2). Apps (7):
 the apps screen, Mines (top 5), High scores with online scores, and Terminal are in. Settings
 has your name (kept in battery RAM, `FFE6-FFEF`), which the power-on greeting and the Terminal's
-log-in answer use. The clock, the calculator and notes are not started.
+log-in answer use. Clock and Calculator are in (2026-12-16); notes is not started.
 
 It should run on real hardware too: no emulator-only hooks. Few people will reflash a
 console's kernel ROM, but a hardware-honest BIOS keeps the emulator honest.

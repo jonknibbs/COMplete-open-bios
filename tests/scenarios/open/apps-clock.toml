@@ -1,0 +1,22 @@
+description = "Apps: Clock, 24-hour (the time ticking, the weekday and date for the clock's default date), then A for 12-hour (12:00 AM), then Menu back to the apps."
+press = ["300:menu:5", "400:down:4:20:3", "500:a:5", "700:a:5", "900:menu:5"]
+
+[[check]]
+frame = 600  # 24-hour
+not_blank = true
+hash = "CF930086"
+
+[[check]]
+frame = 670  # a second on: only the seconds differ from frame 600
+not_blank = true
+hash = "4DC4C3F1"
+
+[[check]]
+frame = 800  # 12-hour
+not_blank = true
+hash = "A9B11726"
+
+[[check]]
+frame = 1000  # back on the apps screen
+not_blank = true
+hash = "F5A7725F"

@@ -16,6 +16,7 @@ SETTINGS = $FFF0                ; battery RAM: "OB", start mode, auto-off mode
 SET_START = SETTINGS + 2        ; 0 the menu, 1 the cart in slot 1
 SET_OFF = SETTINGS + 3          ; 0 3 minutes, 1 5 minutes, 2 never
 SET_CLICK = SETTINGS + 4        ; 1: the menu clicks on each key and touch
+SET_HOURS12 = SETTINGS + 5      ; 1: the Clock shows 12-hour time (clock.s)
 
 INK = 3
 PAPER = 0
@@ -1199,6 +1200,7 @@ load_settings:
         mov SET_START, r0
         mov SET_OFF, r0
         mov SET_CLICK, r0
+        mov SET_HOURS12, r0
 .ok:    call name_len           ; a name that isn't valid is cleared
         br nz, .done
         call name_erase
