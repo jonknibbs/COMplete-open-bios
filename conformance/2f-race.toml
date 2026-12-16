@@ -6,7 +6,7 @@ service = "2F"
 [[case]]
 name = "sample, start +0"
 returned = true
-cycles = 102788
+cycles = 102403
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -31,7 +31,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +8"
 returned = true
-cycles = 102788
+cycles = 102403
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -56,7 +56,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +16"
 returned = true
-cycles = 102788
+cycles = 102718
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -81,7 +81,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +24"
 returned = true
-cycles = 102788
+cycles = 102718
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -106,7 +106,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +32"
 returned = true
-cycles = 102788
+cycles = 102718
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -131,7 +131,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +40"
 returned = true
-cycles = 102640
+cycles = 102255
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -156,7 +156,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +48"
 returned = true
-cycles = 102640
+cycles = 102255
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -181,7 +181,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +56"
 returned = true
-cycles = 102640
+cycles = 102255
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -206,7 +206,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +64"
 returned = true
-cycles = 102640
+cycles = 102255
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -231,7 +231,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +72"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -256,7 +256,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +80"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -281,7 +281,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +88"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -306,7 +306,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +96"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -331,7 +331,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +104"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -356,7 +356,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +112"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -381,7 +381,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +120"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -406,7 +406,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +128"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -431,7 +431,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +136"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -456,7 +456,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +144"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -481,7 +481,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +152"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -506,7 +506,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +160"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -531,7 +531,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +168"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -556,7 +556,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +176"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -581,7 +581,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +184"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -606,7 +606,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +192"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -631,7 +631,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +200"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -656,7 +656,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +208"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -681,7 +681,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +216"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -706,7 +706,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +224"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -731,7 +731,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +232"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -756,7 +756,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +240"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -781,7 +781,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +248"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -806,7 +806,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +256"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -831,7 +831,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +264"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -856,7 +856,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +272"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -881,7 +881,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +280"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -906,7 +906,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +288"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -931,7 +931,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +296"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -956,7 +956,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +304"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -981,7 +981,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +312"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -1006,7 +1006,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +320"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -1031,7 +1031,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +328"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -1056,7 +1056,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +336"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -1081,7 +1081,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +344"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -1106,7 +1106,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +352"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -1131,7 +1131,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +360"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -1156,7 +1156,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +368"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -1181,7 +1181,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +376"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -1206,7 +1206,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +384"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -1231,7 +1231,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "sample, start +392"
 returned = true
-cycles = 102640
+cycles = 102570
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -1256,7 +1256,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "no sample, start +0"
 returned = true
-cycles = 26764
+cycles = 26379
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false
@@ -1280,7 +1280,7 @@ vram_crc = "00000000 00000000"
 [[case]]
 name = "no sample, start +100"
 returned = true
-cycles = 26648
+cycles = 26263
 regs = "90 00 A2 A3 FF FF A6 A7 A8 A9 AA AB AC AD AE AF"
 carry = true
 zero = false

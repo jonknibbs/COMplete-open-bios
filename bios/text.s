@@ -631,14 +631,17 @@ svc_cell_to_pixel:
 ; The cell under the cursor is kept on page 1 at column 168, row 128.
 ; 68: save the cell at the cursor (page 0) there. 67: copy it back. Keep every register.
 svc_cursor_save:
-        push r0
+        cyc CUR_PAD             ; timing parity (conformance/67, 68); 5A's blink calls the entries
+cursor_save_raw:                ;   below without it (its far2.s entry adds the pad: the tick's
+        push r0                 ;   blink, spec 3.2, costs 5A's body without it)
         mov r0, #2
         br cursor_copy
 svc_cursor_restore:
+        cyc CUR_PAD
+cursor_restore_raw:
         push r0
         mov r0, #1
 cursor_copy:                    ; r0 = DMVP: 2 saves, 1 restores
-        cyc CUR_PAD             ; timing parity (conformance/67, 68)
         pushw rr6
         pushw rr2
         push r1

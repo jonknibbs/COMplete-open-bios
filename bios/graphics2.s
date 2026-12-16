@@ -28,7 +28,7 @@ svc_clear_eow:      far2s clear_eow         ; 16
 svc_scroll:         far2s scroll            ; 12 (code in far2.s, helpers in text.s)
 svc_cursor_on:      far2s cursor_on         ; 0D
 svc_cursor_off_on:  far2s cursor_off_on     ; 0E, cursor on (text.s)
-svc_blink_on:       far2s blink_on          ; 5A, cursor on (text.s)
+svc_blink_on:       far2s blink_call        ; 5A, cursor on (text.s)
 
 ; 1C, 26 and 27 use gate.s's longer `far2` stub, which costs less (timing: their costs are
 ; mostly per tile or per fill, spec 1C, 26).

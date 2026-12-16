@@ -4,7 +4,6 @@
 ; ---------------------------------------------------------------- system tick (Timer1)
 ; Entered by the Timer1 stub on register bank 38; runs on bank 48 and ends at 2142.
 TICK_POST_PAD = 112             ; the console's post tick is 12 longer (2f-pass2, 2f-race-nowait2)
-TICK_SYS_PAD = 344
 systick:
         mov PS0, #SYSTICK_PS0
         dec SCAN_DIV            ; every 4th tick: a key scan is due, and the hold timers run
@@ -77,12 +76,13 @@ systick:
 .stopped:
         bbs SYS_FLAGS2, #4, .hook
         br .done
-.system:                        ; (out of line: keeps .stopped in reach)
-        clr r0
-        mov DELAY_WAIT, r0
+.system:                        ; (out of line: keeps .stopped in reach) timer 7 expired
+        push MMU2               ; its expiry (far2.s): ends a 5E wait, or else blinks the cursor
+        mov MMU2, #bank(far2_start)     ;   (spec 3.2). Not through a far2s stub, whose
+        call tick_expiry        ;   GATE_SCRATCH word an interrupted far2s call may be using
+        pop MMU2
         movw rr0, #10
-        cyc TICK_SYS_PAD        ; timing parity: timer 7's restart is +385 over a running
-        br .store               ;   count (spec 6; probe 51-timers)
+        br .store               ; (timing parity: tick_expiry's pads, far2.s)
 
 ; ---------------------------------------------------------------- the clock (once a second)
 ; Called on the interrupted code's registers. While a sample plays it does nothing; the entry

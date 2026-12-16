@@ -1,0 +1,51 @@
+service = 0x2F
+note = "Timer 7's expiry (spec 3.2) as a length: Get event in wait mode (scans off, no sample) halts and the tick that ends the halt lands well inside it, 1,780 cycles on, with timer 0 at count 1 posting 90 to end the call. Timer 7 either has 5 counts left (no expiry) or one (expires on that tick, with the cursor off or on in either style and phase, or with a 5E wait pending). The call's length tells the tick's: an expiry is +385, a blink on top of that (block +1,574, underscore +1,331, restore +521). Text state is set so the font and cell match the cursor probes."
+watch = ["0130-014F", "0150-0152", "0165-0167", "00B4-00BD", "009D", "0201"]
+vram = "ignore"
+ignore_carry = true
+# The console's blink leaves the DMA registers (35-3D) as it set them; ours puts them back, so a
+# tick landing between a call's register writes and its DMA doesn't corrupt it (spec section 7).
+ignore_io = ["35", "36", "37", "38", "39", "3A", "3B", "3C", "3D"]
+cycles_within = 0.3
+
+[[case]]
+name = "no expiry (count 5), cursor on, phase clear"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 2], "00B4" = [1], "00B5" = [20] } }]
+ram = { "0087" = [0x08, 0x08, 0x06, 0x00], "009E" = [0x00], "009C" = [0xC0], "0093" = [0x83], "0206" = [0x00], "0094" = [0x00], "0082" = [0x00, 0x00, 0xC8, 0xA0], "0080" = [0x03, 0x02], "009D" = [0x20], "00BD" = [0x03], "0150" = [1, 0, 1], "0165" = [1, 0, 5], "00B4" = [1], "00B5" = [20] }
+cycles_before = 25400
+
+[[case]]
+name = "expires, cursor off"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 2], "00B4" = [1], "00B5" = [20] } }]
+ram = { "0087" = [0x08, 0x08, 0x06, 0x00], "009E" = [0x00], "009C" = [0xC0], "0093" = [0x83], "0206" = [0x00], "0094" = [0x00], "0082" = [0x00, 0x00, 0xC8, 0xA0], "0080" = [0x03, 0x02], "009D" = [0x00], "00BD" = [0x03], "0150" = [1, 0, 1], "0165" = [1, 0, 1], "00B4" = [1], "00B5" = [20] }
+cycles_before = 25400
+
+[[case]]
+name = "expires, block cursor draws"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 2], "00B4" = [1], "00B5" = [20] } }]
+ram = { "0087" = [0x08, 0x08, 0x06, 0x00], "009E" = [0x00], "009C" = [0xC0], "0093" = [0x83], "0206" = [0x00], "0094" = [0x00], "0082" = [0x00, 0x00, 0xC8, 0xA0], "0080" = [0x03, 0x02], "009D" = [0x20], "00BD" = [0x03], "0150" = [1, 0, 1], "0165" = [1, 0, 1], "00B4" = [1], "00B5" = [20] }
+cycles_before = 25400
+
+[[case]]
+name = "expires, underscore cursor draws"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 2], "00B4" = [1], "00B5" = [20] } }]
+ram = { "0087" = [0x08, 0x08, 0x06, 0x00], "009E" = [0x00], "009C" = [0xC0], "0093" = [0x83], "0206" = [0x00], "0094" = [0x00], "0082" = [0x00, 0x00, 0xC8, 0xA0], "0080" = [0x03, 0x02], "009D" = [0xA0], "00BD" = [0x03], "0150" = [1, 0, 1], "0165" = [1, 0, 1], "00B4" = [1], "00B5" = [20] }
+cycles_before = 25400
+
+[[case]]
+name = "expires, block cursor restores"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 2], "00B4" = [1], "00B5" = [20] } }]
+ram = { "0087" = [0x08, 0x08, 0x06, 0x00], "009E" = [0x00], "009C" = [0xC0], "0093" = [0x83], "0206" = [0x00], "0094" = [0x00], "0082" = [0x00, 0x00, 0xC8, 0xA0], "0080" = [0x03, 0x02], "009D" = [0x60], "00BD" = [0x03], "0150" = [1, 0, 1], "0165" = [1, 0, 1], "00B4" = [1], "00B5" = [20] }
+cycles_before = 25400
+
+[[case]]
+name = "expires, underscore cursor restores"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 2], "00B4" = [1], "00B5" = [20] } }]
+ram = { "0087" = [0x08, 0x08, 0x06, 0x00], "009E" = [0x00], "009C" = [0xC0], "0093" = [0x83], "0206" = [0x00], "0094" = [0x00], "0082" = [0x00, 0x00, 0xC8, 0xA0], "0080" = [0x03, 0x02], "009D" = [0xE0], "00BD" = [0x03], "0150" = [1, 0, 1], "0165" = [1, 0, 1], "00B4" = [1], "00B5" = [20] }
+cycles_before = 25400
+
+[[case]]
+name = "expires, 5E wait pending, cursor on"
+setup = [{ service = 0x2F, ram = { "00B8" = [0x01, 0x30, 0x01, 0x30], "00BD" = [0x03], "0150" = [1, 0, 2], "00B4" = [1], "00B5" = [20] } }]
+ram = { "0087" = [0x08, 0x08, 0x06, 0x00], "009E" = [0x00], "009C" = [0xC0], "0093" = [0x83], "0206" = [0x00], "0094" = [0x00], "0082" = [0x00, 0x00, 0xC8, 0xA0], "0080" = [0x03, 0x02], "009D" = [0x20], "00BD" = [0x03], "0150" = [1, 0, 1], "0165" = [1, 0, 1], "00B4" = [1], "00B5" = [20], "0201" = [1] }
+cycles_before = 25400

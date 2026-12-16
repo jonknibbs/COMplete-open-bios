@@ -799,10 +799,11 @@ clear_eow:
 
 ; 0D: cursor on (saves the cell; draws nothing).
 cursor_on:
-        cyc CUR_ON_PAD
+        cyc CUR_ON_PAD          ; (the pads first: bit 5 set and the save as close together as
+        cyc CUR_PAD             ;   they can be, so a tick's blink between them is rare)
         bclr TEXT_FLAGS, #6
         bset TEXT_FLAGS, #5
-        jmp svc_cursor_save
+        jmp cursor_save_raw
 
 ; 0E with the cursor on: puts the saved cell back.
 cursor_off_on:
@@ -812,11 +813,18 @@ cursor_off_on:
 
 ; 5A with the cursor on: toggles 009D bit 6; set draws the cursor glyph over the saved cell,
 ; clear puts the cell back. (The cyc lines: timing parity.)
+blink_call:                     ; 5A's entry: the pads of its body (timing parity), which the
+        bbs TEXT_FLAGS, #6, .restore    ; tick's blink doesn't have (spec 3.2: it costs 5A's body
+        cyc CUR_PAD + BLINK_SET_PAD + CALL_SET_ADJ      ; less the console's call overhead)
+        bbs TEXT_FLAGS, #7, blink_on
+        cyc BLINK_BLOCK_PAD - 4
+        br blink_on
+.restore:
+        cyc CUR_PAD + BLINK_OFF_PAD + CALL_OFF_ADJ
 blink_on:
         xor TEXT_FLAGS, #$40
         bbc TEXT_FLAGS, #6, .off
-        call svc_cursor_save
-        cyc BLINK_SET_PAD
+        call cursor_save_raw
         pushw rr0
         pushw rr2
         pushw rr4
@@ -824,7 +832,6 @@ blink_on:
         mov r2, #$5F            ; underscore style: 5F normal
         clr r4
         bbs TEXT_FLAGS, #7, .draw
-        cyc BLINK_BLOCK_PAD
         mov r2, #$20            ; block style: a space, inverse
         inc r4
 .draw:  call cursor_pixel
@@ -835,8 +842,56 @@ blink_on:
         popw rr2
         popw rr0
         ret
-.off:   cyc BLINK_OFF_PAD
-        jmp svc_cursor_restore
+.off:   jmp cursor_restore_raw
+
+; Timer 7's expiry (spec 3.2; called from the tick, irq.s, with MMU2 mapped here; keeps every
+; register but rr0): a pending 5E wait ends and nothing else happens; otherwise, with the cursor
+; on, 5A's own blink. The tick can land between the setup writes of the call it interrupted,
+; so the DMA registers and 009A (the text calls' "next cell", 1C's tile width) are put back too;
+; that is the open BIOS's own care (spec section 7).
+CALL_SET_ADJ = -16
+CALL_OFF_ADJ = -12
+; Timing parity (spec 3.2; probe t7-tick): the expiry is +385 over a running count with the
+; cursor off, and the blink adds +1,574 (block), +1,331 (underscore) or +521 (restore). The
+; pad of the common part is taken out of whichever path runs, less what that path's own
+; saves and checks cost.
+T7_PAD = 282                    ; the plain expiry (cursor off), including irq.s's part
+T7_WAIT_PAD = 167               ; ends a 5E wait (98 shorter: probe t7-tick)
+T7_BLOCK_PAD = 239
+T7_UNDER_PAD = 218
+T7_REST_PAD = 208
+tick_expiry:
+        mov r0, DELAY_WAIT
+        cmp r0, #0
+        br nz, .wait
+        bbs TEXT_FLAGS, #5, .blink
+        cyc T7_PAD
+        ret
+.blink: push DMX1               ; 35-3D: one byte, then the even-addressed pairs (word
+        pushw DMY1              ;   access at an odd I/O address is not known to work on
+        pushw DMDY              ;   the hardware)
+        pushw DMY2
+        pushw DMBR              ; DMBR, DMVP
+        push NEXT_CELL
+        call blink_on
+        pop NEXT_CELL
+        popw DMBR
+        popw DMY2
+        popw DMDY
+        popw DMY1
+        pop DMX1
+        bbc TEXT_FLAGS, #6, .rest
+        bbs TEXT_FLAGS, #7, .under
+        cyc T7_BLOCK_PAD
+        ret
+.under: cyc T7_UNDER_PAD
+        ret
+.rest:  cyc T7_REST_PAD
+        ret
+.wait:  clr r0
+        mov DELAY_WAIT, r0
+        cyc T7_WAIT_PAD
+        ret
 
 ; ---------------------------------------------------------------- 70, 71 other-slot images
 ; 56 / 1D with the image read from the other cartridge slot.

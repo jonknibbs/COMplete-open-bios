@@ -1,0 +1,87 @@
+# Service 10 under the console's BIOS, run as a black box by `obios record t7-off`.
+# Do not edit; record again.
+probe = "t7-off"
+service = "10"
+
+[[case]]
+name = "off, block style"
+returned = true
+cycles = 148
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 03 02 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+54 = "91"
+
+[case.ram]
+0167 = "06"
+
+[[case]]
+name = "off, underscore style"
+returned = true
+cycles = 148
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 03 02 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+54 = "91"
+
+[case.ram]
+0167 = "06"
+
+[[case]]
+name = "on, 5E wait pending: wait ends, no blink"
+returned = true
+cycles = 148
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 03 02 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+54 = "91"
+
+[case.ram]
+0167 = "06"
+0201 = "00"
+
+[[case]]
+name = "on, no wait: blinks (control)"
+returned = true
+cycles = 148
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 03 02 AA AB AC AD AE AF"
+carry = false
+zero = true
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 31
+vram_area = ["page 0: 24,16-31,23", "page 1: 168,128-175,135"]
+vram_crc = "D1F4C00C FDCDBD63"
+
+[case.io]
+34 = "03"
+54 = "91"
+
+[case.ram]
+009D = "60"
+0167 = "06"

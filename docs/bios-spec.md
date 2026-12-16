@@ -3334,6 +3334,20 @@ Out sets it, so Pause works in it).
 (None yet. The build room adds questions here; the spec room answers them in the entries
 above and removes them.)
 
+- **Timer 7's blink, a call it interrupts**: the tick's blink (3.2) runs the cursor save, glyph
+  draw and restore, which write the DMA registers (`35-3D`) and `009A`, and toggle `009D` bit 6.
+  `t7-blink` and `t7-off` show the console's tick leaves `35-3D` and `009A` as the blink set
+  them. Does the console's tick guard a call it interrupts between that call's DMA-register
+  writes and its DMA (a `5A`, a text call, `1C` with its tile width in `009A`)? Is a `5A`
+  interrupted between its toggle of bit 6 and its cell save, or a cursor save interrupted by
+  the blink, known to go wrong? The open BIOS puts `35-3D` and `009A` back after the blink
+  (its pads absorb the cost, so the tick's length still matches; the difference a cart could
+  see is only in those registers' values afterwards) and does not guard the bit-6 race; say if
+  a cart can see either. The blink also runs a few levels of calls on the interrupted stack
+  (about 42 bytes deeper under ours); how deep the console's goes is not known.
+  Also for the spec room (build room, 2026-12-16): the `5E`-ending expiry is now measured by
+  probe `t7-tick` under the console: **+287** cycles over a plain count tick, 98 under the
+  plain expiry's +385; 3.2 still says it is not measured.
 - **Text, direct reads of the text state**: whether any cart reads `0087-008A`, `009C`,
   `009E`, `0200` or `01E8-01FF` directly (not through services). Not checked; the static scan
   of 1.6 counts `0200` in 6 carts, which may be false matches.

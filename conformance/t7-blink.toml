@@ -1,0 +1,113 @@
+# Service 0D under the console's BIOS, run as a black box by `obios record t7-blink`.
+# Do not edit; record again.
+probe = "t7-blink"
+service = "0D"
+
+[[case]]
+name = "block, drawn at the expiry"
+returned = true
+cycles = 769
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 31
+vram_area = ["page 0: 24,16-31,23", "page 1: 168,128-175,135"]
+vram_crc = "D1F4C00C FDCDBD63"
+
+[case.io]
+34 = "03"
+54 = "91"
+
+[case.ram]
+009D = "60"
+0167 = "06"
+
+[[case]]
+name = "underscore, drawn at the expiry"
+returned = true
+cycles = 769
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 32
+vram_area = ["page 0: 24,16-31,23", "page 1: 168,128-175,135"]
+vram_crc = "DA244722 FDCDBD63"
+
+[case.io]
+34 = "03"
+54 = "91"
+
+[case.ram]
+009D = "E0"
+0167 = "06"
+
+[[case]]
+name = "block, restored at the second expiry"
+returned = true
+cycles = 769
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 16
+vram_area = ["page 1: 168,128-175,135"]
+vram_crc = "00000000 FDCDBD63"
+
+[case.io]
+34 = "01"
+54 = "91"
+
+[case.ram]
+009D = "20"
+0167 = "04"
+
+[[case]]
+name = "underscore, restored at the second expiry"
+returned = true
+cycles = 769
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 16
+vram_area = ["page 1: 168,128-175,135"]
+vram_crc = "00000000 FDCDBD63"
+
+[case.io]
+34 = "01"
+54 = "91"
+
+[case.ram]
+009D = "A0"
+0167 = "04"
+
+[[case]]
+name = "block, before the expiry"
+returned = true
+cycles = 769
+regs = "A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = false
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 16
+vram_area = ["page 1: 168,128-175,135"]
+vram_crc = "00000000 FDCDBD63"
+
+[case.io]
+34 = "01"
+
+[case.ram]
+009D = "20"
+0167 = "03"

@@ -1,0 +1,188 @@
+# Service 2F under the console's BIOS, run as a black box by `obios record t7-tick`.
+# Do not edit; record again.
+probe = "t7-tick"
+service = "2F"
+
+[[case]]
+name = "no expiry (count 5), cursor on, phase clear"
+returned = true
+cycles = 1637
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 13"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+0167 = "04"
+
+[[case]]
+name = "expires, cursor off"
+returned = true
+cycles = 2022
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 13"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+0167 = "0A"
+
+[[case]]
+name = "expires, block cursor draws"
+returned = true
+cycles = 3596
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 16
+vram_area = ["page 0: 24,16-31,23"]
+vram_crc = "D30600D9 00000000"
+
+[case.io]
+34 = "03"
+
+[case.ram]
+009D = "60"
+00B4 = "0A 13"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+0167 = "0A"
+
+[[case]]
+name = "expires, underscore cursor draws"
+returned = true
+cycles = 3353
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 8
+vram_area = ["page 0: 24,20-31,23"]
+vram_crc = "01227EFA 00000000"
+
+[case.io]
+34 = "03"
+
+[case.ram]
+009D = "E0"
+00B4 = "0A 13"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+0167 = "0A"
+
+[[case]]
+name = "expires, block cursor restores"
+returned = true
+cycles = 2543
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+34 = "01"
+
+[case.ram]
+009D = "20"
+00B4 = "0A 13"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+0167 = "0A"
+
+[[case]]
+name = "expires, underscore cursor restores"
+returned = true
+cycles = 2543
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+34 = "01"
+
+[case.ram]
+009D = "A0"
+00B4 = "0A 13"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+0167 = "0A"
+
+[[case]]
+name = "expires, 5E wait pending, cursor on"
+returned = true
+cycles = 1924
+regs = "90 00 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF"
+carry = true
+zero = false
+ps0 = "00"
+sp = "03FD"
+mmu = "02 20 00 03"
+vram_changed = 0
+vram_area = []
+vram_crc = "00000000 00000000"
+
+[case.io]
+
+[case.ram]
+00B4 = "0A 13"
+00B9 = "34"
+00BB = "34"
+0132 = "90"
+0150 = "00"
+0152 = "00"
+0167 = "0A"
+0201 = "00"
