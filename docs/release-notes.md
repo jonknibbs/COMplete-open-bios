@@ -9,10 +9,17 @@ needs no dumps of the console's own BIOS. It contains no code, art or sound from
 | `open-internal.bin` | 4 KiB | The small ROM inside the CPU |
 | `open-kernel.bin` | 256 KiB | The main BIOS ROM |
 | `SHA256SUMS` | | Checksums of the two images |
+| `LICENSE` | | The MIT licence the BIOS is released under |
 
 Put both `.bin` files where your emulator looks for the BIOS. COMplete tells them apart by their
 size, so their names don't matter. To build the same bytes yourself, check out this tag and run
 `cargo run --release -p obios -- build`.
+
+## New in v1.1.1
+
+- **An empty slot looks like a cartridge.** The menu shows a plain cartridge in an empty slot,
+  with a blank label, in place of v1.1.0's dashed outline.
+- **The licence travels with the images.** The release now includes `LICENSE`.
 
 ## New in v1.1.0
 
