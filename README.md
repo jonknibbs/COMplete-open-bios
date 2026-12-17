@@ -82,3 +82,7 @@ Game.com and Tiger are trademarks of their owners. This project is not affiliate
 ## Licence
 
 MIT, see [`LICENSE`](LICENSE).
+
+The start-up voice is synthesised with [Flite](http://www.festvox.org/flite/), Carnegie Mellon
+University's speech synthesiser, using its `awb` voice from CMU's free voice data, then given our
+own robot effect ([`tools/voice.sh`](tools/voice.sh)).
