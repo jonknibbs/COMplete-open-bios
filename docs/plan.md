@@ -1,8 +1,8 @@
 # A full open BIOS: plan
 
 Status (2026-12-17): phases 0-8 are built, on `main`. Phases 0-6 are done; 7's done-when
-holds in a scenario and needs a hand check; 8 is partly done. All 68 scenarios pass under
-ours (42 cart scenarios, 26 open ones), and the 42 cart scenarios pass under the console's BIOS too.
+holds in a scenario and needs a hand check; 8 is partly done. All 72 scenarios pass under
+ours (42 cart scenarios, 30 open ones), and the 42 cart scenarios pass under the console's BIOS too.
 The first release, v1.0.0, is published (2026-12-16) as a GitHub release with the two images and
 `SHA256SUMS` (section 7). The ten spec questions
 answered on 2026-12-10 are built in (phase 1). Section 5 has each phase's status and the open
@@ -125,7 +125,7 @@ new tag there). It:
 Built: the `obios` tool (`crates/obios`) has `build`, `record`, `conform`, `show` and `check`,
 and `docs/conformance.md` says how to use them. `conform` passes the 132 recorded probes under our
 BIOS, the full-queue posts included. `check` runs the
-extension probes `ext-85` to `ext-89` (`docs/extensions.md`), which have no console results to
+extension probes `ext-85` to `ext-94` (`docs/extensions.md`), which have no console results to
 record, and the checks `ext-33-bank38`, `ext-34-bank38` and `ext-4c-dates`. `tools/carts.sh`
 runs the carts under our images.
 
@@ -491,8 +491,18 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
   left out of the menu and the saves screen (`slot2-not-runnable`,
   `slot1-only-cart-plus-slot2`). A held B no longer carries into the next shell screen. A hand
   check on hardware is still to do.
-- **8 Extras: partly.** Extension services `85`-`89` are in and pass `obios check` (ext-85 to
-  ext-89; see `docs/extensions.md`). Apps: Menu in the main menu (or `M APPS`) opens the apps
+- **8 Extras: partly.** Extension services `85`-`94` are in and pass `obios check` (probes
+  `ext-85` to `ext-94`; see `docs/extensions.md`): `85`-`89` identify the BIOS, give random
+  numbers and decimals, draw numbers, and wait ticks; `8A`-`8D` are the mixer (a game's tune on the tone
+  generators, with effects by priority; `obios music FILE -o OUT.bin` compiles a score); `8E`-`90`
+  are the sprites (a table drawn clipped at the screen edges, animated, collision-tested); `91`-`94`
+  are the text window (frame, word wrap and paging, typewriter reveal, choice list, close). Each
+  keeps its state in a block the game passes in. The text window's four scenarios
+  (`textwin-*` in `tests/scenarios/open/`) run a homebrew test cart, `tests/homebrew/textwin.s`,
+  which `tools/carts.sh` builds with the studio's `gcs` assembler; without `gcs` built, the cart
+  is skipped and those scenarios can't run. The mixer and sprites have probes but no
+  scenario, so the done-when ("each feature has a scenario") does not hold for them yet, nor for
+  `85`-`89`, which have probes only. Apps: Menu in the main menu (or `M APPS`) opens the apps
   screen, which holds six apps (see `docs/apps.md`): Mines (bank 9, a top 5 with initials),
   High scores (bank `0E`: the carts' score records, read as spec 1.7 describes, with the date
   each record last opened and the score it beat; and Mines' top 5) and Terminal (bank `0F`: a
@@ -518,8 +528,8 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
   Clock and Calculator have `apps-clock` and `apps-calculator`. Every built feature has a test.
   Notes was dropped in favour of the board (the user's choice, 2026-12-16). The UART ring-buffer
   service was dropped too (2026-12-16: studio games drive the UART themselves, so they run on a
-  stock console). Not started: the other homebrew services (a sound mixer, sprite helpers, a text
-  window).
+  stock console). Homebrew services are all in (see section 6, item 6), but the mixer and the
+  sprites have no scenario yet; the text window has four.
 
 Open items:
 
@@ -678,15 +688,18 @@ Ideas, in rough order of value:
 5. **Diagnostics**: button and touch test, a battery RAM viewer, a link-port loopback test (the
    test screen has one, on C).
    Useful on real hardware too.
-6. **Homebrew services** (`85` up), documented in the studio: a sound mixer, sprite helpers, a text
-   window. Dropped: the UART ring-buffer service (2026-12-16; studio games drive the UART
+6. **Homebrew services** (`85` up), documented in `docs/extensions.md`. Built (2026-12-17): the
+   identify, random, decimal, number-drawing and tick-wait services (`85`-`89`); a sound mixer
+   (`8A`-`8D`: a game's tune on the tone generators, with effects by priority); sprite helpers
+   (`8E`-`90`: a table drawn clipped, animation, collision); and a text window (`91`-`94`: frame,
+   word wrap and paging, typewriter reveal, choice list). Dropped: the UART ring-buffer service (2026-12-16; studio games drive the UART
    themselves, so they run on a stock console).
 7. **Apps**, later and optional: a clock, a calculator, a bulletin board, a small game (an alarm was dropped, and notes in favour of the board, 2026-12-16). New
    designs, not copies of Tiger's apps.
 
 Status (2026-12-17): the start screen (cart title and progress bar), the menu with saves (3),
 settings with key click (4), a test screen with a link loopback (5), and the extension
-services `85`-`89` (6) are in. Our own art is drawn for the Lights Out screen, and the clean
+services `85`-`94` (6) are in, the mixer, sprites and text window included. Our own art is drawn for the Lights Out screen, and the clean
 menu's cart icons, titles, clock and empty-slot picture are in (2). The save manager's link
 backup and restore are in (3). Apps (7):
 the apps screen, Mines (top 5), High scores with online scores, and Terminal are in. Settings

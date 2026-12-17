@@ -344,7 +344,7 @@ to several MiB.
 2. **Launches cartridges.** It checks the cartridge's header, maps its first bank and calls its
    entry point with a small protocol of "messages": set up, run, exit.
 3. **Provides services.** A cartridge never touches most hardware directly. It calls numbered
-   BIOS services instead: there are about 140, from `00` to `89`. They draw (fill, blit, text in
+   BIOS services instead: there are about 140, from `00` to `94`. They draw (fill, blit, text in
    the BIOS's fonts), play sound (tones, sequences, ADPCM samples), report events, run software
    timers, keep save records, and talk over the link port.
 4. **Handles interrupts.** The tick, the clock, the link port and the sound player all run from
@@ -455,7 +455,8 @@ how far each game's play drifts from the original's against the original's own n
 
 Everything a cartridge can use is in [`bios-spec.md`](bios-spec.md). On top of that, the open
 BIOS offers its own services from `85` ([`extensions.md`](extensions.md)): identify the BIOS,
-random numbers, number formatting and drawing, and waiting a number of ticks. Call `85` first:
+random numbers, number formatting and drawing, waiting a number of ticks, and from `8A` a mixer
+for a tune and effects, sprite tables (draw, animate, collide) and a text window. Call `85` first:
 under the original BIOS it returns with nothing changed, so your game can fall back to its own
 code there.
 
