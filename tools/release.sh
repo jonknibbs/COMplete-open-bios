@@ -10,7 +10,7 @@
 #
 # Checks first: a clean working tree (no untracked files in the source either), the images'
 # sizes, and that a second build gives the same bytes (the release is reproducible from the
-# tagged source). Run the full test round (tools/test.sh --all) before publishing; this script
+# tagged source). Run the release test round (tools/test.sh --release) before publishing; this script
 # does not run it.
 set -eu
 here="$(cd "$(dirname "$0")/.." && pwd)"

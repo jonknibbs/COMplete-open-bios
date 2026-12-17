@@ -5,9 +5,11 @@
 #                                                 every cart, under our images, against our
 #                                                 baseline tests/smoke-open.tsv (--bless rewrites it)
 #   tools/carts.sh check [gc-cli check args...]   the emulator's scenarios, under our images
-#   tools/carts.sh scenarios [--bless|--console] [NAMES...]
+#   tools/carts.sh scenarios [--bless|--console] [--release] [NAMES...]
 #                                                 this repo's scenarios (tests/scenarios); its
-#                                                 two folders run at once, so --jobs N is per folder
+#                                                 folders run at once, so --jobs N is per folder.
+#                                                 --release adds release/ (the long runs kept for
+#                                                 before a release)
 #   tools/carts.sh run CART [gc-cli run args...]  one cart (a name fragment), under our images
 #
 #   INTERNAL_IMAGE=FILE tools/carts.sh ...        the same with FILE as the internal BIOS beside
@@ -141,36 +143,51 @@ case "$cmd" in
     # This repo's scenarios (tests/scenarios): carts/ runs under either BIOS (no hashes), open/
     # is the open BIOS's shell and apps (hashes). --bless writes only open/ (carts/ must keep no
     # hashes). --console runs carts/ under the console's BIOS instead (its own ROM folder).
+    # release/ is like carts/ (no hashes) but holds the long runs kept for before a release: it
+    # runs only with --release, or when one of its scenarios is named.
     console=0
+    release=0
     args=()
     for a in "$@"; do
-      if [ "$a" = "--console" ]; then console=1; else args+=("$a"); fi
+      case "$a" in
+        --console) console=1 ;;
+        --release) release=1 ;;
+        *) args+=("$a") ;;
+      esac
     done
     cargs=()
     for a in "${args[@]}"; do [ "$a" = "--bless" ] || cargs+=("$a"); done
     if [ "$console" = 1 ]; then
-      bash "$emu/tools/agent-cli.sh" check --out "$here/out/check" --dir "$here/tests/scenarios/carts" "${cargs[@]}"
+      bash "$emu/tools/agent-cli.sh" check --out "$here/out/check" --dir "$here/tests/scenarios/carts" "${cargs[@]}" || exit $?
+      if [ "$release" = 1 ]; then
+        bash "$emu/tools/agent-cli.sh" check --out "$here/out/check" --dir "$here/tests/scenarios/release" "${cargs[@]}"
+      fi
     else
-      # Both folders run even if the first fails; the exit status is 1 if either failed. Named
+      # Every folder runs even if another fails; the exit status is 1 if any failed. Named
       # scenarios run in the folder that holds them (a folder with none named is skipped).
       rc=0
       val=0
+      anynamed=0
       for x in "${args[@]}"; do
         if [ "$val" = 1 ]; then val=0; continue; fi
         case "$x" in
           --jobs|--out|--dir|-j) val=1 ;;
           -*) ;;
-          *) [ -f "tests/scenarios/carts/$x.toml" ] || [ -f "tests/scenarios/open/$x.toml" ] \
+          *) anynamed=1
+             [ -f "tests/scenarios/carts/$x.toml" ] || [ -f "tests/scenarios/open/$x.toml" ] \
+               || [ -f "tests/scenarios/release/$x.toml" ] \
                || { echo "carts.sh: no scenario named $x" >&2; exit 2; } ;;
         esac
       done
-      # Ctrl-C stops both folders' runs before the EXIT trap removes the ROM folder.
+      subs=(carts open)
+      { [ "$release" = 1 ] || [ "$anynamed" = 1 ]; } && subs+=(release)
+      # Ctrl-C stops the folders' runs before the EXIT trap removes the ROM folder.
       trap 'kill $(jobs -p) 2>/dev/null; wait; exit 130' INT TERM
-      for sub in carts open; do
+      for sub in "${subs[@]}"; do
         a=()
         named=0
         found=0
-        if [ "$sub" = carts ]; then src=("${cargs[@]}"); else src=("${args[@]}"); fi
+        if [ "$sub" = open ]; then src=("${args[@]}"); else src=("${cargs[@]}"); fi
         val=0
         for x in "${src[@]}"; do
           if [ "$val" = 1 ]; then a+=("$x"); val=0; continue; fi
@@ -181,13 +198,13 @@ case "$cmd" in
           esac
         done
         [ "$named" = 1 ] && [ "$found" = 0 ] && continue
-        # Both folders run at once (each output held back, then printed in folder order), so
-        # open/ no longer waits for carts/ to finish.
+        # The folders run at once (each output held back, then printed in folder order), so
+        # open/ does not wait for carts/ to finish.
         { st=0; cli check --out "$here/out/check" --dir "$here/tests/scenarios/$sub" "${a[@]}" \
             >"$dir/check-$sub.txt" 2>&1 || st=$?; echo "$st" >"$dir/check-$sub.rc"; } &
       done
       wait
-      for sub in carts open; do
+      for sub in "${subs[@]}"; do
         [ -f "$dir/check-$sub.txt" ] || continue
         cat "$dir/check-$sub.txt"
         [ "$(cat "$dir/check-$sub.rc" 2>/dev/null)" = 0 ] || { echo "carts.sh: $sub/ exited $(cat "$dir/check-$sub.rc" 2>/dev/null || echo 'without a status')" >&2; rc=1; }

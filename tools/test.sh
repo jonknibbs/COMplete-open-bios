@@ -3,7 +3,7 @@
 # failing lines when something fails. The full output of each stage is kept in target/test/
 # (overwritten by the next run) for when the short form is not enough.
 #
-#   tools/test.sh [--scenarios | --full] [--smoke] [--all] [PROBE...]
+#   tools/test.sh [--scenarios | --full] [--smoke] [--all | --release] [PROBE...]
 #
 # Always: builds obios and the images, then
 #   conform   the recorded probes under ours (the named ones, or all)
@@ -15,8 +15,10 @@
 #   cycles    from the same conform run: named probes, their cases whose cycles differ from
 #             the console's at all; no probes named, only the count off by more than 10%
 # --scenarios also runs this repo's quick scenarios (those not marked `slow = true`; about 15
-# seconds), --full every scenario (about 70 seconds), --smoke the smoke baseline (about 20
-# seconds), and --all is --full and --smoke: the round before a commit. Scenarios and smoke run
+# seconds), --full every scenario but the release-only ones (about 55 seconds), --smoke the
+# smoke baseline (about 20 seconds), --all is --full and --smoke: the round before a commit, and
+# --release is --all with the release-only scenarios too (tests/scenarios/release: the longest
+# runs; about 110 seconds with smoke): the round before a release. Scenarios and smoke run
 # at the same time. Exits 1 if any stage fails; the cycle count is a report, not a failure (some
 # cases are known to be off; plan.md). Without these options a round takes a second or two
 # (obios runs the probes in parallel from one boot).
@@ -31,11 +33,12 @@ rec=()
 ext=()
 for a in "$@"; do
   case "$a" in
-    --scenarios) [ "$scen" = 2 ] || scen=1 ;;
-    --full) scen=2 ;;
+    --scenarios) [ "$scen" -ge 2 ] || scen=1 ;;
+    --full) [ "$scen" = 3 ] || scen=2 ;;
     --smoke) smoke=1 ;;
-    --all) scen=2; smoke=1 ;;
-    -*) echo "usage: tools/test.sh [--scenarios | --full] [--smoke] [--all] [PROBE...]" >&2; exit 2 ;;
+    --all) [ "$scen" = 3 ] || scen=2; smoke=1 ;;
+    --release) scen=3; smoke=1 ;;
+    -*) echo "usage: tools/test.sh [--scenarios | --full] [--smoke] [--all | --release] [PROBE...]" >&2; exit 2 ;;
     ext-*) ext+=("$a") ;;
     *) rec+=("$a") ;;
   esac
@@ -99,6 +102,7 @@ trap 'kill $(jobs -p) 2>/dev/null; exit 130' INT TERM
 if [ "$scen" != 0 ]; then
   sargs=()
   [ "$scen" = 1 ] && sargs=(--skip-slow)
+  [ "$scen" = 3 ] && sargs=(--release)
   { CARTS_BUILT=1 bash tools/carts.sh scenarios "${sargs[@]}" >"$logs/scenarios.txt" 2>&1; echo $? >"$logs/scenarios.rc"; } &
 fi
 if [ "$smoke" = 1 ]; then
@@ -109,7 +113,8 @@ wait
 if [ "$scen" != 0 ]; then
   log="$logs/scenarios.txt"
   set_name="quick"
-  [ "$scen" = 2 ] && set_name="all"
+  [ "$scen" = 2 ] && set_name="all but release-only"
+  [ "$scen" = 3 ] && set_name="all"
   pass="$(grep -c '^PASS' "$log")"
   bad="$(grep -cE '^(FAIL|ERR)' "$log")"
   if [ "$(cat "$logs/scenarios.rc" 2>/dev/null)" = 0 ]; then

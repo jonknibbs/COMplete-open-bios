@@ -445,7 +445,8 @@ group of services or apps. Fonts are text files in [`assets/`](../assets).
 | **scenarios** | Scripted runs (`tests/scenarios/`): games played from power-on with checks on what's on screen, and the menu and apps with exact screen hashes |
 | **smoke** | Every game in the emulator's library for a few thousand frames, compared with a baseline |
 
-`tools/test.sh --all` runs everything (a couple of minutes). `tools/noise-floor.sh` measures
+`tools/test.sh --all` runs everything but the longest scenarios, kept for before a release
+(about a minute and a half); `tools/test.sh --release` runs those too. `tools/noise-floor.sh` measures
 how far each game's play drifts from the original's against the original's own noise
 (section 8). [`conformance.md`](conformance.md) explains the tools in full.
 
@@ -478,7 +479,7 @@ setting keeps its default. The cartridge's start screen shows, and the game runs
 `tools/release.sh vX.Y.Z` builds the two images, checks their sizes and that a second build
 gives the same bytes, and writes them with `SHA256SUMS`, `LICENSE` and `THIRD-PARTY-NOTICES` to
 `out/release/`. With `--publish` it also tags the commit and publishes a GitHub release with
-those files and [`release-notes.md`](release-notes.md). Run `tools/test.sh --all` first.
+those files and [`release-notes.md`](release-notes.md). Run `tools/test.sh --release` first.
 
 ### Writing an app
 

@@ -133,8 +133,8 @@ Some services have state (timers, the event queue, UART, sound), so a probe can 
 script: call, wait N frames, call, press a key, call. The scenario format may do for those.
 
 `bash tools/test.sh --full` runs a whole test round quietly: `conform`, `check`, `cold`, `saves`
-(`obios saves test`, the save records over the link) and every scenario (`--all` adds the smoke
-comparison). The probes boot once and run in parallel, so a full
+(`obios saves test`, the save records over the link) and every scenario but the release-only
+ones in `tests/scenarios/release/` (`--all` adds the smoke comparison, `--release` both). The probes boot once and run in parallel, so a full
 `conform` takes under a second. `docs/conformance.md` has its options.
 
 Beyond the per-service probes, the end-to-end tests are the carts and our own scenarios. Every

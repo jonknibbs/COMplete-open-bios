@@ -38,13 +38,16 @@ second or two. Prefer it to running the commands below one by one: its output is
 | Option | Adds | About |
 |---|---|---|
 | `--scenarios` | the quick scenarios: those not marked `slow = true` | 15 s |
-| `--full` | every scenario | 70 s |
+| `--full` | every scenario but the release-only ones | 55 s |
 | `--smoke` | the smoke baseline | 20 s |
-| `--all` | `--full` and `--smoke`: the round before a commit | 90 s |
+| `--all` | `--full` and `--smoke`: the round before a commit | 95 s |
+| `--release` | `--all` and the release-only scenarios: the round before a release | 110 s |
 
-Scenarios and smoke run at the same time, and `carts.sh scenarios` runs its two folders at the
-same time. Each already runs one cart per core, so the slowest scenarios
-(`sonic-jam-infinite-lives` is the longest, at 34,200 frames) set how long `--full` takes.
+Scenarios and smoke run at the same time, and `carts.sh scenarios` runs its folders at the
+same time. Each already runs one cart per core, so the slowest scenario sets how long a round
+takes. The longest runs live in `tests/scenarios/release/` and run only with `--release`:
+`sonic-jam-infinite-lives` (34,200 frames, about 75 s) on its own would set the pace of every
+`--all`.
 
 ## Conformance probes
 
@@ -138,7 +141,9 @@ is not compared with the baseline.
 
 `scenarios` runs this repo's own scenarios: `tests/scenarios/carts/` (no screen hashes, so they
 run under either BIOS; `--console` runs them under the console's) and `tests/scenarios/open/`
-(the shell and apps under ours, with hashes; `--bless` rewrites only these files). Failure
+(the shell and apps under ours, with hashes; `--bless` rewrites only these files).
+`tests/scenarios/release/` is like `carts/` but runs only with `--release` or when one of its
+scenarios is named. Failure
 images go to `out/check/`. `profile.sh` compares every cart's pacing (flips per second, irq
 time, late flips) under the two BIOSes from gc-cli's `profile --all-carts` summary rows, keeping
 only aggregates. Both BIOSes start a cart on the same frame after the same tap (the open BIOS
