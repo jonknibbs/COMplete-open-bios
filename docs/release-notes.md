@@ -16,6 +16,17 @@ Put both `.bin` files where your emulator looks for the BIOS. COMplete tells the
 size, so their names don't matter. To build the same bytes yourself, check out this tag and run
 `cargo run --release -p obios -- build`.
 
+## New in v1.3.1
+
+- **Ready for a real console's own start-up chip.** On a real console only the main BIOS chip
+  (`open-kernel.bin`) can be replaced; the small ROM inside the CPU stays. This BIOS has now been
+  run in an emulator with that original small ROM in place, the setup a modified console would
+  have: it starts, the menu comes up and every cartridge runs. Its timing was adjusted to match
+  that setup exactly. The included `open-internal.bin` now behaves the same as the original
+  small ROM, so emulators give the same timing a real console would.
+- Games play as before: every cartridge stays within the original BIOS's own run-to-run
+  variation.
+
 ## New in v1.3.0
 
 New services for homebrew games, documented in `docs/extensions.md`. Service `85` now reports
