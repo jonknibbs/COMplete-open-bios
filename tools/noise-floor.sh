@@ -93,12 +93,27 @@ for c in "$dir"/*.tgc; do
   picked "$name" || continue
   case "$seen" in *"|$name|"*) name="$(basename "$c" .tgc)" ;; esac
   seen="$seen|$name|"
-  rm -f "$dir"/*.pens
-  run() { cli run --cart "$c" $(input "$1" "$2") --dump-frames "$dir/$3.pens" --dump-from 1500 >/dev/null 2>&1 || true; }
+  rm -f "$dir"/*.pens "$dir"/*.log
+  # A run that leaves no frames (gc-cli failed, or was busy being rebuilt) is tried once more; if
+  # it fails again, its error (or its last line of output) is what the "runs failed" row shows.
+  run() { # tap shift, A shift, name[, gc-cli args that go before `run`]
+    local t="$1" a="$2" n="$3"; shift 3
+    local i; for i in 1 2; do
+      cli "$@" run --cart "$c" $(input "$t" "$a") --dump-frames "$dir/$n.pens" --dump-from 1500 >"$dir/$n.log" 2>&1 || true
+      [ -s "$dir/$n.pens" ] && return 0
+    done
+    local why; why="$(grep -i -m1 'error\|fail\|busy\|not found\|cannot' "$dir/$n.log" || true)"
+    [ -n "$why" ] || why="$(grep -v '^ *$' "$dir/$n.log" | tail -1)"
+    failed="$failed $n: $why;"
+  }
+  failed=""
   run 0 0 con; run 1 1 t1; run 0 1 a1; run 15 15 t15
-  cli --roms "$here/$dir" run --cart "$c" $(input 0 0) --dump-frames "$dir/open.pens" --dump-from 1500 >/dev/null 2>&1 || true
-  floor=-; firsts=""; failed=""; o=""
+  run 0 0 open --roms "$here/$dir"
   compared=$((compared + 1))
+  if [ -n "$failed" ]; then
+    printf '%-34s runs failed:%s\n' "$name" "$failed"; status=1; continue
+  fi
+  floor=-; firsts=""; o=""
   for v in t1:1 a1:0 t15:15; do
     if r="$("$obios" framediff "$dir/con.pens" "$dir/${v%%:*}.pens" --from 1500 --shift "${v##*:}" 2>&1)"; then
       f="$(echo "$r" | field first)"; firsts="$firsts $f"; floor="$(soonest "$floor" "$f")"
@@ -114,7 +129,7 @@ for c in "$dir"/*.tgc; do
   printf '%-34s %-24s %-12s %s\n' "$name" "${firsts# }" "$of/$oa" "$v"
   apart_at="$apart_at$short"$'\t'"$oa"$'\n'
 done
-rm -f "$dir"/*.pens
+rm -f "$dir"/*.pens "$dir"/*.log
 [ "$compared" -gt 0 ] || { echo "no cart matched: ${want[*]}" >&2; exit 2; }
 
 if [ "$pace" = 1 ]; then

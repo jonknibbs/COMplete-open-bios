@@ -464,6 +464,34 @@ hardware interrupts to fixed kernel entry points, 3 bytes apart: Timer0 `2039`, 
 `204E`, NMI `2051`. The DMA vector and the unused ones return immediately inside the internal
 ROM. The string is carried only because the internal ROM checks for it, and is never displayed.
 
+**Timing and state at kernel entry** (measured in the emulator, 2026-12-17; cycles as gc-core
+counts them, with the console's internal ROM and an external kernel that passes both checks):
+
+- **Reset to `2054`**: the first kernel instruction at `2054` starts on **cycle 484** after reset
+  (reset itself is cycle 0). The count does not depend on the kernel's contents as long as both
+  checks pass; a failing kernel never arrives. Nothing runs between reset and `2054` but the
+  internal ROM, and it takes no interrupt (they are disabled throughout).
+- **State at `2054`**, beyond what is listed above: interrupts disabled (`PS1` bit I clear),
+  `PS0 = 00`, `P0C = 00`, `IE0 = IE1 = 00`, `SP = 03C0` with nothing pushed. Flag Z is set; C
+  and H are whatever the checksum addition left and so depend on the kernel's bytes. `r0 = 00`,
+  `r1 = 00`, `rr4 = 2038` (the address just past the signature); `rr2` holds a value inside the
+  internal ROM. A kernel should not rely on any general register, flag or other I/O register at
+  entry (on hardware, registers the internal ROM does not write are not known to start at `00`).
+- **Interrupt routing cost**: for every routed source (Timer0, External, UART, LCD, Timer1,
+  Clock timer, PIO, Watchdog, NMI) the first instruction at the source's kernel entry point
+  starts **6 cycles** after the interrupt is taken, i.e. after the CPU has pushed the return
+  address and `PS1` and fetched the vector. The 6 cycles are the same for every source; the
+  routing changes no register, flag, `PS0`, `MMU` or stack contents. Measured for Timer1 (`2045`) and the Clock timer (`2048`); the build room's black
+  box measurement agrees for Timer1 and UART (`203F`). A kernel whose CPU vectors pointed
+  straight at its entry points would therefore see each handler 6 cycles early.
+- **DMA and the unused vectors**: the interrupt is taken and returned from at once, with nothing
+  else run; the interrupted code resumes 12 cycles after the interrupt is taken (in gc-core, with
+  the 16-bit stack that `SYS = 46` selects). No kernel code runs, so a kernel cannot hook DMA
+  completion through the internal ROM; the interrupt only ends a `halt`.
+- In gc-core the CPU's interrupt entry (pushes and vector fetch) takes no cycles of its own, so
+  the 6-cycle figure is the whole difference between the two routings there; on hardware the
+  entry cost is the CPU's and is the same with either routing.
+
 ---
 
 ## 2. Machine state at cart launch
