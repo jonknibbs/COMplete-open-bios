@@ -10,6 +10,7 @@ needs no dumps of the console's own BIOS. It contains no code, art or sound from
 | `open-kernel.bin` | 256 KiB | The main BIOS ROM |
 | `SHA256SUMS` | | Checksums of the two images |
 | `LICENSE` | | The MIT licence the BIOS is released under |
+| `THIRD-PARTY-NOTICES` | | Carnegie Mellon University's notices for the start-up voice |
 
 Put both `.bin` files where your emulator looks for the BIOS. COMplete tells them apart by their
 size, so their names don't matter. To build the same bytes yourself, check out this tag and run

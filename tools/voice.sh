@@ -9,7 +9,8 @@
 # mixed 60/40 with the plain voice), a 6 ms metallic echo (a comb), a band limit to what the
 # player's 8 kHz carries, and a compressor and limiter so the quiet syllables carry on a small
 # speaker; trimmed, then normalised to a peak of -1 dB. Nothing here comes from the console: no
-# recording, sample or model of its start-up voice was used (docs/provenance.md).
+# recording, sample or model of its start-up voice was used (docs/provenance.md). CMU's notices
+# for Flite and the awb voice data are in THIRD-PARTY-NOTICES.
 #
 # The result is 8-bit signed mono PCM at the player's rate, 8013 Hz (crates/obios/src/sound.rs
 # RATE), committed so that the build does not need ffmpeg: `obios` encodes it to the player's

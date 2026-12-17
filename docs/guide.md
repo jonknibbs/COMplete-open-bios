@@ -475,9 +475,9 @@ setting keeps its default. The cartridge's start screen shows, and the game runs
 ### Releases
 
 `tools/release.sh vX.Y.Z` builds the two images, checks their sizes and that a second build
-gives the same bytes, and writes them with `SHA256SUMS` and `LICENSE` to `out/release/`. With `--publish` it
-also tags the commit and publishes a GitHub release with those files and
-[`release-notes.md`](release-notes.md). Run `tools/test.sh --all` first.
+gives the same bytes, and writes them with `SHA256SUMS`, `LICENSE` and `THIRD-PARTY-NOTICES` to
+`out/release/`. With `--publish` it also tags the commit and publishes a GitHub release with
+those files and [`release-notes.md`](release-notes.md). Run `tools/test.sh --all` first.
 
 ### Writing an app
 
