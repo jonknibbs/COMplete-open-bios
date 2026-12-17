@@ -1,8 +1,8 @@
 # A full open BIOS: plan
 
 Status (2026-12-17): phases 0-8 are built, on `main`. Phases 0-6 are done; 7's done-when
-holds in a scenario and needs a hand check; 8 is partly done. All 74 scenarios pass under
-ours (42 cart scenarios, 32 open ones), and the 42 cart scenarios pass under the console's BIOS too.
+holds in a scenario and needs a hand check; 8's done-when holds too (every feature has a scenario,
+2026-12-17). All 75 scenarios pass under ours (42 cart scenarios, 33 open ones), and the 42 cart scenarios pass under the console's BIOS too.
 The first release, v1.0.0, is published (2026-12-16) as a GitHub release with the two images and
 `SHA256SUMS` (section 7). The ten spec questions
 answered on 2026-12-10 are built in (phase 1). Section 5 has each phase's status and the open
@@ -491,7 +491,7 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
   left out of the menu and the saves screen (`slot2-not-runnable`,
   `slot1-only-cart-plus-slot2`). A held B no longer carries into the next shell screen. A hand
   check on hardware is still to do.
-- **8 Extras: partly.** Extension services `85`-`94` are in and pass `obios check` (probes
+- **8 Extras: done-when holds (2026-12-17).** Extension services `85`-`94` are in and pass `obios check` (probes
   `ext-85` to `ext-94`; see `docs/extensions.md`): `85`-`89` identify the BIOS, give random
   numbers and decimals, draw numbers, and wait ticks; `8A`-`8D` are the mixer (a game's tune on the tone
   generators, with effects by priority; `obios music FILE -o OUT.bin` compiles a score); `8E`-`90`
@@ -501,8 +501,9 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
   of its own in `tests/homebrew/`: the text window's four (`textwin-*`, `textwin.s`), `mixer`
   (`mixtest.s`, with a tune `mixtest.txt` compiled by `obios music`) and `sprites` (`sprtest.s`,
   with a sheet drawn for it). `tools/carts.sh` builds them with the studio's `gcs` assembler;
-  without `gcs` built, the carts are skipped and those scenarios can't run. The done-when ("each
-  feature has a scenario") still does not hold for `85`-`89`, which have probes only. Apps: Menu in the main menu (or `M APPS`) opens the apps
+  without `gcs` built, the carts are skipped and those scenarios can't run. `85`-`89` have
+  one too, `ext-basic` (`exttest.s`: each answer kept in RAM and drawn), so the done-when ("each
+  feature has a scenario") holds. Apps: Menu in the main menu (or `M APPS`) opens the apps
   screen, which holds six apps (see `docs/apps.md`): Mines (bank 9, a top 5 with initials),
   High scores (bank `0E`: the carts' score records, read as spec 1.7 describes, with the date
   each record last opened and the score it beat; and Mines' top 5) and Terminal (bank `0F`: a

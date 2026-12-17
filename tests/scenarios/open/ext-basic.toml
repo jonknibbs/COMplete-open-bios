@@ -1,0 +1,8 @@
+description = "Extension services 85-89 (tests/homebrew/exttest.s), called as a game would: 85 identifies the open BIOS (4F 42, version 02, last 94); 86 gives 8181 and 6021 from seed 0001 and D30F from 0000 (taken as ACE1); 87 splits 12345 and 65535 into the ten-thousands digit and two BCD bytes; 88 draws numbers right-aligned in a field, a number too wide for its field whole, and 0; 89 waits 20 ticks of 0112, and returns at once for 0."
+cart = "exttest.tgc"
+press = ["300:a:5"]
+
+[[check]]
+frame = 800  # finished: every answer kept at 0300 and drawn
+ram = ["0300=4F", "0301=42", "0302=02", "0303=94", "0304=81", "0305=81", "0306=60", "0307=21", "0308=D3", "0309=0F", "030A=01", "030B=23", "030C=45", "030D=06", "030E=55", "030F=35", "0310=14", "0311=00", "0312=01"]
+hash = "FA28AB21"
