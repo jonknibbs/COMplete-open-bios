@@ -16,6 +16,23 @@ Put both `.bin` files where your emulator looks for the BIOS. COMplete tells the
 size, so their names don't matter. To build the same bytes yourself, check out this tag and run
 `cargo run --release -p obios -- build`.
 
+## New in v1.3.0
+
+New services for homebrew games, documented in `docs/extensions.md`. Service `85` now reports
+version `02`, so a game can check that they are there and fall back to its own code on an
+older BIOS or the original. Each service keeps what it needs in a block of the game's own RAM.
+
+- **Music and sound effects** (`8A`-`8D`). A game plays its own tune on the two tone
+  generators, written in the same score format as the menu music and compiled with
+  `obios music FILE -o OUT.bin`. Sound effects play over it on the noise channel or borrow a
+  voice for a moment, by priority. Pause, resume, volume and stop are one call each.
+- **Sprites** (`8E`-`90`). Draw a whole table of sprites in one call, cut neatly at the screen
+  edges (mirrored and flipped ones too), step their animation frames, and test whether one
+  sprite overlaps any other.
+- **A text window** (`91`-`94`). A framed box that shows text with word wrap and pages, a "more"
+  mark between pages, an optional typewriter reveal, and a choice list for menus. Closing it
+  puts the text settings back as they were.
+
 ## New in v1.2.0
 
 - **The menu music plays everywhere.** Your chosen tune now keeps playing in every app (Mines,
@@ -50,7 +67,8 @@ size, so their names don't matter. To build the same bytes yourself, check out t
   over the link), settings, a test screen, a start-up intro with our own voice, and menu music.
 - Apps: High scores (with online score tables over a modem), Mines, Terminal, Clock, Calculator
   and Board.
-- New services for homebrew games, numbered `85` and up.
+- New services for homebrew games, numbered `85` and up: random numbers, number drawing,
+  timed waits, music and sound effects, sprites and a text window.
 
 The guide, `docs/guide.md`, covers all of it.
 
