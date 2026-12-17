@@ -1,0 +1,30 @@
+description = "Mixer (extension services 8A-8D, tests/homebrew/mixtest.s): the cart starts its tune (8A; flags 1). A plays a noise effect on SG2 (SGC gains SG2); B a falling tone on voice 1 (priority 5), and C's lower-priority effect on voice 1 is refused while it plays (carry 1, flags 5); Up pauses the music (flags 0), Down resumes it, Left sets the volume to 4, Right back to 16; D stops the mixer (8D answers 0, the generators silent, the hook and 0169 back)."
+cart = "mixtest.tgc"
+press = ["300:a:5", "760:a:3", "800:b:3", "806:c:3", "900:up:3", "1000:down:3", "1100:left:3", "1200:right:3", "1300:d:3"]
+
+[[check]]
+frame = 750  # the tune playing: both tone generators on
+ram = ["0040=83", "0169=01"]
+hash = "2E0A6DD3"
+
+[[check]]
+frame = 766  # the noise effect: SG2 on too
+ram = ["0040=87"]
+hash = "3CBF4E2C"
+
+[[check]]
+frame = 812  # B's effect on voice 1, C refused
+hash = "F924D3E0"
+
+[[check]]
+frame = 950  # paused
+hash = "D3579670"
+
+[[check]]
+frame = 1150  # resumed, at volume 4
+hash = "4FA4B1D5"
+
+[[check]]
+frame = 1350  # stopped: silent, the hook and 0169 as the cart had them
+ram = ["0042=00", "0046=00", "016A=00", "016B=00"]
+hash = "8278C19B"

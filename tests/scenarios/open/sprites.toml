@@ -1,0 +1,18 @@
+description = "Sprites (extension services 8E-90, tests/homebrew/sprtest.s): a table of five drawn opaque on the shown page every 10 ticks: a ball over two frames cut by the left edge, the ball mirrored and cut by the right and bottom edges, a box moving right, a flipped box, and a hidden box in its path (8E counts 4). The moving box passes the hidden one and stops on the flipped one: 90 answers index 3 (HIT 3), with its x at 85; the ball goes on turning."
+cart = "sprtest.tgc"
+press = ["300:a:5"]
+
+[[check]]
+frame = 760  # moving: past the hidden box (x 73), 4 drawn
+ram = ["0360=00", "0361=04", "031E=00", "031F=49"]
+hash = "80AC64E6"
+
+[[check]]
+frame = 843  # stopped on the flipped box: HIT 3 on screen, its x 85, 4 still drawn; the ball on its first frame
+ram = ["0360=01", "0361=04", "031E=00", "031F=55", "030C=00"]
+hash = "52F167D1"
+
+[[check]]
+frame = 846  # the ball on its second frame
+ram = ["030C=01"]
+hash = "E48CC1DC"

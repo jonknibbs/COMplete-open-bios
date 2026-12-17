@@ -38,8 +38,16 @@ done
 # and for smoke, which runs the commercial carts only.
 gcs="$here/../Game.com development tooling/target/release/gcs"
 [ -x "$gcs" ] || gcs="$gcs.exe"
+# A score beside them (tests/homebrew/NAME.txt) is compiled first to NAME.bin with obios music, in
+# a build folder inside the run's, so the cart can .incbin it.
 if [ -x "$gcs" ] && [ "${1:-smoke}" != smoke ]; then
-  for src in tests/homebrew/*.s; do
+  hb="$dir/homebrew"
+  mkdir -p "$hb"
+  cp tests/homebrew/* "$hb/"
+  for score in "$hb"/*.txt; do
+    [ -f "$score" ] && ./target/release/obios music "$score" -o "${score%.txt}.bin" >/dev/null
+  done
+  for src in "$hb"/*.s; do
     [ -f "$src" ] && "$gcs" asm "$src" -o "$dir/$(basename "$src" .s).tgc" >/dev/null
   done
 fi

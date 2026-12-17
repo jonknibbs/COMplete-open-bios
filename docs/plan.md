@@ -1,8 +1,8 @@
 # A full open BIOS: plan
 
 Status (2026-12-17): phases 0-8 are built, on `main`. Phases 0-6 are done; 7's done-when
-holds in a scenario and needs a hand check; 8 is partly done. All 72 scenarios pass under
-ours (42 cart scenarios, 30 open ones), and the 42 cart scenarios pass under the console's BIOS too.
+holds in a scenario and needs a hand check; 8 is partly done. All 74 scenarios pass under
+ours (42 cart scenarios, 32 open ones), and the 42 cart scenarios pass under the console's BIOS too.
 The first release, v1.0.0, is published (2026-12-16) as a GitHub release with the two images and
 `SHA256SUMS` (section 7). The ten spec questions
 answered on 2026-12-10 are built in (phase 1). Section 5 has each phase's status and the open
@@ -497,12 +497,12 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
   generators, with effects by priority; `obios music FILE -o OUT.bin` compiles a score); `8E`-`90`
   are the sprites (a table drawn clipped at the screen edges, animated, collision-tested); `91`-`94`
   are the text window (frame, word wrap and paging, typewriter reveal, choice list, close). Each
-  keeps its state in a block the game passes in. The text window's four scenarios
-  (`textwin-*` in `tests/scenarios/open/`) run a homebrew test cart, `tests/homebrew/textwin.s`,
-  which `tools/carts.sh` builds with the studio's `gcs` assembler; without `gcs` built, the cart
-  is skipped and those scenarios can't run. The mixer and sprites have probes but no
-  scenario, so the done-when ("each feature has a scenario") does not hold for them yet, nor for
-  `85`-`89`, which have probes only. Apps: Menu in the main menu (or `M APPS`) opens the apps
+  keeps its state in a block the game passes in. Each group has scenarios on a homebrew test cart
+  of its own in `tests/homebrew/`: the text window's four (`textwin-*`, `textwin.s`), `mixer`
+  (`mixtest.s`, with a tune `mixtest.txt` compiled by `obios music`) and `sprites` (`sprtest.s`,
+  with a sheet drawn for it). `tools/carts.sh` builds them with the studio's `gcs` assembler;
+  without `gcs` built, the carts are skipped and those scenarios can't run. The done-when ("each
+  feature has a scenario") still does not hold for `85`-`89`, which have probes only. Apps: Menu in the main menu (or `M APPS`) opens the apps
   screen, which holds six apps (see `docs/apps.md`): Mines (bank 9, a top 5 with initials),
   High scores (bank `0E`: the carts' score records, read as spec 1.7 describes, with the date
   each record last opened and the score it beat; and Mines' top 5) and Terminal (bank `0F`: a
@@ -528,8 +528,8 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
   Clock and Calculator have `apps-clock` and `apps-calculator`. Every built feature has a test.
   Notes was dropped in favour of the board (the user's choice, 2026-12-16). The UART ring-buffer
   service was dropped too (2026-12-16: studio games drive the UART themselves, so they run on a
-  stock console). Homebrew services are all in (see section 6, item 6), but the mixer and the
-  sprites have no scenario yet; the text window has four.
+  stock console). Homebrew services are all in (see section 6, item 6), each group with
+  scenarios (the text window four, the mixer and the sprites one each).
 
 Open items:
 
