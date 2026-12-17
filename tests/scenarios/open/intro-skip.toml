@@ -4,7 +4,7 @@ press = ["80:c:5", "200:c:5"]
 [[check]]
 frame = 120  # the menu, not Settings
 not_blank = true
-hash = "31ACF49C"
+hash = "EC642775"
 ram = ["00A8=00"]
 
 [[check]]

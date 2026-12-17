@@ -15,5 +15,5 @@ ram = ["00A8=07"]
 [[check]]
 frame = 300  # the menu
 not_blank = true
-hash = "56C7503D"
+hash = "8B0F83D4"
 ram = ["00A8=00"]

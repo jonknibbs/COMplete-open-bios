@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Builds a release of the open BIOS: the two images and their checksums, in out/release/.
+# Builds a release of the open BIOS: the two images, their checksums and the licence (MIT asks
+# that its notice go with every copy), in out/release/.
 #
 #   tools/release.sh TAG             build and check only (TAG like v1.0.0)
 #   tools/release.sh TAG --publish   then tag HEAD as TAG, push the tag and publish a GitHub
@@ -41,7 +42,7 @@ build
 out="out/release"
 rm -rf "$out"
 mkdir -p "$out"
-cp out/bios/open-internal.bin out/bios/open-kernel.bin "$out/"
+cp out/bios/open-internal.bin out/bios/open-kernel.bin LICENSE "$out/"
 
 size() { wc -c < "$1" | tr -d ' '; }
 [ "$(size "$out/open-internal.bin")" = 4096 ] || { echo "open-internal.bin is not 4 KiB" >&2; exit 1; }
@@ -62,5 +63,5 @@ cat "$out/SHA256SUMS"
 
 git tag -a "$tag" -m "COMplete open BIOS $tag"
 git push origin "$tag"
-gh release create "$tag" "$out/open-internal.bin" "$out/open-kernel.bin" "$out/SHA256SUMS" \
+gh release create "$tag" "$out/open-internal.bin" "$out/open-kernel.bin" "$out/SHA256SUMS" "$out/LICENSE" \
   --title "COMplete open BIOS $tag" --notes-file docs/release-notes.md

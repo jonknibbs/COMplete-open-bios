@@ -92,32 +92,27 @@ pub fn sheet05() -> Result<Vec<u8>, String> {
     place(&mut sheet, &pop, 61, 16, 89, 85, -57, 57);
 
     // The menu's picture for an empty slot, 64 x 64 at sheet line 0, position 0 (free: the
-    // pictures above start at position 0x44): a cart drawn in dashes, in the light shades, and
-    // an arrow pointing into the slot. menu.s blits it as it blits a cart's icon.
+    // pictures above start at position 0x44): the console's cartridge as a plain shape, drawn
+    // here from its proportions (a near-square body a little wider than tall, rounded corners,
+    // a label panel across the top, a notch pointing down near the bottom), with a blank label:
+    // no marks, names or label art. menu.s blits it as it blits a cart's icon.
     let mut empty = Canvas::new();
-    // The cart: a dashed outline with its top right corner cut, 36 x 44 at (14, 16).
-    let (x0, y0, x1, y1, cut) = (14i32, 16i32, 49i32, 59i32, 7i32);
-    let mut outline: Vec<(i32, i32)> = Vec::new();
-    outline.extend((x0..=x1 - cut).map(|x| (x, y0)));
-    outline.extend((1..=cut).map(|i| (x1 - cut + i, y0 + i)));
-    outline.extend((y0 + cut + 1..=y1).map(|y| (x1, y)));
-    outline.extend((x0..x1).rev().map(|x| (x, y1)));
-    outline.extend((y0 + 1..y1).rev().map(|y| (x0, y)));
-    for (i, &(x, y)) in outline.iter().enumerate() {
-        if i % 5 < 3 {
-            empty.px[y as usize][x as usize] = 2;
+    let (x0, y0, w, h) = (7usize, 9usize, 50usize, 47usize);
+    empty.fill(x0, y0, w, h, 3); // the body, in ink
+    for (dy, inset) in [(0, 2), (1, 1)] {
+        // round the corners: back to paper
+        for x in [x0, x0 + w - inset] {
+            empty.fill(x, y0 + dy, inset, 1, 0);
+            empty.fill(x, y0 + h - 1 - dy, inset, 1, 0);
         }
     }
-    empty.fill(19, 23, 22, 17, 1); // the label
-    empty.frame(19, 23, 22, 17, 2);
-    for y in [46, 49, 52] {
-        empty.fill(23, y, 18, 1, 1); // grip lines
-    }
-    // The arrow: a shaft and a head, pointing down into the cart.
-    empty.fill(30, 1, 4, 6, 2);
-    for (i, y) in (7..13).enumerate() {
+    empty.fill(x0 + 1, y0 + 1, w - 2, 1, 2); // light catching the top edge
+    empty.fill(x0 + 5, y0 + 5, w - 10, 22, 2); // the label panel's recess
+    empty.fill(x0 + 6, y0 + 6, w - 12, 20, 1); // the label, blank
+    for (i, y) in (y0 + 34..y0 + 41).enumerate() {
+        // the notch, pointing down
         let half = 6 - i;
-        empty.fill(32 - half, y, 2 * half, 1, 2);
+        empty.fill(x0 + w / 2 - half, y, 2 * half, 1, 2);
     }
     place(&mut sheet, &empty, 0, 0, 64, 64, 0, 0);
     Ok(sheet)

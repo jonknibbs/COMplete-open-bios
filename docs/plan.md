@@ -651,7 +651,7 @@ Ideas, in rough order of value:
 2. **A clean menu**: both slots with each cart's 64 × 64 icon (the header pointer at `600F`)
    and title; the clock; our own art in the four shades.
    **Built (2026-12-17)**: each slot shows the cart's 64 × 64 icon and title, and the clock is in
-   the title bar. An empty slot shows our own picture, a cart drawn in dashes with an arrow
+   the title bar. An empty slot shows our own picture of a blank cart (its shape only: body, label panel, notch; no marks), redrawn 2026-12-17 from a dashed cart with an arrow
    (`crates/obios/src/art.rs`, art sheet `05` at line 0, position 0), drawn from scratch. The
    menu's scenario hashes were re-blessed for it.
 3. **Save manager**: the ten records at `FC60` by game, with how recently each was used.

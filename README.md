@@ -1,4 +1,4 @@
-# Game.com open BIOS
+# COMplete open BIOS
 
 An open, MIT-licensed replacement BIOS for the Tiger Game.com, meant to run commercial
 cartridges as well as homebrew, with a better shell than the original. It is written clean-room

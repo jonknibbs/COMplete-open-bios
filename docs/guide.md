@@ -83,7 +83,7 @@ Holding a direction repeats it. Holding A or B does not: one press, one action.
 ![The menu, with no cartridges](images/menu.png)
 
 The menu shows the two cartridge slots. A slot with a cartridge shows the game's own icon and
-name; an empty one shows a cartridge drawn in dashes and says **(EMPTY)**. The clock is at the
+name; an empty one shows a plain cartridge and says **(EMPTY)**. The clock is at the
 top right.
 
 - **Left/Right** or a touch choose a slot, and **A** starts it. A short start screen shows
@@ -476,7 +476,7 @@ setting keeps its default. The cartridge's start screen shows, and the game runs
 ### Releases
 
 `tools/release.sh vX.Y.Z` builds the two images, checks their sizes and that a second build
-gives the same bytes, and writes them with `SHA256SUMS` to `out/release/`. With `--publish` it
+gives the same bytes, and writes them with `SHA256SUMS` and `LICENSE` to `out/release/`. With `--publish` it
 also tags the commit and publishes a GitHub release with those files and
 [`release-notes.md`](release-notes.md). Run `tools/test.sh --all` first.
 

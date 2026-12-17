@@ -1,4 +1,4 @@
-# Game.com open BIOS
+# COMplete open BIOS
 
 A clean-room replacement BIOS for the Game.com. Plan: `docs/plan.md`. This repo is the
 **build room** of the plan's section 3. These rules are what keep the project clean; follow them
