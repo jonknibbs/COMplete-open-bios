@@ -1,0 +1,25 @@
+description = "Menu music in the apps: it plays on into the Calculator (state 1, SGC 83, hook armed, ACTIVE_APP 01) and back to the apps list; with Key click on, a key in the Terminal clicks on SG2 under the notes (SGC 87), not with the sample that would silence them."
+press = ["300:c:5", "400:down:4:20:7", "600:right:5", "700:b:5", "800:menu:5", "900:down:4:20:4", "1000:a:5", "1200:menu:5", "1400:down:4:20:2", "1500:a:5", "1700:down:5"]
+
+[[check]]
+frame = 1100  # the Calculator: the music plays on
+not_blank = true
+ram = ["0208=01", "0209=01", "0040=83", "0169=01", "0168=01"]
+
+[[check]]
+frame = 1300  # back on the apps list: still playing, no app running
+not_blank = true
+ram = ["0208=01", "0040=83", "0169=01", "0168=00"]
+
+[[check]]
+frame = 1600  # the Terminal: still playing
+not_blank = true
+ram = ["0208=01", "0040=83", "0168=01"]
+
+[[check]]
+frame = 1701  # just after Down: the click on SG2, the notes on
+ram = ["0208=01", "0040=87"]
+
+[[check]]
+frame = 1800  # the click is over
+ram = ["0208=01", "0040=83", "020C=00"]

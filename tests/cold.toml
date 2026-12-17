@@ -293,35 +293,32 @@ poke = [{ frame = 1, addr = "0208", bytes = [1, 1, 0x83, 7, 1, 0xFF, 0xFF, 0xFF,
 frame = 250
 peek = { "208" = [0xFF, 0x01], "20C" = [0xFF, 0x00], "20D" = [0xFF, 0x00], "20E" = [0xFF, 0x3D], "20F" = [0xFF, 0x9C], "169" = [0x01, 0x01], "1AC" = [0xFF, 0x24] }
 
-# An app's own RAM overlaps the music's (0208-022B; the music is stopped while an app runs), so
-# the way back to the apps list clears it first: open High scores from the apps list, leave junk
-# in the block while it runs, go back with B, and the music starts afresh (state 01, SGC 83).
+# The music plays on into an app (its RAM, 0208-022B, is below every app's): open High scores
+# from the apps list, and the music is still running in it (state 01, SGC 83, the hook armed
+# with the BIOS's own saved); B goes back to the apps list with the music as it was.
 [[case]]
-name = "junk left in the music's RAM by an app is cleared on the way back to the apps list"
+name = "the music plays on into an app and back to the apps list"
 frames = 400
 ram = { "FFF0" = [0x4F, 0x42, 0, 0, 0, 0, 0x01, 0x00] }
 keys = [{ frame = 60, button = "menu" }, { frame = 100, button = "a" }, { frame = 200, button = "b" }]
-poke = [{ frame = 150, addr = "0208", bytes = [1, 1, 0x83, 7, 1, 0xFF, 0xFF, 0xFF, 0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0xDE, 0xF0, 0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0xDE, 0xF0, 0x41, 0x42, 0x43, 0x44, 0x45, 0x46, 0x47, 0x48, 0x49, 0x4A, 0x4B, 0x4C] }]
 [[case.after]]
-frame = 140
-peek = { "208" = [0xFF, 0x00], "40" = [0xFF, 0x00] }   # in the app: the music is stopped
+frame = 150
+peek = { "208" = [0xFF, 0x01], "40" = [0xFF, 0x83], "169" = [0x01, 0x01], "168" = [0xFF, 0x01], "20E" = [0xFF, 0x3D], "20F" = [0xFF, 0x9C] }
 [[case.after]]
 frame = 350
-peek = { "208" = [0xFF, 0x01], "20C" = [0xFF, 0x00], "20D" = [0xFF, 0x00], "20E" = [0xFF, 0x3D], "20F" = [0xFF, 0x9C], "40" = [0xFF, 0x83], "169" = [0x01, 0x01] }
+peek = { "208" = [0xFF, 0x01], "40" = [0xFF, 0x83], "169" = [0x01, 0x01], "168" = [0xFF, 0x00], "20E" = [0xFF, 0x3D], "20F" = [0xFF, 0x9C] }
 
-# Power inside an app: the app's data is in the music's RAM (the music stopped at .open), so
-# power_off must not "stop" the music from it (ACTIVE_APP is 1 while an app runs). With junk
-# that reads as a running music with a hook of FFFF, the tick hook kept through power-off
-# (spec 6E, 01AC) must still be the BIOS's own and 0169 clear.
+# Power inside an app: the music is playing there, so power_off stops it (ACTIVE_APP is 1, not
+# a cart's 4): the tick hook kept through power-off (spec 6E, 01AC) is the BIOS's own, 0169
+# clear, and the music's RAM all 00.
 [[case]]
-name = "Power inside an app leaves the tick hook alone"
+name = "Power inside an app stops the music and puts the tick hook back"
 frames = 300
 ram = { "FFF0" = [0x4F, 0x42, 0, 0, 0, 0, 0x01, 0x00] }
 keys = [{ frame = 60, button = "menu" }, { frame = 100, button = "a" }, { frame = 200, button = "power" }]
-poke = [{ frame = 150, addr = "0208", bytes = [1, 1, 0x83, 7, 1, 0xFF, 0xFF, 0xFF, 0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0xDE, 0xF0, 0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0xDE, 0xF0, 0x41, 0x42, 0x43, 0x44, 0x45, 0x46, 0x47, 0x48, 0x49, 0x4A, 0x4B, 0x4C] }]
 [[case.after]]
 frame = 290
-peek = { "1AC" = [0xFF, 0x3D], "1AD" = [0xFF, 0x9C], "169" = [0xFF, 0x00] }
+peek = { "1AC" = [0xFF, 0x3D], "1AD" = [0xFF, 0x9C], "169" = [0xFF, 0x00], "208" = [0xFF, 0x00], "20E" = [0xFF, 0x00] }
 
 # A host (the studio's Play) presets the settings to start the cart in slot 1 with no intro:
 # FFF0 = 4F 42 01 00 00 00 01 00 (docs/release-notes.md). No menu: the start screen, then the

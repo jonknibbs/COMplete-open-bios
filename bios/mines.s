@@ -12,11 +12,14 @@ MN_CELLS = MN_COLS * MN_ROWS    ; 117
 MN_MINES = 18
 MN_SAFE = MN_CELLS - MN_MINES
 
-MN_FIELD = $0220                ; a byte a cell, in cart RAM (free while no cart runs):
+MN_FIELD = $0230                ; a byte a cell, in cart RAM (free while no cart runs; after MUS):
 MN_COUNT = $0F                  ;   bits 0-3 the mines next to it
 MN_MINE = 4                     ;   bit 4 a mine
 MN_OPEN = 5                     ;   bit 5 opened
 MN_FLAG = 6                     ;   bit 6 flagged
+        .if MN_FIELD < MUS_END
+        .error "MN_FIELD runs into the menu music's RAM (MUS, defs.s), which plays on in the apps"
+        .endif
 
 MN = $0310                      ; state, after the shell's SH bytes
 MN_CUR = MN + 0                 ; the cursor's cell

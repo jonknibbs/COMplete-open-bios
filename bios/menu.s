@@ -212,7 +212,7 @@ next_event_with:
         br nz, .smp
         call mus_click
         br .no
-.smp:   call svc_click          ; no music (an app, the test screen): the click sample
+.smp:   call svc_click          ; the music stopped: the click sample
 .no:    pop r0
 .done:  pop r1
         ret
@@ -1859,7 +1859,7 @@ welcome:
 ; through it; C runs the link loopback test and shows its result; B goes back.
 LINK_VIEW = $FF                 ; SH_VIEW while the link test's result is shown
 test:   call stop_refresh
-        call mus_stop           ; no music on the test screen
+        call mus_start          ; the music plays on here too (it is running: kept as it is)
         clr r0
         mov SH_VIEW, r0
         mov SH_REP, r0

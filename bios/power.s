@@ -38,9 +38,9 @@ boot:   di
 ; 6E after the cart's message 2 (system.s): the off state, the wait for Power, and the wake
 ; (spec 6, 6E; 2.5). Interrupts stay off until the wake.
 power_off:
-        mov r0, ACTIVE_APP      ; a cart (4) or an app (1) running: the music was stopped before it
-        cmp r0, #0              ;   started, and its RAM (MUS) is theirs now, so leave it alone
-        br nz, .nomus
+        mov r0, ACTIVE_APP      ; the shell (0) or an app (1): the music may be playing. Anything
+        cmp r0, #2              ;   else (a cart's 4, or what a cart wrote to 0168): the music was
+        br nc, .nomus           ;   stopped before it started, and MUS is the cart's RAM
         call mus_stop           ; the shell's music (menu.s): the hook and the sound hardware as they were
 .nomus:
         clr r0

@@ -179,8 +179,8 @@ click setting doesn't affect it.
 
 ### Menu music
 
-Background music plays on the main menu, Saved games, Settings and the apps list, and carries on
-as you move between them. **Settings → Music** chooses the tune with Left and Right, and the new
+Background music plays everywhere in the shell (the main menu, Saved games, Settings, the Test
+screen, the apps list and every app) and carries on as you move between them. **Settings → Music** chooses the tune with Left and Right, and the new
 one starts at once:
 
 | Tune | What it is |
@@ -191,8 +191,7 @@ one starts at once:
 | **Arcade** | A brisk chiptune; about 28 seconds |
 | **off** | No music (it comes after Arcade, or one step Left from Ambient) |
 
-All four are our own tunes. It stops when an app or a cartridge
-opens, on the Test screen and when the console switches off. With the music on, the key click is a
+All four are our own tunes. It stops when a cartridge starts and when the console switches off. With the music on, the key click is a
 short burst of noise on the third sound generator and the music plays on through it (the click sample
 needs the DAC, which silences the tone generators). The scores are text files in `assets/music/`, one
 per tune; its `README.md` says how to change one or add another, and `obios` compiles them into the

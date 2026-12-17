@@ -13,13 +13,16 @@ CA_BIAS = $80
 CA_ND = 12                      ; digits in a number
 CA_MAXE = CA_BIAS + 10          ; the largest exponent shown (9,999,999,999)
 
-CA_A = $0220                    ; the running value
-CA_B = $0230                    ; the number keyed (the operand)
-CA_W = $0240                    ; work: a copy for the display, or the dividend (13 digits)
-CA_P = $0250                    ; work: the product (24 digits) or the quotient (13)
-CA_D = $0270                    ; work: the divisor (13 digits)
-CA_ENT = $0280                  ; the digits and point keyed, 00-ended (at most 11 bytes)
-CA_TXT = $0290                  ; the text shown, 00-ended (at most 13 bytes)
+CA_A = $0230                    ; the running value (after MUS, the music's RAM)
+CA_B = $0240                    ; the number keyed (the operand)
+CA_W = $0250                    ; work: a copy for the display, or the dividend (13 digits)
+CA_P = $0260                    ; work: the product (24 digits) or the quotient (13)
+CA_D = $0280                    ; work: the divisor (13 digits)
+CA_ENT = $0290                  ; the digits and point keyed, 00-ended (at most 11 bytes)
+CA_TXT = $02A0                  ; the text shown, 00-ended (at most 13 bytes)
+        .if CA_A < MUS_END
+        .error "CA_A runs into the menu music's RAM (MUS, defs.s), which plays on in the apps"
+        .endif
 
 CA = $0310                      ; state, after the shell's SH bytes
 CA_CUR = CA + 0                 ; the key the cursor is on (0-19)

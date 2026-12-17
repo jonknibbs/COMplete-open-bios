@@ -28,9 +28,12 @@ TM_CURROW = TM + 17
 TM_SGR = TM + 18                ; ESC [ ... m: attribute of the parameters shifted out (FF none)
 TM_LOGIN = TM + 19              ; 1: this call's log-in prompt has been answered
 TM_LG = TM + 20                 ; characters of "login:", "name:", "user:" matched (3 bytes)
-TM_LEN = $0220                  ; per row: columns written since it was cleared (18 bytes). The
+TM_LEN = $022C                  ; per row: columns written since it was cleared (18 bytes). The
                                 ; cursor is drawn only past them: VRAM can't be read back, so
                                 ; it can't be drawn over a character and taken away again
+        .if TM_LEN < MUS_END
+        .error "TM_LEN runs into the menu music's RAM (MUS, defs.s), which plays on in the apps"
+        .endif
 
 TM_TX = $02C0                   ; the link's rings (3D), in cart RAM (free while no cart runs)
 TM_TX_SIZE = $20
@@ -179,7 +182,12 @@ tm_event:
         mov r1, SET_CLICK
         cmp r1, #1
         br nz, .done
-        call svc_click
+        mov r1, MUS_STATE       ; the music armed: its click on SG2, under the notes (music.s);
+        cmp r1, #1              ;   the sample (4E) would silence them
+        br nz, .smp
+        call mus_click
+        br .done
+.smp:   call svc_click
 .done:  pop r1
         ret
 

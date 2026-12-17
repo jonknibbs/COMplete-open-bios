@@ -445,9 +445,8 @@ sl_rec: clr r2
         ret
 
 ; ---------------------------------------------------------------- the link
-; Music off (its sound is put back as before), the link on with our rings.
-sl_on:  call mus_stop
-        mov r0, #SL_RATE
+; The link on with our rings. The music plays on (its RAM, 0208-022B, is not the link's).
+sl_on:  mov r0, #SL_RATE
         call svc_uart_init
         mov r0, #$3F            ; transmit and receive on, both rings ours
         movw rr2, #SL_TX
@@ -575,7 +574,12 @@ sl_event:
         mov r1, SET_CLICK
         cmp r1, #1
         br nz, .done
-        call svc_click
+        mov r1, MUS_STATE       ; the music armed: its click on SG2, under the notes (music.s);
+        cmp r1, #1              ;   the sample (4E) would silence them
+        br nz, .smp
+        call mus_click
+        br .done
+.smp:   call svc_click
 .done:  pop r1
         ret
 

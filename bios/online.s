@@ -157,7 +157,12 @@ sc_event:
         mov r1, SET_CLICK
         cmp r1, #1
         br nz, .done
-        call svc_click
+        mov r1, MUS_STATE       ; the music armed: its click on SG2, under the notes (music.s);
+        cmp r1, #1              ;   the sample (4E) would silence them
+        br nz, .smp
+        call mus_click
+        br .done
+.smp:   call svc_click
 .done:  pop r1
         ret
 

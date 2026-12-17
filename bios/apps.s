@@ -19,11 +19,11 @@ app_table:
         .db BOARD_BANK, 0
 APP_COUNT = 6
 
-; Back from an app: the app's own RAM overlapped the music's (stopped at .open), so clear it first.
+; Back from an app. The music played on through it (its RAM, MUS, is below every app's), so
+; it is left as it is: the apps list's mus_start finds it running.
 apps_back:
-        clr r0                  ; no app runs now (ACTIVE_APP 1 while one did: power_off leaves the
-        mov ACTIVE_APP, r0      ;   music's RAM alone then, as the app's data is in it)
-        call mus_reset
+        clr r0                  ; no app runs now
+        mov ACTIVE_APP, r0
 apps:   call stop_refresh
         clr r0
         mov SH_ITEM, r0
@@ -32,7 +32,7 @@ apps:   call stop_refresh
         call draw_apps
         movw rr12, #str_apps_help
         call help
-        call mus_start          ; the music, on the apps list (not inside an app)
+        call mus_start          ; the music (it plays on into the apps)
 .loop:  clr r0                  ; no auto-repeat: a held A or B mustn't act twice
         call next_event_with
         cmp r0, #$8C            ; B: back
@@ -76,9 +76,8 @@ apps:   call stop_refresh
         br .loop
 .power: call svc_power_off
         jmp menu
-.open:  call mus_stop           ; an app has the sound to itself
-        mov r0, #1              ; an app runs: MUS (0208-022B) is its RAM now, so power_off
-        mov ACTIVE_APP, r0      ;   mustn't stop the music from it (apps_back clears this)
+.open:  mov r0, #1              ; an app runs, the music playing on under it (apps_back clears this)
+        mov ACTIVE_APP, r0
         clr r2
         mov r3, SH_ITEM
         mult rr2, #6

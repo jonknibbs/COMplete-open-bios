@@ -9,8 +9,11 @@ SC = $0310                      ; state, after the shell's SH bytes
 SC_PAGE = SC + 0                ; 0 carts, 1 Mines
 SC_SEL = SC + 1                 ; the selected row on the carts' page
 SC_COUNT = SC + 2               ; rows on the carts' page
-SC_ROWS = $0220                 ; each row's record number (0-9)
-SC_TEXT = $0230                 ; a score's text, 9 bytes, 00-padded, and a 00
+SC_ROWS = $022C                 ; each row's record number (0-9), after MUS
+SC_TEXT = $0236                 ; a score's text, 9 bytes, 00-padded, and a 00
+        .if SC_ROWS < MUS_END
+        .error "SC_ROWS runs into the menu music's RAM (MUS, defs.s), which plays on in the apps"
+        .endif
 SC_PAGES = 2
 
 scores: call stop_refresh

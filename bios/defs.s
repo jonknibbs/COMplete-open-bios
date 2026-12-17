@@ -266,11 +266,11 @@ ZP_FONT_MODE = $9E              ; 009E
 DLG_STATE = $0179               ; 79/81: blink timer (bits 0-3), blink phase (4), "yes" (5)
 
 ; ---------------------------------------------------------------- the menu music (music.s)
-; Its RAM, in cart RAM at 0208-022B: used by no shell screen, and by no service the shell calls. The
-; apps use it (their RAM starts at 0208), but the music is stopped while one runs. A cart may leave
-; anything there too, so the shell clears it on every way back in (mus_reset: menu_in for a cart's
-; exit and the cold start; the wake, before its greeting; apps_back for an app's exit) and
-; power_off never touches it while a cart or an app runs. Stopped, it is all 00. (Not the stack's: 0380-03FF.)
+; Its RAM, in cart RAM at 0208-022B: used by no shell screen, no app (their RAM starts at 022C:
+; the music plays on through them), and no service the shell calls. A cart may leave anything
+; there, so the shell clears it on every way back from one (mus_reset: menu_in for a cart's exit
+; and the cold start; the wake, before its greeting), and power_off never touches it while a cart
+; runs. Stopped, it is all 00. (Not the stack's: 0380-03FF.)
 MUS = $0208
 MUS_STATE = MUS + 0             ; 0 stopped, 1 the hook is armed
 MUS_PLAY = MUS + 1              ; 1 while the notes sound (Settings > Music on), else 0

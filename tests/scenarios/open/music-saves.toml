@@ -1,0 +1,25 @@
+description = "Menu music on Saved games, with Key click on: it plays on through taking records in over the link (D: the link on, waiting for a hello; state 01, SGC 83, hook armed), a key while it waits clicks on SG2 (SGC 87) rather than with the sample that would silence the notes, and the music plays on after B gives up the wait."
+press = ["300:c:5", "400:down:4:20:7", "600:right:5", "700:b:5", "800:b:5", "900:d:5", "1100:down:5", "1300:b:5"]
+
+[[check]]
+frame = 850  # Saved games
+not_blank = true
+ram = ["0208=01", "0040=83", "0169=01"]
+
+[[check]]
+frame = 1050  # waiting for a hello, the link on
+not_blank = true
+ram = ["0335=01", "0208=01", "0040=83", "0169=01"]
+
+[[check]]
+frame = 1102  # a key while it waits: the click on SG2, the notes on
+ram = ["0335=01", "0208=01", "0040=87"]
+
+[[check]]
+frame = 1200  # the click over
+ram = ["0335=01", "0208=01", "0040=83"]
+
+[[check]]
+frame = 1400  # the wait given up, the link off: still playing
+not_blank = true
+ram = ["0335=00", "0208=01", "0040=83", "0169=01"]

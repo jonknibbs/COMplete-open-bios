@@ -14,21 +14,23 @@ MMU4, so the app draws and reads events with the shell's helpers in `bios/menu.s
 An app ends by jumping to `apps` (`bios/apps.s`). To add one, give it a bank in `defs.s`,
 include its source in `main.s` at `.org $6000`, and add a row to `app_table` in `apps.s`.
 
-No cart runs while an app does, so an app may use the cart's on-chip RAM `0208-02FF` and
+No cart runs while an app does, so an app may use the cart's on-chip RAM `022C-02FF` and
 `0310-037F`. The shell keeps `0300-030F`, and the stack grows down from `03FF`: Mines' deepest
 path (a dig that floods, through the drawing services and an interrupt) reaches about `0390`, so
 `0380-03FF` is left to it.
 
-`0208-022B` is the menu music's RAM (`MUS` in `bios/defs.s`) while the shell's screens run. An app
-may use it: the music is stopped when an app opens (`.open`), and every app ends through
-`apps_back`, which clears the block before the apps list restarts the music. Use `apps_back`, not
-`apps`, to leave an app. While an app runs, `ACTIVE_APP` (`0168`) is `01`, so Power (`power_off`)
-leaves the block alone; `apps_back` and the wake put it back to `00`.
+`0208-022B` is the menu music's RAM (`MUS` in `bios/defs.s`). The music plays on from the apps
+list into every app, so an app must leave this block alone (each app's sources stop the build if
+its RAM starts below `MUS_END`) and must not write the sound generators' registers or the wave
+RAM while `MUS_STATE` (`0208`) is `01`. For a key click, call `mus_click` while the music is
+armed and `svc_click` otherwise, as `next_event_with` does: the click sample would silence the
+notes. While an app runs, `ACTIVE_APP` (`0168`) is `01`; `apps_back` puts it back to `00`. Use
+`apps_back`, not `apps`, to leave an app.
 
 Saved games over the link (`bios/savelink.s`, in the link test's bank `15`) is a shell screen,
 not an app, but it uses the same kind of RAM: its state at `0330-0335`, the link's rings at
 `0240-02DF` (as the Terminal's), and `4C`'s scratch record `FC20-FC5F` for a record coming in.
-It stops the music while the link is on; Saved games starts it again.
+The music plays on while the link is on, as it does on the Test screen.
 
 Only the D-pad should auto-repeat in an app. Call `next_event_with` with `r0 = 00` (no repeat)
 after any other event, so that holding A, B or a touch acts once and doesn't carry into the
