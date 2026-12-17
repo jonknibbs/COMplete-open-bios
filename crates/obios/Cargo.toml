@@ -8,7 +8,10 @@ license.workspace = true
 
 [dependencies]
 gc-core.workspace = true
+gc-host.workspace = true
 gc-asm.workspace = true
 gc-pack.workspace = true
 serde.workspace = true
+# The PC's end of Saved games over the link (saves.rs): a custom baud rate and raw mode.
+serialport = { version = "4", default-features = false }
 toml.workspace = true

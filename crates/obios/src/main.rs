@@ -13,6 +13,10 @@
 //!   obios cold [CASE...]        power on with extended RAM prepared and keys pressed (cold.rs;
 //!                               tests/cold.toml); exit 1 on a difference
 //!   obios framediff REF OTHER   where two frame dumps part (framediff.rs; tools/noise-floor.sh)
+//!   obios saves get|put FILE --port DEV
+//!                               Saved games over the link, the PC's end (saves.rs)
+//!   obios saves test            the same against the open BIOS in the emulator, and two
+//!                               consoles together; exit 1 on a failure
 //!
 //! With no PROBE, every probes/*.toml but probe.s's own. Probes run in parallel, one thread per
 //! core (OBIOS_JOBS=N for N), from one boot of the BIOS (kept in target/obios-boot.state for the
@@ -26,6 +30,7 @@ mod framediff;
 mod music;
 mod port;
 mod probe;
+mod saves;
 mod sound;
 
 use std::path::PathBuf;
@@ -45,7 +50,8 @@ fn main() -> ExitCode {
         Some("cycles") => cmd_cycles(&args[1..]),
         Some("port") => port::cmd_port(&args[1..]),
         Some("framediff") => framediff::cmd_framediff(&args[1..]),
-        _ => Err("usage: obios build | record [PROBE...] | conform [--cycles PCT] [PROBE...] | check [PROBE...] | cold [CASE...] | cycles [--over PCT] [PROBE...] | port [--write] [SCENARIO...] | show PROBE | framediff REF OTHER [--from N] [--shift D] [--exact] [--skip K]".into()),
+        Some("saves") => saves::cmd_saves(&args[1..]),
+        _ => Err("usage: obios build | record [PROBE...] | conform [--cycles PCT] [PROBE...] | check [PROBE...] | cold [CASE...] | cycles [--over PCT] [PROBE...] | port [--write] [SCENARIO...] | show PROBE | framediff REF OTHER [--from N] [--shift D] [--exact] [--skip K] | saves get|put FILE --port DEV | saves test".into()),
     };
     match result {
         Ok(true) => ExitCode::SUCCESS,
@@ -57,7 +63,7 @@ fn main() -> ExitCode {
     }
 }
 
-fn out_dir() -> PathBuf {
+pub fn out_dir() -> PathBuf {
     build::root().join("out").join("bios")
 }
 

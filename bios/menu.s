@@ -428,7 +428,7 @@ draw_clock:
         mov r7, #PAPER
         ret
 
-; Both slots: a frame (dark when selected), the icon, the title.
+; Both slots: a frame (dark when selected), the icon (or our empty-slot picture), the title.
 draw_slots:
         mov r6, #INK
         mov r7, #PAPER
@@ -476,7 +476,11 @@ draw_slot:
         br nz, .cart
         movw rr12, #str_empty
         call draw_string
-        br .done
+        mov DMBR, #5            ; our empty-slot picture: sheet 05, line 0, position 0 (art.rs)
+        clr r0
+        mov DMY1, r0
+        mov DMX1, r0
+        br .pic
 .cart:  mov MMU2, r1
         movw rr12, #$4011       ; the 9-byte title
         mov r3, #9
@@ -495,7 +499,7 @@ draw_slot:
         mov DMY1, r0
         mov r0, $4010
         mov DMX1, r0
-        mov DMDY, #63
+.pic:   mov DMDY, #63
         mov DMDX, #63
         mov r0, r8
         add r0, #4
@@ -518,7 +522,8 @@ draw_slot:
         ret
 
 ; ---------------------------------------------------------------- the save manager
-; The ten records, most recently used first. A deletes (press it twice), B goes back.
+; The ten records, most recently used first. A deletes (press it twice), C sends over the link
+; (then C the selected one, A all), D takes them in (savelink.s), B goes back.
 saves:  call stop_refresh
         clr r0
         mov SH_SEL, r0
@@ -543,10 +548,16 @@ saves:  call stop_refresh
         br z, .up
         cmp r0, #$84
         br z, .down
+        cmp r0, #$8D            ; C (send) and D (get): over the link (savelink.s)
+        br z, .link
+        cmp r0, #$8E
+        br z, .link
         cmp r0, #$8B
         br nz, .loop
-        mov r0, SH_CONFIRM      ; A: ask, then delete
-        cmp r0, #0
+        mov r1, SH_CONFIRM      ; A: ask, then delete; after C, send them all
+        cmp r1, #2
+        br z, .link
+        cmp r1, #0
         br nz, .delete
         mov r0, #1
         mov SH_CONFIRM, r0
@@ -578,6 +589,15 @@ saves:  call stop_refresh
 .cancel:
         clr r0
         mov SH_CONFIRM, r0
+        jmp .draw
+.link:  push MMU3
+        mov MMU3, #LINK_BANK
+        call saves_link
+        pop MMU3
+        cmp r0, #EV_POWER
+        jmp z, sh_power
+        cmp r0, #1
+        jmp z, .loop
         jmp .draw
 
 ; One line per record: marker, number, id, and the title of an inserted cart with that id.
@@ -2106,7 +2126,7 @@ str_menu_help:  .db "A GO B SAVES C SET D TEST M APPS", 0
 str_empty:      .db "(EMPTY)", 0
 str_cart:       .db "CART", 0
 str_saves:      .db "SAVED GAMES", 0
-str_saves_help: .db "A DELETE  B BACK", 0
+str_saves_help: .db "A DELETE C SEND D GET B BACK", 0
 str_confirm:    .db "A AGAIN TO DELETE  B BACK", 0
 str_free:       .db "-- free --", 0
 str_next:       .db "<", 0

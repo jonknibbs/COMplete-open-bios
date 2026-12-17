@@ -10,6 +10,8 @@
 #   check     the open BIOS's own ext-* probes (the named ones, or all)
 #   cold      the cold-start tests (tests/cold.toml: the store check, keys at the prompt); only
 #             when no probes are named
+#   saves     Saved games over the link, end to end (obios saves test); only when no probes
+#             are named
 #   cycles    from the same conform run: named probes, their cases whose cycles differ from
 #             the console's at all; no probes named, only the count off by more than 10%
 # --scenarios also runs this repo's quick scenarios (those not marked `slow = true`; about 15
@@ -86,6 +88,7 @@ if [ "$named" = 0 ] || [ ${#rec[@]} -gt 0 ]; then
 fi
 if [ "$named" = 0 ] || [ ${#ext[@]} -gt 0 ]; then stage check check "${ext[@]}"; fi
 if [ "$named" = 0 ]; then stage cold cold; fi
+if [ "$named" = 0 ]; then stage saves saves test; fi
 
 # Scenarios and smoke run at the same time (each already runs one cart per core); their
 # results are printed once both are done.

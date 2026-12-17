@@ -211,8 +211,8 @@ BOARD_BANK = SCORES_BANK        ; the Board app (board.s): in High scores' bank,
 INTRO_BANK = $12                ; the start-up intro's code (intro.s), at MMU3
 VOICE_BANK = $13                ; its voice (assets/voice.pcm through sound.rs `voice`), about 9 KB:
                                 ;   banks 13 and 14 (the player crosses into the next bank)
-LINK_BANK = $15                 ; the Test screen's link loopback test (linktest.s), at MMU3: moved out of
-                                ;   bank 3, which is full
+LINK_BANK = $15                 ; the Test screen's link loopback test (linktest.s) and Saved games over
+                                ;   the link (savelink.s), at MMU3: out of bank 3, which is full
 MUSIC_BANK = $17                ; the menu music (music.s, with music-data.s made from assets/music/)
 AUTO_OFF_SHORT = 90
 AUTO_OFF_LONG = 150

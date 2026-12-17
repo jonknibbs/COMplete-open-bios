@@ -25,6 +25,11 @@ may use it: the music is stopped when an app opens (`.open`), and every app ends
 `apps`, to leave an app. While an app runs, `ACTIVE_APP` (`0168`) is `01`, so Power (`power_off`)
 leaves the block alone; `apps_back` and the wake put it back to `00`.
 
+Saved games over the link (`bios/savelink.s`, in the link test's bank `15`) is a shell screen,
+not an app, but it uses the same kind of RAM: its state at `0330-0335`, the link's rings at
+`0240-02DF` (as the Terminal's), and `4C`'s scratch record `FC20-FC5F` for a record coming in.
+It stops the music while the link is on; Saved games starts it again.
+
 Only the D-pad should auto-repeat in an app. Call `next_event_with` with `r0 = 00` (no repeat)
 after any other event, so that holding A, B or a touch acts once and doesn't carry into the
 next screen; `next_event` turns repeat on.

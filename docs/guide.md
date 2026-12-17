@@ -83,7 +83,8 @@ Holding a direction repeats it. Holding A or B does not: one press, one action.
 ![The menu, with no cartridges](images/menu.png)
 
 The menu shows the two cartridge slots. A slot with a cartridge shows the game's own icon and
-name; an empty one says **(EMPTY)**. The clock is at the top right.
+name; an empty one shows a cartridge drawn in dashes and says **(EMPTY)**. The clock is at the
+top right.
 
 - **Left/Right** or a touch choose a slot, and **A** starts it. A short start screen shows
   the game's name and a progress bar, then the game begins.
@@ -102,6 +103,51 @@ record the first time it saves. When all ten are in use, the next new game takes
 them; the one it will take is marked `<`.
 
 To delete a record, select it, press **A**, then **A** again to confirm. **B** goes back.
+
+#### Saves over the link
+
+Records can go over the link cable to another console running this BIOS, or to a PC.
+
+- **To send**, press **C**, then **C** again for the selected record or **A** for all of
+  them.
+- **To take records in**, press **D** on the receiving console.
+
+Start either side first: each waits up to a minute for the other, and **B** stops the wait.
+The screen counts the records as they go. A record that arrives damaged is sent again.
+
+Each record that comes in goes to the top of the list, as if its game had just saved:
+
+- It replaces the receiver's record for the same game, if there is one.
+- Otherwise it takes a free record.
+- If none is free, it takes the record marked `<`.
+
+Records are sent oldest first, so they arrive in the sender's order, in front of the
+receiver's others.
+
+**On a PC**, `obios saves` is the other end. It is built with the BIOS (section 9):
+
+    cargo run --release -p obios -- saves get backup.sav --port COM3   # then on the console: C, A
+    cargo run --release -p obios -- saves put backup.sav --port COM3   # then on the console: D
+
+A backup file holds the records as they are in battery memory, 64 bytes each, newest first.
+`obios` sets the port up itself: 5,208 baud, 8 data bits, no parity, one stop bit, raw. That
+rate isn't a standard one, so the serial adapter must allow custom rates (most USB adapters do).
+This has not been tried with a real console: the link's rate on real hardware is still an
+open question (`docs/bios-spec.md`, section 7).
+
+The protocol is our own:
+
+| From | Bytes | Meaning |
+|---|---|---|
+| Sender | `S` `V` `1` *n* | Hello: *n* records (1-10) to come. Sent again every half second until answered |
+| Receiver | `06` `FF` (ACK) | Ready. Until the first record has come, a repeated hello is answered again, and its *n* taken (the sender may have started again) |
+| Sender | `R` *k* *64 bytes* *sum* | Record *k* (0 to *n*-1). *sum* is *k* plus the 64 bytes, mod 256 |
+| Receiver | `06` *k*, or `15` *k'* (NAK) | Kept (a repeat is acknowledged but kept once), or send it again (*k'*: the record it wants). The sender also sends it again after 2 seconds with no answer, three tries in all |
+| Sender | `04` (EOT) | After the last record |
+| Receiver | `06` `FE` | Done. If this never comes, the sender counts the transfer done all the same: every record was acknowledged |
+
+Every answer names what it answers, so a late one, such as the answer to a hello sent twice,
+is never taken for another's.
 
 ## 5. Settings, your name and the test screen
 
@@ -396,6 +442,7 @@ group of services or apps. Fonts are text files in [`assets/`](../assets).
 | **cycles** | From the same runs: services whose timing is off by more than 10% |
 | **check** | The open BIOS's own services (`85` and up), against results written in the probe |
 | **cold** | Cold starts with battery memory set up in different ways (section 6) |
+| **saves** | Saved games over the link (`obios saves test`): sending to and taking from a PC end, two consoles together, a cancelled wait, damaged or lost bytes each way (a bad sum, lost answers to the hello, a record and the end), and a sender that starts again |
 | **scenarios** | Scripted runs (`tests/scenarios/`): games played from power-on with checks on what's on screen, and the menu and apps with exact screen hashes |
 | **smoke** | Every game in the emulator's library for a few thousand frames, compared with a baseline |
 

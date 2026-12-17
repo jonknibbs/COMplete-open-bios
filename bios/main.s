@@ -87,9 +87,10 @@
         .org $6000
         .include "intro.s"
 
-        .bank LINK_BANK         ; the Test screen's link loopback test, at MMU3 (menu.s)
+        .bank LINK_BANK         ; the Test screen's link loopback test and saves over the link, at MMU3 (menu.s)
         .org $6000
         .include "linktest.s"
+        .include "savelink.s"   ; Saved games over the link (menu.s's Saved games screen)
 
         .bank MUSIC_BANK        ; the menu music, at MMU3 (musicstub.s)
         .org $6000

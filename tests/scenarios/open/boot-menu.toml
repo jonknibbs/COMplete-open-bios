@@ -3,4 +3,4 @@ description = "Open BIOS, no cart: start-up and the main menu with both slots em
 [[check]]
 frame = 300  # the menu
 not_blank = true
-hash = "990F6E28"
+hash = "56C7503D"
