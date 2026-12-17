@@ -15,6 +15,15 @@ Put both `.bin` files where your emulator looks for the BIOS. COMplete tells the
 size, so their names don't matter. To build the same bytes yourself, check out this tag and run
 `cargo run --release -p obios -- build`.
 
+## New in v1.2.0
+
+- **The menu music plays everywhere.** Your chosen tune now keeps playing in every app (Mines,
+  the Calculator, the Clock, High scores, the Board and the Terminal), on the Test screen and
+  while Saved games uses the link. It carries on without restarting as you move around, and
+  stops only when a cartridge starts or the console switches off.
+- **Key clicks play under the music in the apps too.** With Key click on, the Terminal, online
+  scores and Saved games click without cutting the music out, as the menus already did.
+
 ## New in v1.1.1
 
 - **An empty slot looks like a cartridge.** The menu shows a plain cartridge in an empty slot,
