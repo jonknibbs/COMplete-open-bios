@@ -1,8 +1,8 @@
 # A full open BIOS: plan
 
-Status (2026-12-16): phases 0-8 are built, on `main`. Phases 0-6 are done; 7's done-when
-holds in a scenario and needs a hand check; 8 is partly done. All 55 scenarios pass under
-ours (42 cart scenarios, 13 open ones), and the 42 cart scenarios pass under the console's BIOS too.
+Status (2026-12-17): phases 0-8 are built, on `main`. Phases 0-6 are done; 7's done-when
+holds in a scenario and needs a hand check; 8 is partly done. All 66 scenarios pass under
+ours (42 cart scenarios, 24 open ones), and the 42 cart scenarios pass under the console's BIOS too.
 The first release, v1.0.0, is published (2026-12-16) as a GitHub release with the two images and
 `SHA256SUMS` (section 7). The ten spec questions
 answered on 2026-12-10 are built in (phase 1). Section 5 has each phase's status and the open
@@ -123,7 +123,7 @@ new tag there). It:
 3. Runs the same probe under the open BIOS and diffs.
 
 Built: the `obios` tool (`crates/obios`) has `build`, `record`, `conform`, `show` and `check`,
-and `docs/conformance.md` says how to use them. `conform` passes the 118 recorded probes under our
+and `docs/conformance.md` says how to use them. `conform` passes the 132 recorded probes under our
 BIOS, the full-queue posts included. `check` runs the
 extension probes `ext-85` to `ext-89` (`docs/extensions.md`), which have no console results to
 record, and the checks `ext-33-bank38`, `ext-34-bank38` and `ext-4c-dates`. `tools/carts.sh`
@@ -132,8 +132,9 @@ runs the carts under our images.
 Some services have state (timers, the event queue, UART, sound), so a probe can also be a
 script: call, wait N frames, call, press a key, call. The scenario format may do for those.
 
-`bash tools/test.sh --full` runs a whole test round quietly: `conform`, `check` and every
-scenario (`--all` adds the smoke comparison). The probes boot once and run in parallel, so a full
+`bash tools/test.sh --full` runs a whole test round quietly: `conform`, `check`, `cold`, `saves`
+(`obios saves test`, the save records over the link) and every scenario (`--all` adds the smoke
+comparison). The probes boot once and run in parallel, so a full
 `conform` takes under a second. `docs/conformance.md` has its options.
 
 Beyond the per-service probes, the end-to-end tests are the carts and our own scenarios. Every
@@ -483,7 +484,9 @@ somewhat less in ours. Order inside a phase follows how many carts each service 
 - **7 Shell: done-when holds in a scenario; hand check to do.** The start screen (cart title and
   a progress bar), the menu with saves, a test screen with a link loopback on C, settings (key
   click and your name), a power-on and wake greeting with the name, date and time, and power off
-  and wake (`6E`), which works on every shell screen. The menu launches either slot and comes
+  and wake (`6E`), which works on every shell screen. The clean menu (each cart's 64 × 64 icon
+  and title, the clock, a picture for an empty slot) and the save manager (delete, and backup
+  and restore over the link, 2026-12-17) are in too. The menu launches either slot and comes
   back on exit (`slots-launch-exit`). Carts that cannot run from their slot (header `+04`) are
   left out of the menu and the saves screen (`slot2-not-runnable`,
   `slot1-only-cart-plus-slot2`). A held B no longer carries into the next shell screen. A hand
@@ -527,6 +530,10 @@ Open items:
   scenarios (`name-greeting`, `terminal-login`), but are not checked on hardware.
 - Online scores pass `online test` against our score service. Nothing has been tried on a real
   modem. The Terminal's rate is an open question (spec section 7).
+- Saves over the link (Saved games, C and D) pass `obios saves test` (eight cases, in parallel:
+  a PC end, two consoles, lost and damaged bytes, a restart). Nothing has been tried on a real
+  console or serial adapter. The link's real rate is an open question (spec section 7), and a USB
+  adapter must allow the custom rate (5,208 baud).
 - The cold-start store check (spec 1.7) is built (`bios/store.s`, called from `start` in
   `bios/power.s`): the console's store format on purpose (user-approved exception to the byte-string
   rule, for interop), a silent reformat of blank or damaged RAM (about 183,500 cycles to the
@@ -643,9 +650,27 @@ Ideas, in rough order of value:
    **Built 2026-12-16** (`bios/music.s`, `bios/musicstub.s`, `assets/music/`, `crates/obios/src/music.rs`): four original tunes, one score file each in `assets/music/` (`1-ambient.txt`, the default: slow sine pads and glass bells, about a minute; `2-bossa.txt`: a bossa nova, about 38 seconds; `3-lullaby.txt`: a music-box waltz, about 29 seconds; `4-arcade.txt`: a chiptune, about 28 seconds). `assets/music/README.md` has the how-to. `crates/obios/src/music.rs` compiles every score into the music bank, with a header per tune and an overflow guard. A tick hook (`01AC`, one 5 ms tick at a time) steps the tune, which the player reads from `FFF7` on each tick (`tune_hdr`); an instrument may take `step 10|20|40` for slower envelopes. Settings > Music (`FFF7`): `00` the first tune (Ambient), `01` off, `02` and up the others. Left and Right step through them with off last (`music_step`), and the row shows the tune's name (`music_name`). The music's RAM is cart RAM at `0208-022B` (not the stack's `0380-03FF`, which Mines' deepest path nearly reaches), used by no shell screen; `menu_in` and `apps_back` clear it, and `power_off` skips `mus_stop` while a cart runs (`ACTIVE_APP` = 4). With the music armed, the key click is a short SG2 noise burst started by `music_click` and shaped by the tick hook (`click_tick`). It plays under the notes, with no duck, and the launch keeps its timing (measured within 1 to 3 cycles of before). With no music (apps, the Test screen) the click is still the sample of `4E`. Scenarios `music`, `music-off` (Left turns it off), `music-launch`, `music-click`, `music-click-launch`, `music-tunes`. Smoke: Indy 500's distinct-frame count is 392 (was 393), final frame identical (halt-wake jitter at the launch, within the noise floor).
 2. **A clean menu**: both slots with each cart's 64 × 64 icon (the header pointer at `600F`)
    and title; the clock; our own art in the four shades.
+   **Built (2026-12-17)**: each slot shows the cart's 64 × 64 icon and title, and the clock is in
+   the title bar. An empty slot shows our own picture, a cart drawn in dashes with an arrow
+   (`crates/obios/src/art.rs`, art sheet `05` at line 0, position 0), drawn from scratch. The
+   menu's scenario hashes were re-blessed for it.
 3. **Save manager**: the ten records at `FC60` by game, with how recently each was used.
    Delete one; see which game will lose its record next. Back up and restore a record over the
    link port.
+   **Built (2026-12-17)**: the records, most recent first, with the inserted cart's title; the
+   `<` mark on the record that goes next; delete with a confirm. Back up and restore over the
+   link port (`bios/savelink.s`, kernel bank `15`):
+   - **C**, then **C**, sends the selected record; **C**, then **A**, sends all; **D** takes
+     them in.
+   - The protocol is our own: hello `S V 1 n`; records `R k data[64] sum`; tagged `ACK k` /
+     `NAK k'` (`FF` for the hello, `FE` for the end); `EOT`. It runs at 5,208 baud.
+   - A record that comes in goes to the front, as a new save would.
+   - `obios saves get|put FILE --port DEV` is the PC's end (the serialport crate, raw).
+     `obios saves test` is a `tools/test.sh` stage: eight cases, run in parallel, against a PC
+     end, two consoles, lost and damaged bytes, and a restart.
+   - Documented in `docs/guide.md`, "Saves over the link".
+   - Not tried on hardware. The real link rate is still the open spec section 7 question, and
+     a USB adapter must allow a custom rate.
 4. **Settings**, kept in battery RAM: auto-off time or off, key click on or off, start
    behaviour, date and time, and your name (the power-on greeting and the Terminal's log-in
    answer use it).
@@ -658,9 +683,11 @@ Ideas, in rough order of value:
 7. **Apps**, later and optional: a clock, a calculator, a bulletin board, a small game (an alarm was dropped, and notes in favour of the board, 2026-12-16). New
    designs, not copies of Tiger's apps.
 
-Status (2026-12-11): the start screen (cart title and progress bar), the menu with saves (3),
+Status (2026-12-17): the start screen (cart title and progress bar), the menu with saves (3),
 settings with key click (4), a test screen with a link loopback (5), and the extension
-services `85`-`89` (6) are in. Our own art is drawn for the Lights Out screen (2). Apps (7):
+services `85`-`89` (6) are in. Our own art is drawn for the Lights Out screen, and the clean
+menu's cart icons, titles, clock and empty-slot picture are in (2). The save manager's link
+backup and restore are in (3). Apps (7):
 the apps screen, Mines (top 5), High scores with online scores, and Terminal are in. Settings
 has your name (kept in battery RAM, `FFE6-FFEF`), which the power-on greeting and the Terminal's
 log-in answer use. Clock, Calculator and the Board are in (2026-12-16); notes was dropped in favour of the board.

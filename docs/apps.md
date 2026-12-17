@@ -46,7 +46,7 @@ there (spec 1.7). Battery bytes from `FEE2` up are the open BIOS's own; see "Bat
 | `11` | Clock | `bios/clock.s` |
 | `10` | Calculator | `bios/calc.s` |
 
-Free banks: `12-15` and `17-1E`. The on-screen keyboard (`bios/keys.s`) is in the shell's bank 3, so any app can call it.
+Free banks: `18-1E` (`12` is the intro, `13-14` its voice, `15` the link test and saves over the link, `16` Lights Out's samples, `17` the music). The on-screen keyboard (`bios/keys.s`) is in the shell's bank 3, so any app can call it.
 
 Three things to know when writing an app:
 
