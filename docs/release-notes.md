@@ -14,12 +14,23 @@ Put both `.bin` files where your emulator looks for the BIOS. COMplete tells the
 size, so their names don't matter. To build the same bytes yourself, check out this tag and run
 `cargo run --release -p obios -- build`.
 
+## New in v1.1.0
+
+- **Saved games over the link.** Send one save record, or all of them, to another console
+  running this BIOS or to a PC, and take them back in. On the Saved games screen, C sends and D
+  receives. On a PC, `obios saves get` and `obios saves put` are the other end, and save
+  backups to a file. See "Saves over the link" in the guide.
+- **Four menu tunes.** Ambient, the new default, plus Bossa, Lullaby and Arcade. Choose one,
+  or turn the music off, under Settings > Music. The key click now plays under the music
+  instead of pausing it.
+- **A picture for an empty slot** in the menu.
+
 ## What's in it
 
 - Every service the original cartridges call, matched to the original's results and timing.
   All 42 cartridge test scenarios pass, as they do under the original BIOS.
-- A new menu showing both slots with each cartridge's icon, a saved-games manager, settings, a
-  test screen, a start-up intro with our own voice, and menu music.
+- A new menu showing both slots with each cartridge's icon, a saved-games manager (with backup
+  over the link), settings, a test screen, a start-up intro with our own voice, and menu music.
 - Apps: High scores (with online score tables over a modem), Mines, Terminal, Clock, Calculator
   and Board.
 - New services for homebrew games, numbered `85` and up.
@@ -40,7 +51,9 @@ power-on keeps the original's timing, which games may depend on.
 
 ## Known limits
 
-- It has been tried only in an emulator, not on a real console.
+- It has been tried only in an emulator, not on a real console. Saves over the link have not
+  been tried with a real serial adapter: the link's rate on hardware is still unconfirmed, and
+  the adapter must allow a custom rate (5,208 baud).
 - Wheel of Fortune's title music plays to the end. Under the original BIOS it is usually cut
   short.
 - Games that print through the BIOS's text services show our font, not the original's.
