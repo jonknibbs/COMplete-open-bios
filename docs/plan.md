@@ -757,7 +757,8 @@ passes phase 6 it replaces it. Decided 2026-12-16 (user):
 - **Open after phase 8**: the open items are listed in section 5, with section 7 of
   `bios-spec.md`.
 - **The BIOS's name** is COMplete (2026-12-16, `06bb97e`).
-- **Open**: whether the open-BIOS `check` runs in CI here (it can: no dumps needed once probe
-  results are committed).
+- **Settled 2026-12-17**: CI (`.github/workflows/ci.yml`) builds the images and runs `obios
+  conform` and `obios check` on every push to `main` and every pull request; no dumps needed.
+  Scenarios and smoke need carts and stay local.
 - **Settled 2026-12-16**: the studio's Play switches to the full BIOS (with the start-slot-1
   preset and the vendored release images, section 7). Not started.

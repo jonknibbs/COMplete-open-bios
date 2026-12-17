@@ -1,0 +1,50 @@
+# Builds the two images and runs the conformance probes (`obios conform`, against the results
+# committed in conformance/) and the open BIOS's own probes (`obios check`). Neither needs the
+# console's dumps or any cart, so both run here; scenarios and smoke need carts and stay local
+# (tools/test.sh).
+#
+# obios depends on the studio's assembler and cart packer (gc-asm, gc-pack), whose repo is
+# private: the STUDIO_DEPLOY_KEY secret is the private half of a read-only deploy key on it.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CARGO_NET_GIT_FETCH_WITH_CLI: "true"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read access to the studio
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.STUDIO_DEPLOY_KEY }}
+
+      - name: Fetch the studio over SSH
+        run: git config --global url."git@github.com:jonknibbs/gamecom-studio".insteadOf "https://github.com/jonknibbs/gamecom-studio"
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build obios
+        run: cargo build --release --locked -p obios
+
+      - name: Build the images
+        run: ./target/release/obios build
+
+      - name: conform
+        run: ./target/release/obios conform
+
+      - name: check
+        run: ./target/release/obios check

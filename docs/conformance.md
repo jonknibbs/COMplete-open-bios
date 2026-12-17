@@ -43,6 +43,11 @@ second or two. Prefer it to running the commands below one by one: its output is
 | `--all` | `--full` and `--smoke`: the round before a commit | 95 s |
 | `--release` | `--all` and the release-only scenarios: the round before a release | 110 s |
 
+GitHub Actions (`.github/workflows/ci.yml`) runs the build, `conform` and `check` on every push
+to `main` and every pull request: they need no dumps or carts. It reads the studio's private
+repo (for `gc-asm` and `gc-pack`) through a read-only deploy key, the `STUDIO_DEPLOY_KEY`
+secret.
+
 Scenarios and smoke run at the same time, and `carts.sh scenarios` runs its folders at the
 same time. Each already runs one cart per core, so the slowest scenario sets how long a round
 takes. The longest runs live in `tests/scenarios/release/` and run only with `--release`:
