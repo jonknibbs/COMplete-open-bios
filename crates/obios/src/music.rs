@@ -336,6 +336,45 @@ pub fn source(tunes: &[Tune]) -> String {
     out
 }
 
+/// A tune as the binary a game includes (`obios music FILE -o OUT.bin`) for the mixer (services
+/// 8A-8D; docs/extensions.md), the format `bios/mixer.s` plays. It is position independent: every
+/// pointer is an offset from the first byte, so it can sit anywhere in a cart, across banks.
+///
+/// Header (11 bytes): `+0` and `+2` the voices' note lists, `+4` the envelopes, `+6` and `+8` the
+/// voices' waveforms (words, offsets), `+10` the tempo (system ticks to a sixteenth). Then the
+/// waveforms (16 bytes each), the envelope rows (instruments 0-3, 1 + 24 bytes each) and the two
+/// note lists, in the menu music's form (3-byte events ended by 00).
+pub fn binary(t: &Tune) -> Result<Vec<u8>, String> {
+    let mut out = vec![0u8; 11];
+    let mut at = Vec::new();
+    for part in [&t.waves[0], &t.waves[1], &t.env, &t.streams[0], &t.streams[1]] {
+        at.push(out.len());
+        out.extend(part.iter());
+    }
+    if out.len() > 0x7FFF {
+        return Err(format!("the tune is {} bytes: the mixer plays tunes up to 32,767", out.len()));
+    }
+    // Header order: stream 0, stream 1, envelopes, wave 0, wave 1.
+    for (i, k) in [3usize, 4, 2, 0, 1].into_iter().enumerate() {
+        out[i * 2..i * 2 + 2].copy_from_slice(&(at[k] as u16).to_be_bytes());
+    }
+    out[10] = t.tempo as u8;
+    Ok(out)
+}
+
+/// The note periods for the mixer's bank (`mixer-periods.s`): `mixer_periods` for notes
+/// `MIXER_NOTE_MIN` up, the same table as the menu music's.
+pub fn periods_source() -> String {
+    let mut out = String::new();
+    out.push_str("; Made by crates/obios/src/music.rs: do not edit.\n");
+    out.push_str(&format!("MIXER_NOTE_MIN = ${NOTE_MIN:02X}\nMIXER_ENV_LEN = {ENV_LEN}\nmixer_periods:\n"));
+    for chunk in (NOTE_MIN..=NOTE_MAX).collect::<Vec<_>>().chunks(8) {
+        let v: Vec<String> = chunk.iter().map(|&n| format!("${:04X}", period(n))).collect();
+        out.push_str(&format!("        .dw {}\n", v.join(", ")));
+    }
+    out
+}
+
 /// The line without its comment: a `#` starts one unless a note letter A-G comes straight
 /// before it (a sharp, `C#5`).
 fn cut_comment(line: &str) -> String {
@@ -374,6 +413,22 @@ mod tests {
         // Value 01 is off: its name, and the first tune's header.
         assert!(src.contains("music_names:\n        .dw music_n0, music_off,"));
         assert!(src.contains("music_tunes:\n        .dw music_t0, music_t0,"));
+    }
+
+    #[test]
+    fn the_binary_is_position_independent() {
+        let text = "name T\ntempo 30\nbar 16\nwave w 1\ninstrument 0 k level 8 env 16 8\nvoice 0 wave w\n| C4:16\nvoice 1 wave w\n| A4:8 r:8\n";
+        let t = parse("t", text).unwrap();
+        let b = binary(&t).unwrap();
+        let w = |i: usize| usize::from(u16::from_be_bytes([b[i], b[i + 1]]));
+        assert_eq!(b[10], 30);
+        assert_eq!(w(6), 11);
+        assert_eq!(w(8), 27);
+        assert_eq!(w(4), 43);
+        assert_eq!(w(0), 43 + 100);
+        assert_eq!(&b[w(0)..w(0) + 4], &[16, 0x31, 0x08 | 0x00, 0]);
+        assert_eq!(b.len(), w(2) + 7);
+        assert_eq!(*b.last().unwrap(), 0);
     }
 
     #[test]

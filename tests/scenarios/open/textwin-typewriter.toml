@@ -1,0 +1,15 @@
+description = "Text window: the typewriter shows a letter every 3 ticks; A shows the rest of the page at once and does not also turn it; the next A turns it and the last A ends the text (B0 printed); then the closed state: window, cursor and colours as the cart had them."
+cart = "textwin.tgc"
+press = ["300:a:5", "700:a:3", "780:a:3", "860:a:3", "910:a:3", "1000:a:3", "1100:a:3"]
+
+[[check]]
+frame = 890  # part of the first page typed
+hash = "BCD7D07E"
+
+[[check]]
+frame = 960  # A: the whole page, with the mark
+hash = "79838CD0"
+
+[[check]]
+frame = 1060  # the next A turned the page; the second page typed
+hash = "9448A9B7"

@@ -110,7 +110,10 @@ the same time under both.
 
 Services `85` and up (`docs/extensions.md`) don't exist in the console's BIOS, so there is
 nothing to record. Their probes are named `probes/ext-*.toml` and carry the expected results in
-each case (`expect` for registers, `expect_carry`, `expect_ram` for the watched RAM changes).
+each case (`expect` for registers, `expect_carry`, `expect_ram` for the watched RAM changes,
+`expect_vram_area` and `expect_vram_crc` for the changed VRAM; `ext-8e` takes the CRC from a `1D` call
+with the rectangle the clip should leave; `expect_io` for the hardware registers a probe lists in
+`watch_io`, read after the case, as the mixer's probes check the sound generators).
 `record` and `conform` leave them out; `obios check [NAME]` runs them under ours and exits 1 on
 a difference. A few `ext-` probes check a console service against a spec statement that no
 recorded probe can see (`ext-33-bank38`, `ext-34-bank38`: the player's bank `38` after `33`

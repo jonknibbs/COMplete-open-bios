@@ -30,6 +30,10 @@ pub struct Def {
     /// `ram` writes them the same way.
     #[serde(default)]
     pub watch_regfile: Vec<String>,
+    /// Hardware registers (hex ranges, `"40-4D"`) whose values after the case (and its
+    /// `frames_after`) are kept in the results as `io_after`, for `expect_io`.
+    #[serde(default)]
+    pub watch_io: Vec<String>,
     /// `exact` (default): the VRAM must end up the same. `shape`: the same bytes changed, any
     /// values (text in another font). `ignore`.
     #[serde(default)]
@@ -112,6 +116,10 @@ pub struct CaseDef {
     /// When given, no other watched RAM may change.
     #[serde(default)]
     pub expect_ram: Option<BTreeMap<String, Vec<u8>>>,
+    /// For the open BIOS's own services: values the `watch_io` registers hold after the case,
+    /// address (hex) to byte.
+    #[serde(default)]
+    pub expect_io: Option<BTreeMap<String, u8>>,
     /// Expected SP, PS0 and MMU1-4 after the call, written as `obios show` prints them. When
     /// left out, the values every console service that keeps them gives the probe cart
     /// (`RETURN_SP`, `RETURN_PS0`, `RETURN_MMU`).
@@ -121,6 +129,14 @@ pub struct CaseDef {
     pub expect_ps0: Option<String>,
     #[serde(default)]
     pub expect_mmu: Option<String>,
+    /// For the open BIOS's own services: the changed VRAM area per page, as `obios show` prints
+    /// it (`"page 0: x0,y0-x1,y1"`), and the CRC of each page's changed bytes (`"CRC0 CRC1"`).
+    /// With neither, VRAM is not looked at. The CRC of a 1D draw of the same rectangle gives the
+    /// expected value for a clipped sprite (probes/ext-8e.toml).
+    #[serde(default)]
+    pub expect_vram_area: Option<Vec<String>>,
+    #[serde(default)]
+    pub expect_vram_crc: Option<String>,
 }
 
 /// What the probe cart sees after a service that keeps SP, PS0 and the banks: the values in
@@ -179,6 +195,24 @@ pub fn check(def: &Def, got: &Results) -> Vec<String> {
                 out.push(format!("{}: {field}: expected {want}, got {got}", c.name));
             }
         }
+        if let Some(area) = &c.expect_vram_area {
+            if area != &g.vram_area {
+                out.push(format!("{}: vram area: expected {area:?}, got {:?}", c.name, g.vram_area));
+            }
+        }
+        if let Some(crc) = &c.expect_vram_crc {
+            if !crc.eq_ignore_ascii_case(&g.vram_crc) {
+                out.push(format!("{}: vram crc: expected {crc}, got {}", c.name, g.vram_crc));
+            }
+        }
+        if let Some(io) = &c.expect_io {
+            for (a, &v) in io {
+                let key = a.to_uppercase();
+                if g.io_after.get(&key).map(String::as_str) != Some(format!("{v:02X}").as_str()) {
+                    out.push(format!("{}: io {key}: expected {v:02X}, got {:?}", c.name, g.io_after.get(&key)));
+                }
+            }
+        }
         if let Some(ram) = &c.expect_ram {
             let want: BTreeMap<String, String> = ram.iter().map(|(a, b)| (a.to_uppercase(), hex(b))).collect();
             if want != g.ram {
@@ -208,6 +242,9 @@ pub struct Outcome {
     /// Hardware registers that changed: register (hex) to value.
     #[serde(default)]
     pub io: BTreeMap<String, String>,
+    /// The `watch_io` registers after the case: register (hex) to value.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub io_after: BTreeMap<String, String>,
     /// Cart-visible RAM that changed: address (hex) to the bytes from there.
     #[serde(default)]
     pub ram: BTreeMap<String, String>,
@@ -457,6 +494,7 @@ pub fn cached_boot_state(bios: &Bios, probe: &Probe, path: &std::path::Path) -> 
 /// Run a probe's cases under `bios`, each from `state` (`boot_state`).
 pub fn run(name: &str, def: &Def, bios: &Bios, probe: &Probe, state: &[u8]) -> Result<Results, String> {
     let watch = def.watch.iter().map(|s| parse_range(s)).collect::<Result<Vec<_>, _>>()?;
+    let watch_io = def.watch_io.iter().map(|s| parse_range(s)).collect::<Result<Vec<_>, _>>()?;
     let watch_rf = def.watch_regfile.iter().map(|s| parse_range(s)).collect::<Result<Vec<_>, _>>()?;
     let rf_size = gc_core::cpu::REGISTER_RAM_SIZE as u16;
     if watch_rf.iter().any(|&(_, b)| b >= rf_size) {
@@ -552,6 +590,12 @@ pub fn run(name: &str, def: &Def, bios: &Bios, probe: &Probe, state: &[u8]) -> R
                 io.insert(format!("{a:02X}"), format!("{v:02X}"));
             }
         }
+        let mut io_after = BTreeMap::new();
+        for &(a, b) in &watch_io {
+            for addr in a..=b {
+                io_after.insert(format!("{addr:02X}"), format!("{:02X}", sys.peek(addr)));
+            }
+        }
         let after_mem = visible(&sys, &watch);
         let changes: Vec<(u16, u8)> =
             before_mem.iter().zip(&after_mem).filter(|(a, b)| a.1 != b.1).map(|(_, b)| *b).collect();
@@ -606,6 +650,7 @@ pub fn run(name: &str, def: &Def, bios: &Bios, probe: &Probe, state: &[u8]) -> R
             sp: format!("{:02X}{:02X}", sp[0], sp[1]),
             mmu: hex(&mmu),
             io,
+            io_after,
             ram,
             vram_changed: changed,
             vram_area: area,

@@ -1,0 +1,18 @@
+service = 0x91
+note = "The open BIOS's text window, 91 open (docs/extensions.md; bios/textwin.s): saves the text window, cursor and colours into the block, sets the window to the text area (inside a frame and its gap: 2 pixels a side; whole cells) and the cursor to 0, 0. Not a console behaviour, so checked by obios check, not recorded"
+watch = ["0080-0085", "009C", "0300-030F"]
+vram = "ignore"
+
+[[case]]
+name = "framed box: area 12 x 7 cells"
+regs = { rr0 = 0x0300 }
+ram = { "0300" = [20, 30, 100, 60, 0x01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "0080" = [3, 4], "0082" = [0, 0, 200, 160], "0087" = [8, 8, 6, 0], "009C" = [0xC0], "009E" = [0], "0206" = [0] }
+expect_ram = { "0080" = [0x00, 0x00, 0x16, 0x20, 0x60, 0x38], "0308" = [0xC8, 0xA0, 0x03, 0x04, 0xC0, 0x0C, 0x07] }
+expect_carry = false
+
+[[case]]
+name = "no frame: the box itself, 8 x 3 cells"
+regs = { rr0 = 0x0300 }
+ram = { "0300" = [8, 16, 70, 30, 0x00, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "0080" = [1, 2], "0082" = [10, 20, 100, 100], "0087" = [8, 8, 6, 0], "009C" = [0xD1], "009E" = [0], "0206" = [1] }
+expect_ram = { "0080" = [0x00, 0x00, 0x08, 0x10, 0x40, 0x18], "0306" = [0x0A, 0x14, 0x64, 0x64, 0x01, 0x02, 0xD1, 0x08, 0x03] }
+expect_carry = false

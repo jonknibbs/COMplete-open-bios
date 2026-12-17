@@ -21,8 +21,7 @@ gate:   cmp r7, #SERVICE_COUNT
         movw rr6, svc_table(rr6)        ; the service's gate entry (below)
         cyc 10                  ; timing parity: the console's dispatch, to the cycle (30, 35)
         jmp rr6
-.none:  popw rr6                ; numbers past the table do nothing
-        ret
+.none:  jmp ext_none            ; numbers past the table: our own 8A and up, else nothing (below)
 
         .org $2142
 ; The end of the Timer1 handler (spec 1.2).
@@ -322,6 +321,21 @@ ent_svc_draw_number:    popw rr6
 ent_svc_wait_ticks:     popw rr6
         jmp svc_wait_ticks
 
+; The numbers past the table: 8A and up are the open BIOS's own (docs/extensions.md), kept in
+; kernel bank SPRITE_BANK (sprites.s: ext_gate, the table of them, ext_exit) so that each costs
+; bank 2 nothing. They run at MMU2 with the cart's rr6 still on the stack under the saved MMU2
+; (so r6 and r7 are free for them to use, and ext_exit puts all three back). A number it has no
+; service for does nothing.
+ext_none:
+        push MMU2
+        mov MMU2, #SPRITE_BANK
+        jmp ext_gate
+; Their way out, in bank 2 because it unmaps the bank they run in: the cart's MMU2 and rr6 back.
+ext_exit:
+        pop MMU2
+        popw rr6
+        ret
+
 ; Far services. Code that reads cart pointers or runs at interrupt time stays in bank 2
 ; (2000-3FFF). Other service code lives in kernel banks 5-8, assembled at 4000-5FFF and run at
 ; MMU2 through a `far2` stub in bank 2. While it runs, 4000-5FFF is BIOS code, so it must not
@@ -330,6 +344,10 @@ ent_svc_wait_ticks:     popw rr6
 ; Kernel bank 3 (8000-9FFF at MMU4) holds only the BIOS's own screens, run with no cart
 ; running: an interrupt remaps only MMU2, so a cart's tick hook or handler at 8000-9FFF would
 ; run BIOS code while bank 3 is mapped there.
+; Two exceptions, as the console's 56 maps MMU3/MMU4 with interrupts on too: the mixer (8A-8D)
+; runs from MMU4 behind its trampolines (sprites.s), and the text window reads text in 4000-5FFF
+; through a routine at MMU3 (tw_fetch_a). A cart handler at 6000-9FFF must not rely on its own
+; bank there while an extension service runs.
 ; A stub that runs `target`, in another kernel bank, at MMU2 (4000-5FFF), and puts MMU2 back.
         .macro far2 target
         push MMU2

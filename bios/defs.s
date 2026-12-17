@@ -207,13 +207,17 @@ MINES_BANK = 9                  ; the Mines app (apps.s, mines.s)
 CLOCK_BANK = $11                ; the Clock app (apps.s, clock.s)
 CALC_BANK = $10                 ; the Calculator app (apps.s, calc.s)
 BOARD_BANK = SCORES_BANK        ; the Board app (board.s): in High scores' bank, to share its link
-                                ;   code (online.s); bank 18-1E are still free
+                                ;   code (online.s); bank 1B-1E are still free
 INTRO_BANK = $12                ; the start-up intro's code (intro.s), at MMU3
 VOICE_BANK = $13                ; its voice (assets/voice.pcm through sound.rs `voice`), about 9 KB:
                                 ;   banks 13 and 14 (the player crosses into the next bank)
 LINK_BANK = $15                 ; the Test screen's link loopback test (linktest.s) and Saved games over
                                 ;   the link (savelink.s), at MMU3: out of bank 3, which is full
 MUSIC_BANK = $17                ; the menu music (music.s, with music-data.s made from assets/music/)
+SPRITE_BANK = $19               ; the extension services 8A and up: their gate and the sprites (sprites.s), at MMU2
+TEXTWIN_BANK = $1A              ; tw_fetch_a, the text window's one routine at MMU3 (main.s); the rest is in SPRITE_BANK
+MIXER_BANK = $18                ; the mixer for games (mixer.s, services 8A-8D), at MMU4 (8000-9FFF):
+                                ;   a game's tune is read through MMU3
 AUTO_OFF_SHORT = 90
 AUTO_OFF_LONG = 150
 

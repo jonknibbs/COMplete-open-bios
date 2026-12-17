@@ -1,0 +1,19 @@
+description = "Text window (extension services 91-94, tests/homebrew/textwin.s): a framed window opens; wrapped text (a word longer than a line is broken at the edge) shows over three pages, the 'more' mark at the foot of each; A turns each page and ends the text; 94 puts the window, cursor and colours back (A0 printed at the saved cursor)."
+cart = "textwin.tgc"
+press = ["300:a:5", "700:a:3", "780:a:3", "860:a:3"]
+
+[[check]]
+frame = 680  # page 1, with the mark
+hash = "BFFDB447"
+
+[[check]]
+frame = 740  # page 2: the long word broken at the edge
+hash = "E205C9A9"
+
+[[check]]
+frame = 820  # page 3, waiting at the end of the text
+hash = "0207F926"
+
+[[check]]
+frame = 900  # closed: A0 printed, the next window open
+hash = "066DA662"

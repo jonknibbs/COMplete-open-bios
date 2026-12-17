@@ -1,0 +1,117 @@
+service = 0x8D
+note = "Mixer status, and what the mixer does over time (docs/extensions.md): each case starts the mixer from the start, waits frames_before (about 3.3 system ticks each) and reads the status and the generators. The tune is probe.s's (mixer-tune.txt: tempo 20 ticks to a sixteenth, voice 0 A4 then a rest, voice 1 C4, level 10; period of A4 0163, of C4 0255; the tune runs across a bank boundary). Effects are probe.s's too. SGC is 83: master enable and the two tone generators"
+watch_io = ["40-4D"]
+[[case]]
+name = "not running: nothing"
+regs = { rr0 = 0x0300 }
+expect = { r2 = 0x00, r3 = 0 }
+expect_carry = false
+
+[[case]]
+name = "tune playing, 10 ticks in: A4 and C4 at level 10"
+setup = [{ service = 0x8A, regs = { rr0 = 0x0300, r4 = 0x3C, rr2 = 0x7F80 } }]
+regs = { rr0 = 0x0300 }
+frames_before = 3
+expect = { r2 = 0x01, r3 = 0 }
+expect_carry = false
+expect_io = { "40" = 0x83, "42" = 0x0A, "44" = 0x0A, "46" = 0x01, "47" = 0x63, "48" = 0x02, "49" = 0x55 }
+
+[[case]]
+name = "the rest in voice 0, 115 ticks in: level 0, voice 1 on"
+setup = [{ service = 0x8A, regs = { rr0 = 0x0300, r4 = 0x3C, rr2 = 0x7F80 } }]
+regs = { rr0 = 0x0300 }
+frames_before = 35
+expect = { r2 = 0x01, r3 = 0 }
+expect_carry = false
+expect_io = { "42" = 0x00, "44" = 0x0A, "48" = 0x02, "49" = 0x55 }
+
+[[case]]
+name = "looped once, 170 ticks in: the tune starts again"
+setup = [{ service = 0x8A, regs = { rr0 = 0x0300, r4 = 0x3C, rr2 = 0x7F80 } }]
+regs = { rr0 = 0x0300 }
+frames_before = 51
+expect = { r2 = 0x01, r3 = 1 }
+expect_carry = false
+expect_io = { "42" = 0x0A, "44" = 0x0A, "46" = 0x01, "47" = 0x63 }
+
+[[case]]
+name = "paused: music off, levels 0"
+setup = [{ service = 0x8A, regs = { rr0 = 0x0300, r4 = 0x3C, rr2 = 0x7F80 } }, { service = 0x8B, regs = { rr0 = 0x0300, r2 = 1 } }]
+regs = { rr0 = 0x0300 }
+frames_before = 4
+expect = { r2 = 0x00, r3 = 0 }
+expect_carry = false
+expect_io = { "42" = 0x00, "44" = 0x00 }
+
+[[case]]
+name = "effect on channel 1 plays: status bit 2"
+setup = [{ service = 0x8A, regs = { rr0 = 0x0300, r4 = 0x3C, rr2 = 0x7F80 } }, { service = 0x8C, regs = { rr0 = 0x0300, r4 = 0x3E, rr2 = 0x6000 } }]
+regs = { rr0 = 0x0300 }
+frames_before = 1
+expect = { r2 = 0x05, r3 = 0 }
+expect_carry = false
+expect_io = { "44" = 0x14, "48" = 0x01, "49" = 0x00, "42" = 0x0A, "46" = 0x01, "47" = 0x63 }
+
+[[case]]
+name = "its second step (after 10 ticks)"
+setup = [{ service = 0x8A, regs = { rr0 = 0x0300, r4 = 0x3C, rr2 = 0x7F80 } }, { service = 0x8C, regs = { rr0 = 0x0300, r4 = 0x3E, rr2 = 0x6000 } }]
+regs = { rr0 = 0x0300 }
+frames_before = 4
+expect = { r2 = 0x05, r3 = 0 }
+expect_carry = false
+expect_io = { "44" = 0x0F, "48" = 0x02, "49" = 0x00 }
+
+[[case]]
+name = "effect over: voice 1 has C4 at level 10 again"
+setup = [{ service = 0x8A, regs = { rr0 = 0x0300, r4 = 0x3C, rr2 = 0x7F80 } }, { service = 0x8C, regs = { rr0 = 0x0300, r4 = 0x3E, rr2 = 0x6000 } }]
+regs = { rr0 = 0x0300 }
+frames_before = 9
+expect = { r2 = 0x01, r3 = 0 }
+expect_carry = false
+expect_io = { "44" = 0x0A, "48" = 0x02, "49" = 0x55 }
+
+[[case]]
+name = "noise on channel 2: SG2 and SGC bit 2"
+setup = [{ service = 0x8A, regs = { rr0 = 0x0300, r4 = 0x3C, rr2 = 0x7F80 } }, { service = 0x8C, regs = { rr0 = 0x0300, r4 = 0x3E, rr2 = 0x6019 } }]
+regs = { rr0 = 0x0300 }
+frames_before = 1
+expect = { r2 = 0x09, r3 = 0 }
+expect_carry = false
+expect_io = { "40" = 0x87, "4A" = 0x0C, "4C" = 0x00, "4D" = 0x40 }
+
+[[case]]
+name = "noise over: SG2 silent, SGC 83"
+setup = [{ service = 0x8A, regs = { rr0 = 0x0300, r4 = 0x3C, rr2 = 0x7F80 } }, { service = 0x8C, regs = { rr0 = 0x0300, r4 = 0x3E, rr2 = 0x6019 } }]
+regs = { rr0 = 0x0300 }
+frames_before = 5
+expect = { r2 = 0x01, r3 = 0 }
+expect_carry = false
+expect_io = { "40" = 0x83, "4A" = 0x00 }
+
+[[case]]
+name = "effect on channel 0 takes voice 0 (A4 keeps time): status bit 1"
+setup = [{ service = 0x8A, regs = { rr0 = 0x0300, r4 = 0x3C, rr2 = 0x7F80 } }, { service = 0x8C, regs = { rr0 = 0x0300, r4 = 0x3E, rr2 = 0x6027 } }]
+regs = { rr0 = 0x0300 }
+frames_before = 1
+expect = { r2 = 0x03, r3 = 0 }
+expect_carry = false
+expect_io = { "42" = 0x19, "46" = 0x00, "47" = 0x80, "44" = 0x0A }
+
+[[case]]
+name = "and gives it back: A4, level 10"
+setup = [{ service = 0x8A, regs = { rr0 = 0x0300, r4 = 0x3C, rr2 = 0x7F80 } }, { service = 0x8C, regs = { rr0 = 0x0300, r4 = 0x3E, rr2 = 0x6027 } }]
+regs = { rr0 = 0x0300 }
+frames_before = 6
+expect = { r2 = 0x01, r3 = 0 }
+expect_carry = false
+expect_io = { "42" = 0x0A, "46" = 0x01, "47" = 0x63 }
+
+[[case]]
+name = "a sample playing (00A8 bit 0): SGC is left alone, the music keeps time"
+setup = [{ service = 0x8A, regs = { rr0 = 0x0300, r4 = 0x3C, rr2 = 0x7F80 } }]
+regs = { rr0 = 0x0300 }
+frames_before = 4
+expect = { r2 = 0x01, r3 = 0 }
+expect_carry = false
+expect_io = { "40" = 0x88, "42" = 0x0A, "44" = 0x0A }
+ram = { "00A8" = [0x01], "0040" = [0x88] }

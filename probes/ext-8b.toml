@@ -1,0 +1,87 @@
+service = 0x8B
+note = "Mixer control (docs/extensions.md): r2 = 0 stop, 1 pause, 2 resume, 3 volume r3. The tune is probe.s's (mixer-tune.txt: level 10 on both voices at first); 8A's block is at 0300. Stop puts back 0169, the generators' levels and periods, the wave RAM and SGC that 8A saved, sets 016A-016B to 0000 and leaves the hook (its address is not checked here: 0169 bit 0 and the silent generators show it is gone)"
+watch = ["0169-016B"]
+watch_io = ["40-4D", "60-6F"]
+
+[[case]]
+name = "not running: nothing happens"
+regs = { rr0 = 0x0300, r2 = 0 }
+expect = {}
+expect_carry = false
+expect_ram = {}
+
+[[case]]
+name = "stop puts back what 8A saved"
+setup = [{ service = 0x8A, regs = { rr0 = 0x0300, r4 = 0x3C, rr2 = 0x7F80 }, ram = { "0169" = [0x10], "0040" = [0x81], "0042" = [0x07, 0x00, 0x06], "0046" = [0x12, 0x34, 0x56, 0x78], "004A" = [0x05, 0x00, 0x9A, 0xBC], "0060" = [0x01, 0x23, 0x45, 0x67, 0x89, 0xAB, 0xCD, 0xEF, 0xFE, 0xDC, 0xBA, 0x98, 0x76, 0x54, 0x32, 0x10] } }]
+regs = { rr0 = 0x0300, r2 = 0 }
+frames_before = 5
+expect = {}
+expect_carry = false
+expect_ram = { "0169" = [0x10, 0x00] }
+expect_io = { "40" = 0x81, "42" = 0x07, "43" = 0x00, "44" = 0x06, "46" = 0x12, "47" = 0x34, "48" = 0x56, "49" = 0x78, "4A" = 0x05, "4C" = 0x9A, "4D" = 0xBC, "60" = 0x01, "61" = 0x23, "6E" = 0x32, "6F" = 0x10 }
+
+[[case]]
+name = "stop with the tune and an effect playing: silent"
+setup = [{ service = 0x8A, regs = { rr0 = 0x0300, r4 = 0x3C, rr2 = 0x7F80 } }, { service = 0x8C, regs = { rr0 = 0x0300, r4 = 0x3E, rr2 = 0x6019 } }]
+regs = { rr0 = 0x0300, r2 = 0 }
+frames_before = 1
+expect = {}
+expect_carry = false
+expect_io = { "40" = 0x00, "42" = 0, "44" = 0, "4A" = 0 }
+
+[[case]]
+name = "pause: the generators go quiet"
+setup = [{ service = 0x8A, regs = { rr0 = 0x0300, r4 = 0x3C, rr2 = 0x7F80 } }]
+regs = { rr0 = 0x0300, r2 = 1 }
+frames_before = 3
+frames_after = 3
+expect = {}
+expect_carry = false
+expect_io = { "40" = 0x83, "42" = 0, "44" = 0 }
+
+[[case]]
+name = "resume: they sound again"
+setup = [{ service = 0x8A, regs = { rr0 = 0x0300, r4 = 0x3C, rr2 = 0x7F80 } }, { service = 0x8B, regs = { rr0 = 0x0300, r2 = 1 } }]
+regs = { rr0 = 0x0300, r2 = 2 }
+frames_before = 3
+frames_after = 3
+expect = {}
+expect_carry = false
+expect_io = { "42" = 10, "44" = 10 }
+
+[[case]]
+name = "volume 8: half the level"
+setup = [{ service = 0x8A, regs = { rr0 = 0x0300, r4 = 0x3C, rr2 = 0x7F80 } }]
+regs = { rr0 = 0x0300, r2 = 3, r3 = 8 }
+frames_after = 3
+expect = {}
+expect_carry = false
+expect_io = { "42" = 5, "44" = 5 }
+
+[[case]]
+name = "volume 0: silent"
+setup = [{ service = 0x8A, regs = { rr0 = 0x0300, r4 = 0x3C, rr2 = 0x7F80 } }]
+regs = { rr0 = 0x0300, r2 = 3, r3 = 0 }
+frames_after = 3
+expect = {}
+expect_carry = false
+expect_io = { "42" = 0, "44" = 0 }
+
+[[case]]
+name = "volume above 16 counts as 16"
+setup = [{ service = 0x8A, regs = { rr0 = 0x0300, r4 = 0x3C, rr2 = 0x7F80 } }]
+regs = { rr0 = 0x0300, r2 = 3, r3 = 200 }
+frames_after = 3
+expect = {}
+expect_carry = false
+expect_io = { "42" = 10, "44" = 10 }
+
+[[case]]
+name = "stop leaves a channel 0 sequence that ran at 8A stopped (its address was the block)"
+setup = [{ service = 0x8A, regs = { rr0 = 0x0300, r4 = 0 }, ram = { "0169" = [0x09], "0040" = [0x81] } }]
+regs = { rr0 = 0x0300, r2 = 0 }
+frames_before = 5
+expect = {}
+expect_carry = false
+expect_ram = { "0169" = [0x00, 0x00] }
+expect_io = { "40" = 0x80 }

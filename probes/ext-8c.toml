@@ -1,0 +1,51 @@
+service = 0x8C
+note = "Play effect (docs/extensions.md): carry set if refused. The effect tables are probe.s's (bank 3E); the block is at 0300, the effects' records at 0351 + 5 x the channel, the priority at +4"
+watch = ["035A-035A"]
+[[case]]
+name = "no mixer running: refused"
+regs = { rr0 = 0x0300, r4 = 0x3E, rr2 = 0x6000 }
+expect = {}
+expect_carry = true
+expect_ram = {}
+[[case]]
+name = "idle channel 1: accepted, priority 5 kept in the record"
+setup = [{ service = 0x8A, regs = { rr0 = 0x0300, r4 = 0 } }]
+regs = { rr0 = 0x0300, r4 = 0x3E, rr2 = 0x6000 }
+expect = {}
+expect_carry = false
+expect_ram = { "035A" = [0x05] }
+[[case]]
+name = "a lower priority on a busy channel: refused"
+setup = [{ service = 0x8A, regs = { rr0 = 0x0300, r4 = 0 } }, { service = 0x8C, regs = { rr0 = 0x0300, r4 = 0x3E, rr2 = 0x6000 } }]
+regs = { rr0 = 0x0300, r4 = 0x3E, rr2 = 0x600B }
+expect = {}
+expect_carry = true
+expect_ram = {}
+[[case]]
+name = "the same priority gives way"
+setup = [{ service = 0x8A, regs = { rr0 = 0x0300, r4 = 0 } }, { service = 0x8C, regs = { rr0 = 0x0300, r4 = 0x3E, rr2 = 0x6000 } }]
+regs = { rr0 = 0x0300, r4 = 0x3E, rr2 = 0x6012 }
+expect = {}
+expect_carry = false
+expect_ram = {}
+[[case]]
+name = "a higher priority replaces it"
+setup = [{ service = 0x8A, regs = { rr0 = 0x0300, r4 = 0 } }, { service = 0x8C, regs = { rr0 = 0x0300, r4 = 0x3E, rr2 = 0x6000 } }]
+regs = { rr0 = 0x0300, r4 = 0x3E, rr2 = 0x6020 }
+expect = {}
+expect_carry = false
+expect_ram = { "035A" = [0x09] }
+[[case]]
+name = "noise on channel 2: accepted"
+setup = [{ service = 0x8A, regs = { rr0 = 0x0300, r4 = 0 } }]
+regs = { rr0 = 0x0300, r4 = 0x3E, rr2 = 0x6019 }
+expect = {}
+expect_carry = false
+expect_ram = {}
+[[case]]
+name = "channel 3 does not exist: refused"
+setup = [{ service = 0x8A, regs = { rr0 = 0x0300, r4 = 0 } }]
+regs = { rr0 = 0x0300, r4 = 0x3E, rr2 = 0x602E }
+expect = {}
+expect_carry = true
+expect_ram = {}

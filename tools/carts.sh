@@ -33,6 +33,16 @@ cp out/bios/open-internal.bin out/bios/open-kernel.bin "$dir/"
 for c in "$roms"/*.tgc; do
   ln "$c" "$dir/$(basename "$c")" 2>/dev/null || cp "$c" "$dir/"
 done
+# Test carts of our own (tests/homebrew/*.s), assembled with the studio's gcs into the same folder
+# for the scenarios that name them (`cart = "textwin.tgc"`). Skipped if gcs has not been built,
+# and for smoke, which runs the commercial carts only.
+gcs="$here/../Game.com development tooling/target/release/gcs"
+[ -x "$gcs" ] || gcs="$gcs.exe"
+if [ -x "$gcs" ] && [ "${1:-smoke}" != smoke ]; then
+  for src in tests/homebrew/*.s; do
+    [ -f "$src" ] && "$gcs" asm "$src" -o "$dir/$(basename "$src" .s).tgc" >/dev/null
+  done
+fi
 cli() { bash "$emu/tools/agent-cli.sh" --roms "$here/$dir" "$@"; }
 cmd="${1:-smoke}"
 shift || true

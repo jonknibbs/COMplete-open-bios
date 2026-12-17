@@ -1,0 +1,11 @@
+description = "Text window: B while a page waits skips the rest of the text (92 returns carry set: A1 is printed after 94)."
+cart = "textwin.tgc"
+press = ["300:a:5", "700:b:3"]
+
+[[check]]
+frame = 680  # page 1
+hash = "BFFDB447"
+
+[[check]]
+frame = 760  # skipped: A1 printed, window B open and typing
+hash = "D5E21F7F"

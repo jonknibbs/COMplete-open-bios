@@ -1,7 +1,7 @@
 ; The open BIOS's own services, 85 and up (docs/extensions.md). Stateless: no RAM.
 
-EXT_VERSION = $01
-EXT_LAST = $89
+EXT_VERSION = $02
+EXT_LAST = $94
 
 ; 85: identify. r0 = "O", r1 = "B", r2 = version, r3 = the last extension service.
 svc_identify:

@@ -92,6 +92,7 @@ pub fn bios() -> Result<Images, String> {
             .map_err(|e| format!("assets/voice.pcm: {e}")),
         "music-data.s" => crate::music::load(&root().join("assets").join("music"))
             .map(|tunes| crate::music::source(&tunes).into_bytes()),
+        "mixer-periods.s" => Ok(crate::music::periods_source().into_bytes()),
         "art-sheet-0.bin" => crate::art::sheet05().map(|s| s[..0x2000].to_vec()),
         "art-sheet-1.bin" => crate::art::sheet05().map(|s| s[0x2000..].to_vec()),
         "font-sheet-0.bin" => crate::font::sheet().map(|s| s[..0x2000].to_vec()),
@@ -169,6 +170,10 @@ pub fn probe_cart() -> Result<Probe, String> {
     let load = |name: &str| {
         match name {
             "pattern.bin" => Ok(pattern()),
+            "mixer-tune.bin" => std::fs::read_to_string(dir.join("mixer-tune.txt"))
+                .map_err(|e| format!("probes/mixer-tune.txt: {e}"))
+                .and_then(|t| crate::music::parse("probes/mixer-tune.txt", &t))
+                .and_then(|t| crate::music::binary(&t)),
             n if n.starts_with("rle_") => rle_stream(n.trim_start_matches("rle_").trim_end_matches(".bin")),
             _ => loader(&dir)(name),
         }

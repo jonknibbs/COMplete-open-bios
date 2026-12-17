@@ -21,6 +21,7 @@
         .db (0 - hi(ent_svc_uart_receive)) & $FF
         .include "gate.s"       ; 20F1, 2142, 22FA, then the dispatcher
         .include "musicstub.s"  ; the menu music's hook and entries, in the gap before the table
+        .include "mixerstub.s"  ; the mixer's tick hook
 
         .include "table.s"      ; 2500-2613
         .include "events.s"
@@ -95,6 +96,26 @@
         .bank MUSIC_BANK        ; the menu music, at MMU3 (musicstub.s)
         .org $6000
         .include "music.s"
+
+        .bank MIXER_BANK        ; the mixer for games, at MMU4 (mixerstub.s)
+        .org $8000
+        .include "mixer.s"
+
+        .bank SPRITE_BANK       ; the extension services 8A and up: their gate, the mixer's trampolines and the sprites
+        .org $4000
+        .include "sprites.s"
+        .include "textwin.s"    ; the text window 91-94
+        .if $ > $6000
+        .error "bank SPRITE_BANK overflows 6000"
+        .endif
+
+        .bank TEXTWIN_BANK      ; the text window's read of text in 4000-5FFF, at MMU3 (textwin.s, tw_fetch)
+        .org $6000
+tw_fetch_a:
+        mov MMU2, r11
+        mov r0, (rr12)+
+        mov MMU2, #SPRITE_BANK
+        ret
 
         .bank VOICE_BANK        ; its voice, a sample played from offset 0 (the header's address
         .org $6000              ;   is VOICE_BANK * 2000 in intro.s)

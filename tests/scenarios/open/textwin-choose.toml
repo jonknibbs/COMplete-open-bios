@@ -1,0 +1,16 @@
+description = "Text window: 93 lists six choices in a four-row window starting on the second; Down moves the cursor and scrolls the list; A picks (C4- printed); the second list starts on the first and B cancels it (the start index, carry set: C0X printed)."
+cart = "textwin.tgc"
+press = ["300:a:5", "700:b:3", "790:b:3", "1000:down:3:20:4", "1200:a:3", "1400:b:3"]
+
+[[check]]
+frame = 960  # the list, on the second
+hash = "9C033BD4"
+
+[[check]]
+frame = 1100  # after four Downs: scrolled, on the sixth
+hash = "86EDE369"
+
+[[check]]
+frame = 1500  # both answers printed; the window, cursor and colours as the cart had them
+ram = ["0082=00", "0083=00", "0084=C8", "0085=A0", "0080=04", "0081=04", "009C=C0"]
+hash = "ADE096A5"

@@ -1,0 +1,45 @@
+service = 0x8A
+note = "Mixer start (docs/extensions.md): the block's address goes to 016A-016B, 0169 bit 0 is set (the hook), the tune's tempo, volume, phase and envelope pointer are in the block; every register is kept, carry clear. The tune is probe.s's, across a bank boundary"
+watch = ["0169-016B", "0330-0337"]
+watch_io = ["40-4D"]
+[[case]]
+name = "tune"
+regs = { rr0 = 0x0300, r4 = 0x3C, rr2 = 0x7F80 }
+expect = {}
+expect_carry = false
+expect_ram = { "0169" = [0x01, 0x03], "0330" = [0x02, 0x10], "0333" = [0x01, 0x14, 0x3C, 0x7F, 0x80] }
+[[case]]
+name = "effects only"
+regs = { rr0 = 0x0300, r4 = 0 }
+expect = {}
+expect_carry = false
+expect_ram = { "0169" = [0x01, 0x03], "0331" = [0x10] }
+[[case]]
+name = "a second start without a tune: the music goes quiet, what the first saved is kept"
+setup = [{ service = 0x8A, regs = { rr0 = 0x0300, r4 = 0x3C, rr2 = 0x7F80 }, ram = { "0169" = [0x10] } }]
+regs = { rr0 = 0x0300, r4 = 0 }
+frames_before = 3
+frames_after = 3
+expect = {}
+expect_carry = false
+expect_io = { "42" = 0, "44" = 0 }
+[[case]]
+name = "a second start with a tune begins it again (the block is the first call's)"
+setup = [{ service = 0x8A, regs = { rr0 = 0x0300, r4 = 0 } }]
+regs = { rr0 = 0x0300, r4 = 0x3C, rr2 = 0x7F80 }
+frames_after = 3
+expect = {}
+expect_carry = false
+expect_io = { "42" = 10, "44" = 10, "47" = 0x63 }
+[[case]]
+name = "a tune below 6000 is refused: carry set, nothing changed"
+regs = { rr0 = 0x0300, r4 = 0x3C, rr2 = 0x5F80 }
+expect = {}
+expect_carry = true
+expect_ram = {}
+[[case]]
+name = "a tune at 8000 or above is refused"
+regs = { rr0 = 0x0300, r4 = 0x3C, rr2 = 0x8000 }
+expect = {}
+expect_carry = true
+expect_ram = {}

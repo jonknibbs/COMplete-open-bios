@@ -1,0 +1,11 @@
+service = 0x94
+note = "The open BIOS's text window, 94 close (docs/extensions.md; bios/textwin.s): puts back the text window, cursor and colours 91 saved in the block (+6 to +12). The block's other bytes and the screen are left. Not a console behaviour, so checked by obios check, not recorded"
+watch = ["0080-0085", "009C", "0300-030F"]
+vram = "ignore"
+
+[[case]]
+name = "put back"
+regs = { rr0 = 0x0300 }
+ram = { "0300" = [20, 30, 100, 60, 0x01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "0306" = [0x00, 0x00, 0xC8, 0xA0, 0x03, 0x04, 0xC0, 0x0C, 0x07, 0x05], "0080" = [0, 0], "0082" = [22, 32, 96, 56], "009C" = [0x41] }
+expect_ram = { "0080" = [0x03, 0x04, 0x00, 0x00, 0xC8, 0xA0], "009C" = [0xC0] }
+expect_carry = false

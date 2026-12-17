@@ -12,6 +12,8 @@
 //!                               expectations written in them; exit 1 on a difference
 //!   obios cold [CASE...]        power on with extended RAM prepared and keys pressed (cold.rs;
 //!                               tests/cold.toml); exit 1 on a difference
+//!   obios music FILE -o OUT.bin  compile a score (assets/music/README.md) into the binary a game
+//!                               includes for the mixer, services 8A-8D (music.rs `binary`)
 //!   obios framediff REF OTHER   where two frame dumps part (framediff.rs; tools/noise-floor.sh)
 //!   obios saves get|put FILE --port DEV
 //!                               Saved games over the link, the PC's end (saves.rs)
@@ -49,9 +51,10 @@ fn main() -> ExitCode {
         Some("cold") => cold::cmd_cold(&args[1..]),
         Some("cycles") => cmd_cycles(&args[1..]),
         Some("port") => port::cmd_port(&args[1..]),
+        Some("music") => cmd_music(&args[1..]).map(|()| true),
         Some("framediff") => framediff::cmd_framediff(&args[1..]),
         Some("saves") => saves::cmd_saves(&args[1..]),
-        _ => Err("usage: obios build | record [PROBE...] | conform [--cycles PCT] [PROBE...] | check [PROBE...] | cold [CASE...] | cycles [--over PCT] [PROBE...] | port [--write] [SCENARIO...] | show PROBE | framediff REF OTHER [--from N] [--shift D] [--exact] [--skip K] | saves get|put FILE --port DEV | saves test".into()),
+        _ => Err("usage: obios build | record [PROBE...] | conform [--cycles PCT] [PROBE...] | check [PROBE...] | cold [CASE...] | cycles [--over PCT] [PROBE...] | port [--write] [SCENARIO...] | music FILE -o OUT.bin | show PROBE | framediff REF OTHER [--from N] [--shift D] [--exact] [--skip K] | saves get|put FILE --port DEV | saves test".into()),
     };
     match result {
         Ok(true) => ExitCode::SUCCESS,
@@ -82,6 +85,20 @@ fn cmd_build() -> Result<(), String> {
     w("bios.sym", sym.as_bytes())?;
     let used = img.kernel.iter().filter(|&&b| b != 0xFF).count();
     println!("built {} (kernel: about {used} bytes used)", dir.display());
+    Ok(())
+}
+
+/// `obios music FILE -o OUT.bin`: a score into the mixer's tune binary.
+fn cmd_music(args: &[String]) -> Result<(), String> {
+    let usage = "usage: obios music FILE -o OUT.bin";
+    let (file, out) = match args {
+        [file, flag, out] if flag == "-o" => (file, out),
+        _ => return Err(usage.into()),
+    };
+    let text = std::fs::read_to_string(file).map_err(|e| format!("{file}: {e}"))?;
+    let bin = music::binary(&music::parse(file, &text)?)?;
+    std::fs::write(out, &bin).map_err(|e| format!("{out}: {e}"))?;
+    println!("wrote {out} ({} bytes)", bin.len());
     Ok(())
 }
 

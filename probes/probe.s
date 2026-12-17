@@ -127,3 +127,28 @@ long_sample:
         .bank $3B
         .org $6000
         .incbin "rle_long320.bin"       ; C0 lo hi v, 320 bytes each (high byte 1)
+
+; The mixer probes (ext-8a ... ext-8d, services 8A-8D): a tune from probes/mixer-tune.txt, put
+; 128 bytes before the end of bank $3C so that it runs on into bank $3D (the mixer reads across the
+; bank boundary), and effects in bank $3E. An effect is: channel, priority, then steps of ticks,
+; period (word) and level, ended by a step of 00 ticks.
+        .bank $3C
+        .org $7F80
+mixer_tune:
+        .incbin "mixer-tune.bin"
+        .bank $3E
+        .org $6000
+fx_tone:                        ; channel 1, priority 5: 10 ticks at period 0100 level 20, then 10 at 0200 level 15
+        .db 1, 5, 10, $01, $00, 20, 10, $02, $00, 15, 0
+fx_low:                         ; channel 1, priority 3 (below fx_tone's)
+        .db 1, 3, 4, $03, $00, 31, 0
+fx_equal:                       ; channel 1, priority 5 (as fx_tone's)
+        .db 1, 5, 4, $03, $00, 31, 0
+fx_noise:                       ; channel 2, priority 3: 6 ticks at period 0040 level 12
+        .db 2, 3, 6, $00, $40, 12, 0
+fx_high:                        ; channel 1, priority 9 (above fx_tone's)
+        .db 1, 9, 4, $03, $00, 31, 0
+fx_voice0:                      ; channel 0, priority 1: 8 ticks at period 0080 level 25
+        .db 0, 1, 8, $00, $80, 25, 0
+fx_bad:                         ; channel 3: there is none
+        .db 3, 9, 4, $03, $00, 31, 0

@@ -1,0 +1,13 @@
+# The tune the mixer probes (ext-8a ... ext-8d) play: a tempo of 20 ticks (100 ms) to a sixteenth,
+# one bar of 8 sixteenths (0.8 s). Voice 0 plays A4 for half the bar and rests; voice 1 holds C4.
+# One instrument at level 10 with a flat envelope, so the generator level is 10 while a note sounds
+# (and, scaled by the mixer's volume v of 16, 10 x v / 16).
+name Test
+tempo 20
+bar 8
+wave w 1 0.5
+instrument 0 k level 10 step 40 env 16
+voice 0 wave w
+| A4:4 r:4
+voice 1 wave w
+| C4:8
