@@ -10,12 +10,25 @@
 #                                                 two folders run at once, so --jobs N is per folder
 #   tools/carts.sh run CART [gc-cli run args...]  one cart (a name fragment), under our images
 #
-# Builds the images (not with CARTS_BUILT=1, when the caller just has), then makes out/roms-PID/ (one per run, so runs can overlap; removed at the
-# end): our two images and links to the carts in the emulator's ROM folder (never the
-# console's BIOS dumps). gc-cli finds BIOS images by size,
-# so pointing --roms at that folder runs every cart under ours. Run from anywhere.
+#   INTERNAL_IMAGE=FILE tools/carts.sh ...        the same with FILE as the internal BIOS beside
+#                                                 our kernel (docs/hardware-plan.md step 1); not
+#                                                 with --bless, which writes our own baselines
+#
+# Builds the images (not with CARTS_BUILT=1, when the caller just has), then makes out/roms-PID/
+# (one per run, so runs can overlap; removed at the end): our two images (or INTERNAL_IMAGE and our
+# kernel) and links to the carts in the emulator's ROM folder (never the console's kernel dump).
+# gc-cli finds BIOS images by size, so pointing --roms at that folder runs every cart under them.
+# Run from anywhere.
 set -eu
 here="$(cd "$(dirname "$0")/.." && pwd)"
+if [ -n "${INTERNAL_IMAGE:-}" ]; then
+  [ -f "$INTERNAL_IMAGE" ] || { echo "carts.sh: INTERNAL_IMAGE: no such file: $INTERNAL_IMAGE" >&2; exit 2; }
+  INTERNAL_IMAGE="$(cd "$(dirname "$INTERNAL_IMAGE")" && pwd)/$(basename "$INTERNAL_IMAGE")"
+  [ "$(wc -c <"$INTERNAL_IMAGE")" -eq 4096 ] || { echo "carts.sh: INTERNAL_IMAGE is not 4 KiB" >&2; exit 2; }
+  for a in "$@"; do
+    [ "$a" != "--bless" ] || { echo "carts.sh: --bless with INTERNAL_IMAGE would write our baselines from another internal BIOS" >&2; exit 2; }
+  done
+fi
 emu="$here/../Game.com Recomp/emulator"
 roms="${GC_ROM_DIR:-$here/../Game.com Recomp/Roms}"
 cd "$here"
@@ -29,7 +42,15 @@ dir="out/roms-$$"
 rm -rf "$dir"
 mkdir -p "$dir"
 trap 'rm -rf "$here/$dir"' EXIT
-cp out/bios/open-internal.bin out/bios/open-kernel.bin "$dir/"
+# INTERNAL_IMAGE=FILE runs our kernel with that internal BIOS instead of ours: the pairing a console
+# with only its kernel chip replaced would have (docs/hardware-plan.md, step 1). The file is run as
+# a black box and copied only into this run's folder, which is removed at the end.
+if [ -n "${INTERNAL_IMAGE:-}" ]; then
+  cp "$INTERNAL_IMAGE" "$dir/internal.bin"
+  cp out/bios/open-kernel.bin "$dir/"
+else
+  cp out/bios/open-internal.bin out/bios/open-kernel.bin "$dir/"
+fi
 for c in "$roms"/*.tgc; do
   ln "$c" "$dir/$(basename "$c")" 2>/dev/null || cp "$c" "$dir/"
 done

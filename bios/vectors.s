@@ -27,13 +27,13 @@ k_start:
         jmp boot
 
 ; Timer1: the handler runs on register bank 38 with the bank in 00A6 at MMU2, and ends with
-; `jmp 2142`, which puts MMU2 (kept in that bank's r14) and PS0 (kept in 00A4) back.
+; `jmp 2142`, which puts MMU2 (kept in that bank's r14) and PS0 (kept in 00A4) back. Its cost with
+; the internal ROM's jump to 2045 is spec 6's per-interrupt cost (the sample player's 87).
 irq_timer1:
         mov SAVED_PS0, PS0
         mov PS0, #TICK_PS0
         mov r14, MMU2
         mov MMU2, BANK_TIMER1
-        nops 3
         jmp @VEC_TIMER1
 
 ; The other routed sources: call the handler with its bank at MMU2, then put MMU2 back.

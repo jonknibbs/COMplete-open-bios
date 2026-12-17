@@ -79,7 +79,9 @@ fill0:  clr r0
 
 ; The reformat takes the console about 154,000 cycles (spec 1.7), so its power-on init comes
 ; about 183,500 cycles after reset (spec 2.3). Ours runs shorter (about 146,000 cycles to the init); the rest is waited out.
-STORE_WAIT = 37600
+; The internal ROM enters the kernel 484 cycles after reset (internal.s, as the console's does), which
+; this counts in: it was 37,600 when ours entered at 52.
+STORE_WAIT = 37168
 store_stall:
         stall STORE_WAIT
         ret

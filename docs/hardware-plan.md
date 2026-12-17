@@ -45,6 +45,30 @@ Done when: the menu comes up and the smoke run (`tools/carts.sh smoke` with that
 the open BIOS's baseline. Any difference is something our own internal image does that the
 console's doesn't, and it must be fixed in the kernel before any chip is burned.
 
+**Done (2026-12-17, with the user's go-ahead).** `INTERNAL_IMAGE=FILE tools/carts.sh ...` runs
+our kernel with another internal BIOS; the file is copied only into the run's own folder, which
+is removed at the end. With the console's internal BIOS our kernel boots, the menu comes up and
+every cart launches. Two timing differences showed up, both in what our internal image did, and
+were measured from outside (a breakpoint at the kernel's entry points, the console's code never
+traced):
+
+- The console's internal BIOS enters the kernel at `2054` 484 cycles after reset; ours took 52.
+- Its Timer1 interrupt reaches the kernel's handler 6 cycles later than a vector straight to the
+  entry point does: the cost of one jump. With a jump stub for every source in ours, the UART's
+  first interrupt (the Terminal dialling the emulator's modem) reaches our handler on the same
+  cycle under both, and the clock's every second gives the same smoke rows, so the console's
+  routes those through one too. The others (Timer0, PIO, External, LCD, WDT, NMI) take no
+  interrupts in these runs and are assumed to match.
+
+Our internal image now does both (`bios/internal.s`), and the kernel pads that had absorbed the
+old shortcuts came out or down: Timer1's 6-cycle pad (`bios/vectors.s`, which stood in for the
+jump) and the reformat's wait (`STORE_WAIT`, by 432). With that, the two pairings run cycle for
+cycle the same, and the smoke run gives the same rows under either internal BIOS. So the
+emulator's usual pairing is now the hardware's, and every timing measurement made with it holds
+for a console with only its kernel chip replaced. One consequence: the console's recorded `3d`
+costs include its jump, so our UART-enable path is about 46 cycles slower than the console's
+(the probe's cases that enable the UART), not the 40 it seemed with our old straight vectors.
+
 ### 2. On one console (a screwdriver and a camera)
 
 Open a console (a spare, ideally: the work below risks it) and record:
