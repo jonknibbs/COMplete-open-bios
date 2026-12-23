@@ -451,6 +451,9 @@ how far each game's play drifts from the original's against the original's own n
 (section 8). [`conformance.md`](conformance.md) explains the tools in full.
 
 `tools/screenshots.sh` and `tools/video.sh` regenerate this guide's pictures and video.
+`python tools/social-preview.py` redraws the repository's GitHub social preview,
+`docs/images/social-preview.png`, from the menu screenshot and the BIOS's font; upload it
+under the repository's Settings > General > Social preview.
 
 ### Writing a game for the open BIOS
 
