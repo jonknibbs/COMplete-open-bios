@@ -50,6 +50,7 @@ High scores (with online scores), Clock and a hardware test screen are in the gu
 | [`docs/conformance.md`](docs/conformance.md) | Testing: the conformance probes, the extension checks and running carts under the open BIOS |
 | [`docs/hardware-plan.md`](docs/hardware-plan.md) | What running the open BIOS on a real console would take: which chip to replace, with what, and the steps |
 | [`docs/provenance.md`](docs/provenance.md) | The clean-room log: one line per session that changed the BIOS or the spec |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | How to contribute or report a cart that doesn't work, and what we can't accept |
 | [`CLAUDE.md`](CLAUDE.md) | The clean-room rules every session here follows |
 
 ## Building
@@ -110,7 +111,19 @@ Related projects:
   whose Play runs its release images. The studio's small open BIOS (studio carts only) stays
   for the studio's emulator tests and `gcs bios`.
 
-Game.com and Tiger are trademarks of their owners. This project is not affiliated with them.
+## Trademarks and what the image contains
+
+Game.com and Tiger are trademarks of their owners, used here only to say which console this
+BIOS runs on. This project is not affiliated with, endorsed by or connected to them. It contains
+no code, data, art, fonts or sounds from the console's BIOS, and no games.
+
+The images hold two values from the console's own formats, which compatibility needs:
+
+- The cartridge header mark `TigerDMGC`. The BIOS looks for it in each cart's header to find the
+  carts ([`bios/carts.s`](bios/carts.s), spec 2.1) and never shows it.
+- The battery memory's format mark, four bytes `AA` at `F3FC-F3FF`. The BIOS checks it at a cold
+  start and writes it when it formats the memory ([`bios/store.s`](bios/store.s), spec 1.7),
+  so saves made under the console's BIOS stay readable.
 
 ## Licence
 

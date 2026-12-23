@@ -4,14 +4,27 @@
 # (tools/test.sh).
 #
 # obios depends on the studio's assembler and cart packer (gc-asm, gc-pack), from its public
-# repo, fetched by Cargo like the emulator core.
+# repo, fetched by Cargo like the emulator core. The weekly run catches a change there (or in
+# the Rust toolchain) that breaks our build while nothing here changes.
+#
+# Docs-only changes skip this workflow: the build reads nothing under docs/ or from a .md file.
+# guard.yml still runs on them.
 name: ci
 
 on:
   push:
     branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
   pull_request:
+    paths-ignore: ['**.md', 'docs/**']
+  schedule:
+    - cron: '0 9 * * 1'   # Mondays 09:00 UTC
   workflow_dispatch:
+
+# A newer push to the same branch or pull request cancels the older run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
