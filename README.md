@@ -73,9 +73,11 @@ use `bash tools/carts.sh` (see [`docs/conformance.md`](docs/conformance.md#carts
 
 Related projects:
 
-- [COMplete](https://github.com/jonknibbs/COMplete), the emulator it is tested in.
+- [COMplete](https://github.com/jonknibbs/COMplete), the emulator it is tested in, whose
+  `demo/` ships its release images.
 - [gamecom-studio](https://github.com/jonknibbs/gamecom-studio), whose assembler builds it and
-  whose small open BIOS (studio carts only) it will replace.
+  whose Play runs its release images. The studio's small open BIOS (studio carts only) stays
+  for the studio's emulator tests and `gcs bios`.
 
 Game.com and Tiger are trademarks of their owners. This project is not affiliated with them.
 
