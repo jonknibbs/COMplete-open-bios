@@ -2,6 +2,8 @@ The COMplete BIOS is an open replacement for the Game.com's built-in software, w
 scratch under the MIT licence. It runs the original cartridges, as well as homebrew games, and
 needs no dumps of the console's own BIOS. It contains no code, art or sound from the original.
 
+It has been tested only in emulators, never on a real console.
+
 ## Files
 
 | File | Size | What it is |

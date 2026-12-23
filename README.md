@@ -7,6 +7,10 @@ and contains no Tiger code, art or sound.
 Status: the full BIOS is built through the plan's phase 8, on `main`. Some items are still
 open; see [`docs/plan.md`](docs/plan.md).
 
+It has been tested only in emulators, never on a real console. Everything here about running
+cartridges means running them in an emulator; [`docs/hardware-plan.md`](docs/hardware-plan.md)
+says what trying it on a real console would take.
+
 ## Docs
 
 | Doc | What it holds |
