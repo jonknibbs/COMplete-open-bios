@@ -720,8 +720,8 @@ run of our kernel with the console's internal BIOS.
 | Repo | Holds |
 |---|---|
 | **This one** (`Game.com open BIOS`) | The plan, `bios-spec.md`, the provenance log, the probe carts, the `conform` tool and its cleaned results, and the full BIOS source and assets as it is built. No Tiger material |
-| Emulator (COMplete) | `bios-map.md`, the spec room's notes. Its `demo/` holds the release images (v1.3.1, COMplete PR #52, merged 2026-12-23) |
-| Studio (`gc-complete-studio`) | `gc-asm`, which builds the small open BIOS (`bios/bios.s`), still used by its emulator tests and `gcs bios`. Its Play runs the release images (v1.3.1, studio PR #17, merged 2026-12-23) |
+| Emulator (COMplete) | `bios-map.md`, the spec room's notes. Its `demo/` holds the release images (v1.3.2: first v1.3.1 in COMplete PR #52, then v1.3.2 in #53, both merged 2026-12-23) |
+| Studio (`gc-complete-studio`) | `gc-asm`, which builds the small open BIOS (`bios/bios.s`), still used by its emulator tests and `gcs bios`. Its Play runs the release images (v1.3.2: first v1.3.1 in studio PR #17, then v1.3.2 in #18, both merged 2026-12-23) |
 
 The small open BIOS keeps working in the studio while this one grows. Once the full BIOS
 passes phase 6 it replaces it. Decided 2026-12-16 (user):
@@ -743,6 +743,9 @@ passes phase 6 it replaces it. Decided 2026-12-16 (user):
   with A on the menu (the cart starts 604 frames later). The ring demo (PR #51, merged after
   #52) runs on it too: its `link_ring` test presses A on the menu and boots 760 frames before
   the cable goes in.
+- Both moved to v1.3.2 the same day (studio PR #18, COMplete PR #53). It changes only how
+  `00BC` bit 0 reads after a kept store; both start from blank battery RAM, so Play's timing,
+  `open-bios-demo`'s hashes and the ring tests are as with v1.3.1.
 - The small BIOS's source does not move here. The studio keeps it, and gets this BIOS as images
   only. The source here is split into one file per service group under `bios/`
   (`docs/conformance.md`).
