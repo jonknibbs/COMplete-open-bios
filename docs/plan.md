@@ -719,8 +719,8 @@ run of our kernel with the console's internal BIOS.
 | Repo | Holds |
 |---|---|
 | **This one** (`Game.com open BIOS`) | The plan, `bios-spec.md`, the provenance log, the probe carts, the `conform` tool and its cleaned results, and the full BIOS source and assets as it is built. No Tiger material |
-| Emulator (COMplete) | `bios-map.md`, the spec room's notes. Its `demo/` takes the release images (v1.3.1 in review, COMplete PR #52; `main` still holds the small BIOS) |
-| Studio (`gc-complete-studio`) | `gc-asm`, which builds the small open BIOS (`bios/bios.s`), still used by its emulator tests and `gcs bios`. Its Play takes the release images (v1.3.1 in review, studio PR #17) |
+| Emulator (COMplete) | `bios-map.md`, the spec room's notes. Its `demo/` holds the release images (v1.3.1, COMplete PR #52, merged 2026-12-23) |
+| Studio (`gc-complete-studio`) | `gc-asm`, which builds the small open BIOS (`bios/bios.s`), still used by its emulator tests and `gcs bios`. Its Play runs the release images (v1.3.1, studio PR #17, merged 2026-12-23) |
 
 The small open BIOS keeps working in the studio while this one grows. Once the full BIOS
 passes phase 6 it replaces it. Decided 2026-12-16 (user):
@@ -730,18 +730,18 @@ passes phase 6 it replaces it. Decided 2026-12-16 (user):
   `SHA256SUMS`.
 - The studio can't build this BIOS (`obios` needs `gc-asm` from the studio), so its Play vendors
   the release images. It runs the full BIOS with the 8 settings bytes that start slot 1 with the
-  intro off: `FFF0` = `4F 42 01 00 00 00 01 00` (`docs/guide.md`). In review (2026-12-23, studio
-  PR #17, CI green): v1.3.1's files in the studio's `bios/complete/` (with `SHA256SUMS`, `LICENSE`
+  intro off: `FFF0` = `4F 42 01 00 00 00 01 00` (`docs/guide.md`). Done (2026-12-23, studio
+  PR #17): v1.3.1's files in the studio's `bios/complete/` (with `SHA256SUMS`, `LICENSE`
   and `THIRD-PARTY-NOTICES`, which its portable zip ships), the preset written before power-on,
   and Play counting the cart as started at frame 242 (its start screen; the cart's first frame is
   243), pinned by a test. The small BIOS stays for the studio's emulator tests and `gcs bios`.
-- The emulator's `demo/` takes the release images. In review (2026-12-23, COMplete PR #52):
+- The emulator's `demo/` takes the release images. Done (2026-12-23, COMplete PR #52):
   v1.3.1's images with `SHA256SUMS` and `THIRD-PARTY-NOTICES` replace the small BIOS. With no
   preset the BIOS boots to its menu, so `open-bios-demo` taps the demo cart there (the room and
   the walk hash as under the small BIOS), and the main README's contact sheet and GIF were remade
-  with A on the menu (the cart starts 604 frames later). The ring demo PR (#51) is rebased on
-  #52: its `link_ring` test presses A on the menu and boots 760 frames before the cable goes in.
-  Merge #52 first, then #51.
+  with A on the menu (the cart starts 604 frames later). The ring demo (PR #51, merged after
+  #52) runs on it too: its `link_ring` test presses A on the menu and boots 760 frames before
+  the cable goes in.
 - The small BIOS's source does not move here. The studio keeps it, and gets this BIOS as images
   only. The source here is split into one file per service group under `bios/`
   (`docs/conformance.md`).
@@ -771,4 +771,4 @@ passes phase 6 it replaces it. Decided 2026-12-16 (user):
   conform` and `obios check` on every push to `main` and every pull request; no dumps needed.
   Scenarios and smoke need carts and stay local.
 - **Settled 2026-12-16**: the studio's Play switches to the full BIOS (with the start-slot-1
-  preset and the vendored release images, section 7). In review (studio PR #17, 2026-12-23).
+  preset and the vendored release images, section 7). Done (studio PR #17, 2026-12-23).
