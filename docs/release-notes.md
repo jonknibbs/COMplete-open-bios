@@ -16,6 +16,14 @@ Put both `.bin` files where your emulator looks for the BIOS. COMplete tells the
 size, so their names don't matter. To build the same bytes yourself, check out this tag and run
 `cargo run --release -p obios -- build`.
 
+## New in v1.3.2
+
+- **A kept save memory now looks the same to a cartridge as on the original.** When you switch
+  on and choose to keep the saved data (A at the prompt), the BIOS now tells a cartridge that
+  the memory was kept, all the way to the moment it starts. Before, it said the memory had just
+  been cleared once the cartridge started. Nothing else changes: timing and every game's play
+  are exactly as in v1.3.1.
+
 ## New in v1.3.1
 
 - **Ready for a real console's own start-up chip.** On a real console only the main BIOS chip
