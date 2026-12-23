@@ -1,7 +1,9 @@
 # Cold-start tests for `obios cold` (crates/obios/src/cold.rs; spec 1.7, 2.3, 2.5): power on the
 # open BIOS with extended RAM prepared, press keys at chosen frames, and check E000-FFFF and
-# a few registers when the probe cart gets its power-on init and at later frames. The marker
-# byte is 5A. A peek is [mask, value] on the byte at that CPU address (00BC is "BC").
+# a few registers when the probe cart gets its power-on init, at chosen frames, and at chosen
+# calls into the cart (`at_message`: `message` is r2 at its entry, `nth` which call with it; the
+# power-on init is the first 3, a launch init the second, the start message the first 0). The
+# marker byte is 5A. A peek is [mask, value] on the byte at that CPU address (00BC is "BC").
 
 # Blank RAM: the silent reformat, as the console does it (its init comes about 183,500 cycles
 # after reset on blank RAM, spec 2.3).
@@ -330,3 +332,41 @@ ram = { "FFF0" = [0x4F, 0x42, 0x01, 0x00, 0x00, 0x00, 0x01, 0x00] }
 [[case.after]]
 frame = 250
 peek = { "168" = [0xFF, 0x04] }
+
+
+
+# 00BC bit 0 keeps the store check's result through a cart's launch (spec 1.7, 2.4, 2.5): after A
+# keeps a store it is clear at the launch init (the second message 3) and at the start message;
+# nothing in the menu, the start screen or the launch sets it. The intro is off, A on the menu
+# (frame 200) launches slot 1.
+[[case]]
+name = "kept store: 00BC bit 0 stays clear through the launch"
+fill = 0x5A
+ram = { "F3FC" = [0xAA, 0xAA, 0xAA, 0xAA], "E000" = [0xF0, 0x02, 0x11, 0x22, 0x33, 0xF0, 0x00, 0xAA, 0xFF], "FFF0" = [0x4F, 0x42, 0, 0, 0, 0, 0x01, 0x00] }
+keys = [{ frame = 60, button = "a" }, { frame = 200, button = "a" }]
+frames = 600
+[case.at_init]
+peek = { "BC" = [0x01, 0x00] }
+[[case.at_message]]
+message = 0x03
+nth = 2
+peek = { "BC" = [0x01, 0x00] }
+[[case.at_message]]
+message = 0x00
+peek = { "BC" = [0x01, 0x00], "168" = [0xFF, 0x04] }
+
+# The same launch after a silent reformat (blank RAM but the settings): bit 0 set throughout.
+[[case]]
+name = "reformatted store: 00BC bit 0 stays set through the launch"
+ram = { "FFF0" = [0x4F, 0x42, 0, 0, 0, 0, 0x01, 0x00] }
+keys = [{ frame = 200, button = "a" }]
+frames = 600
+[case.at_init]
+peek = { "BC" = [0x01, 0x01] }
+[[case.at_message]]
+message = 0x03
+nth = 2
+peek = { "BC" = [0x01, 0x01] }
+[[case.at_message]]
+message = 0x00
+peek = { "BC" = [0x01, 0x01], "168" = [0xFF, 0x04] }

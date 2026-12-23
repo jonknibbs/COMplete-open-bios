@@ -1,6 +1,6 @@
 //! Cold-start tests (`obios cold`): power on the open BIOS with extended RAM prepared, press
 //! keys at chosen frames, and check `E000-FFFF` and a few registers when the probe cart gets
-//! its power-on init and at later frames. `tests/cold.toml` defines them. The probe cart is
+//! its power-on init, at later frames, and at chosen calls into the cart (`at_message`). `tests/cold.toml` defines them. The probe cart is
 //! the cart: its entry (`4020`) is the power-on init's first call (spec 1.7, 2.3).
 
 use std::collections::BTreeMap;
@@ -56,6 +56,10 @@ struct Case {
     frames: u64,
     #[serde(default)]
     at_init: Option<Expect>,
+    /// Checked when the cart's entry is called with `message` in r2 for the `nth` time (the
+    /// power-on init is the first 3, a launch init the second, the start message the first 0).
+    #[serde(default)]
+    at_message: Vec<Expect>,
     #[serde(default)]
     after: Vec<Expect>,
 }
@@ -92,12 +96,22 @@ fn five() -> u64 {
     5
 }
 
+fn first() -> u32 {
+    1
+}
+
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Expect {
     /// For `after`: the frame (counted as `System::frame`) it is checked at.
     #[serde(default)]
     frame: u64,
+    /// For `at_message` only, and needed there: the message (r2 at the cart's entry) and which
+    /// call with it, from 1.
+    #[serde(default)]
+    message: Option<u8>,
+    #[serde(default = "first")]
+    nth: u32,
     /// Bytes: address (hex) to bytes.
     #[serde(default)]
     ram: BTreeMap<String, Vec<u8>>,
@@ -169,6 +183,12 @@ fn run_case(bios: &Bios, cart: &Probe, restart: u16, c: &Case) -> Result<Vec<Str
     if let Some(e) = c.after.iter().find(|e| e.frame >= c.frames) {
         return Err(format!("{}: an `after` at frame {} is never reached (`frames` = {})", c.name, e.frame, c.frames));
     }
+    if c.at_message.iter().any(|e| e.message.is_none() || e.frame != 0 || e.nth == 0) {
+        return Err(format!("{}: an `at_message` needs `message`, an `nth` from 1, and no `frame`", c.name));
+    }
+    if c.after.iter().any(|e| e.message.is_some() || e.nth != 1) {
+        return Err(format!("{}: `message` and `nth` belong in `at_message`, not `after`", c.name));
+    }
     let mut sys = System::new(bios.clone());
     sys.insert_cart(0, Cart::from_bytes(&cart.rom).map_err(|e| format!("{e:?}"))?);
     {
@@ -199,6 +219,9 @@ fn run_case(bios: &Bios, cart: &Probe, restart: u16, c: &Case) -> Result<Vec<Str
     sys.set_breakpoints(vec![ENTRY, restart]);
     let mut restarted: Option<u64> = None;
     let mut init: Option<(u64, u64)> = None;
+    // Each call into the cart's entry: (message, frame); and how many with each message so far.
+    let mut calls: Vec<(u8, u64)> = Vec::new();
+    let mut reached = vec![false; c.at_message.len()];
     while sys.frame() < c.frames {
         let f = sys.frame();
         for p in c.poke.iter().filter(|p| p.frame == f) {
@@ -222,10 +245,21 @@ fn run_case(bios: &Bios, cart: &Probe, restart: u16, c: &Case) -> Result<Vec<Str
             if pc == restart && restarted.is_none() {
                 restarted = Some(sys.cycles());
             }
-            if pc == ENTRY && in_cart(&sys) && init.is_none() {
-                init = Some((sys.frame(), sys.cycles()));
-                if let Some(e) = &c.at_init {
-                    check(&sys, e, "at the init", &mut out)?;
+            if pc == ENTRY && in_cart(&sys) {
+                if init.is_none() {
+                    init = Some((sys.frame(), sys.cycles()));
+                    if let Some(e) = &c.at_init {
+                        check(&sys, e, "at the init", &mut out)?;
+                    }
+                }
+                let m = sys.cpu().r(2);
+                calls.push((m, sys.frame()));
+                let nth = calls.iter().filter(|(k, _)| *k == m).count() as u32;
+                for (i, e) in c.at_message.iter().enumerate() {
+                    if e.message == Some(m) && e.nth == nth {
+                        reached[i] = true;
+                        check(&sys, e, &format!("at message {m:02X} (call {nth}, frame {})", sys.frame()), &mut out)?;
+                    }
                 }
             }
             sys.step();
@@ -252,6 +286,13 @@ fn run_case(bios: &Bios, cart: &Probe, restart: u16, c: &Case) -> Result<Vec<Str
     }
     if let Some(r) = restarted {
         println!("     {}: tick restart at cycle {r}", c.name);
+    }
+    for (e, _) in c.at_message.iter().zip(&reached).filter(|(_, r)| !**r) {
+        out.push(format!("call {} with message {:02X} never came", e.nth, e.message.unwrap_or(0)));
+    }
+    if !c.at_message.is_empty() {
+        let list: Vec<String> = calls.iter().map(|(m, f)| format!("{m:02X}@{f}")).collect();
+        println!("     {}: messages {}", c.name, list.join(" "));
     }
     match init {
         None => out.push("the power-on init never came".into()),

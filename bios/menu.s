@@ -792,7 +792,8 @@ start_state:
         mov MMU4, #3
         mov r0, #4
         mov INPUT_FLAGS, r0
-        bset SYS_FLAGS2, #0
+        nops 2                  ; 00BC bit 0 stays as the store check left it (spec 1.7); the 4
+                                ;   cycles a bset took, so the launch keeps the console's timing
         clr r0
         mov SYS_FLAGS, r0
         call svc_systimer_restart2

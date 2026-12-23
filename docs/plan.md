@@ -551,9 +551,10 @@ Open items:
   init, as the console's), a keep-or-clear prompt of our own for a valid store (A keeps, B
   clears, nothing else counts), `00BC` bit 0 set only when reformatted, `FC60-FEE1` cleared
   after the init, and our score table (`FEE2-FFE5`) cleared with the reformat (name and
-  settings kept). Tested by `obios cold` (`tests/cold.toml`, 8 cases; part of `tools/test.sh`).
+  settings kept). Tested by `obios cold` (`tests/cold.toml`; part of `tools/test.sh`).
   `BOOT_TICKS`/`BOOT_WAIT` were moved so the power-on tick restart stays at 41.29 million
-  cycles. Open: `00BC` bit 0 at the launch after a kept store (spec section 7).
+  cycles. `00BC` bit 0 keeps the store check's result through a cart's launch (spec 1.7, answered
+  2026-12-23; the start message no longer sets it), checked by two `obios cold` cases.
 - `2F`: a due scan and a tick-posted event in the same tick. The build re-checks the due scan
   with interrupts masked, as noted in spec section 7. The spec room has not confirmed it, for
   the same reason as the power-on reformat.

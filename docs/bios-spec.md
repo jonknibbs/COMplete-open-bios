@@ -396,7 +396,15 @@ wording and look are user-visible and ours to choose; the choice (keep or clear,
 and what each choice writes are what must match.
 
 **`00BC` bit 0** is set when the store was reformatted at this cold start (silently or by B)
-and clear when it was kept. It stays as set until `6E` clears `00BC`. The BIOS's own
+and clear when it was kept. It stays as set until `6E` clears `00BC`: nothing between the
+store check and a cart's launch sets or clears it, whatever the check's outcome (the menu, the
+Cartridge application, its start screen and the launch messages leave it alone). Measured
+black box (2026-12-23) with a store left signed by an earlier run, power-on, A at the prompt
+(frame 60), the Cartridge icon touched at frame 1250 (Lights Out in slot 1): `00BC` reads `00`
+at the launch init (message 3, frame 1266) and `08` at the start message (frame 1504), bit 0
+clear at both and at every frame sampled in between; the store and its signature unchanged.
+With blank RAM (a silent reformat) the same points read bit 0 set (2.4, 2.5). The other bits
+of `00BC` are as in 2.4 and 2.5 in both cases (bit 3 is the clock second's phase). The BIOS's own
 applications use it to clear their battery data (the records, the Solitaire score, the
 Calendar page) at their power-on init. Whether any cart reads it is not known (Questions).
 
@@ -629,7 +637,9 @@ At the start message:
   sequencer"), so the open BIOS loads a waveform of that kind (its own) at power-on.
 - `00BD = 04`: get-event does **not** wait, buttons and touch both scanned, no auto-repeat.
   Carts set their own mode with service `30` (19 carts do).
-- `00BC` bit 0 set (bit 3 toggles every second, 3.4); `00A8 = 00`; the auto-off countdown
+- `00BC` bit 0 as the cold-start store check left it: set after a reformat (blank RAM, as
+  measured here, or B at the prompt), **clear** after a kept store (A at the prompt); the start
+  does not change it (1.7). Bit 3 toggles every second (3.4). `00A8 = 00`; the auto-off countdown
   `012F` running (3.4); system timer 7 running; the event queue **empty** (read and write
   pointers equal, but not reset to `0130`: they are wherever the BIOS's own screens left them,
   and the ring still holds the old entries, mostly `90`, behind them). Carts must not read the
@@ -652,7 +662,7 @@ Measured with Lights Out in slot 1: power-on, the Cartridge icon touched at fram
 | `0168` | `04` | `04` | **`00`** |
 | Bank bytes `00A5-00AB`, `00B2-00B3` | Defaults (`02`; `00B3 = 03`) | Defaults | **All `00`**: the wake clears `0080-00FF` and does not restore them. The default handlers still work, because they live in `2000-3FFF` (1.4) |
 | Vectors `0100-010F`, tick hook `01AC` | Defaults | As the BIOS left them (defaults) | **Kept** from before power-off: a cart that did not put them back on message 2 still owns them |
-| `00BC` / `00BD` / `00A8` | `01` / `00` / `00` | `01` / as the menu left it (observed `24`) / `00` | Cleared at the wake; `00BC` bit 3 then toggles each second / `00` / `00` |
+| `00BC` / `00BD` / `00A8` | `01` / `00` / `00` (bit 0 clear, and bit 3 possibly set, after a kept store: 1.7) | `01` with blank RAM; bit 0 is the store check's result, so `00` (bit 3 aside) after a kept store (1.7) / as the menu left it (observed `24`) / `00` | Cleared at the wake; `00BC` bit 3 then toggles each second / `00` / `00` |
 | Cart RAM `00C0-00FF` | `00` | As the cart left it | **`00`** (cleared at the wake) |
 | Cart RAM `01B0-01E7`, `0208-03BF` | `00` (`0198-03FF` cleared at reset). Just **after** the power-on init returns (before the tick starts) the BIOS writes `01B8-01BB = 00`, `01BC-01BE = 01`, `01BF = 00` (1.6) | As the cart left it (`01BC-01BE = 01` unless the cart changed them) | As it was before power-off (not rewritten at the wake) |
 | Extended RAM `E000-FFFF` | Battery-backed; kept, except as the cold-start store check leaves it (1.7, "The store check at a cold start"): on a reformat, `E000-F3FF` and `FEE2-FEE7` are already rewritten at this message, while `FC60-FEDF` and `FEE0-FEE1` are cleared only after it returns | Same, never touched | Kept: the wake does not repeat the store check |
@@ -3478,12 +3488,12 @@ above and removes them.)
   reset) rather than a `6E` wake, whether the wake really skips the check on hardware (from
   reading only; the emulator does not wake), and whether any cart reads `00BC` bit 0 (a byte
   scan of the dumps for bit tests on `00BC` gives too many false matches to tell).
-- **`00BC` bit 0 after a kept store, at the launch** (build room, 2026-12-16): 1.7 says bit 0
-  stays as the store check left it until `6E`, so after A at the prompt it is clear, and 2.5's
-  "init when the Cartridge application starts" row (`00BC = 01`) and 2.4's start message
-  ("bit 0 set") were measured with blank RAM only. The open BIOS leaves bit 0 clear at the
-  launch init after a kept store and sets it at the start message (as before, unconditionally).
-  What the console shows at the launch init and at the start after a kept store is not given.
+- **`00BC` bit 0 after a kept store, at the launch** (build room, 2026-12-16): answered
+  (spec room, 2026-12-23) in 1.7, "`00BC` bit 0", with 2.4 and 2.5 updated: bit 0 stays clear
+  at the launch init and at the start message after a kept store; nothing sets it there. The
+  open BIOS matches (build room, 2026-12-23), checked by two `obios cold` cases. `conform`
+  probes start from blank extended RAM, so a black-box comparison with the console would need
+  `conform` to start a probe run with extended RAM prepared.
 - **The prompt and a key held from power-on** (build room, 2026-12-16): does the console's keep-or-clear prompt act on A or B held from power-on (before any release)? Build note: ours waits for a scan that finds no key pressed, then acts only on a new press, so a held key is not a choice.
 - **Events, a post into a full queue** (build room): probe `2f-wrap` (a key scan posting with
   15 events waiting) shows the console writing the event code into the unused entry at the
