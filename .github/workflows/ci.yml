@@ -3,8 +3,8 @@
 # console's dumps or any cart, so both run here; scenarios and smoke need carts and stay local
 # (tools/test.sh).
 #
-# obios depends on the studio's assembler and cart packer (gc-asm, gc-pack), whose repo is
-# private: the STUDIO_DEPLOY_KEY secret is the private half of a read-only deploy key on it.
+# obios depends on the studio's assembler and cart packer (gc-asm, gc-pack), from its public
+# repo, fetched by Cargo like the emulator core.
 name: ci
 
 on:
@@ -20,18 +20,8 @@ jobs:
   probes:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      CARGO_NET_GIT_FETCH_WITH_CLI: "true"
     steps:
       - uses: actions/checkout@v4
-
-      - name: Read access to the studio
-        uses: webfactory/ssh-agent@v0.9.0
-        with:
-          ssh-private-key: ${{ secrets.STUDIO_DEPLOY_KEY }}
-
-      - name: Fetch the studio over SSH
-        run: git config --global url."git@github.com:jonknibbs/gamecom-studio".insteadOf "https://github.com/jonknibbs/gamecom-studio"
 
       - uses: dtolnay/rust-toolchain@stable
 
