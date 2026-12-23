@@ -11,6 +11,33 @@ It has been tested only in emulators, never on a real console. Everything here a
 cartridges means running them in an emulator; [`docs/hardware-plan.md`](docs/hardware-plan.md)
 says what trying it on a real console would take.
 
+## Screenshots
+
+Every screen and graphic is drawn for this project, and none comes from Tiger's BIOS. The
+screenshots are taken in the emulator, scaled up 3×. The
+[guide](docs/guide.md) shows every screen and says how to use it, and
+[`docs/media/overview.mp4`](docs/media/overview.mp4) is a video tour.
+
+<table>
+<tr>
+<td align="center"><img src="docs/images/intro.png" width="260" alt="The start-up intro"><br>Start-up intro, with a spoken line</td>
+<td align="center"><img src="docs/images/menu.png" width="260" alt="The menu"><br>Menu: cartridge slots and the clock</td>
+<td align="center"><img src="docs/images/saves.png" width="260" alt="Saved games"><br>Saved games: delete, send and get over the link cable</td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/settings.png" width="260" alt="Settings"><br>Settings: start screen, power off, date and time, name, music</td>
+<td align="center"><img src="docs/images/apps.png" width="260" alt="The apps"><br>Built-in apps</td>
+<td align="center"><img src="docs/images/mines.png" width="260" alt="Mines"><br>Mines</td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/terminal-keys.png" width="260" alt="Terminal with its keyboard"><br>Terminal, with a touch keyboard, for a modem</td>
+<td align="center"><img src="docs/images/calculator.png" width="260" alt="Calculator"><br>Calculator</td>
+<td align="center"><img src="docs/images/board-list.png" width="260" alt="Board"><br>Board: a bulletin board over a modem</td>
+</tr>
+</table>
+
+High scores (with online scores), Clock and a hardware test screen are in the guide too.
+
 ## Docs
 
 | Doc | What it holds |
